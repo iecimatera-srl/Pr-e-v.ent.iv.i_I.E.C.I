@@ -16,7 +16,7 @@ function uid(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).sl
 function defaultCompany(){
   return {name:'IECI S.r.l.',piva:'P.IVA IT01296710773',addr:'Via dei Pesci 82/D, 75100 Matera (MT)',tel:'Tel. +39 392 762 2111',
     email:'info@iecisrlmatera.it',web:'iecisrlmatera.it',wa:'393927622111',wa2:'393890340920',
-    fb:'https://www.facebook.com/IECIsrlmatera',ig:'https://www.instagram.com/ieci.srl.matera/',icons:{},stampW:90};
+    fb:'https://www.facebook.com/IECIsrlmatera',ig:'https://www.instagram.com/ieci.srl.matera/',icons:{},stampW:90,sedeL:'',sedeU:false};
 }
 function defaultProfile(){
   return {

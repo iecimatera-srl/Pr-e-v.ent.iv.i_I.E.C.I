@@ -46,7 +46,10 @@ function renderEcon(){
   } else {
     h+='<div class="grid2"><label class="f">Totale finale concordato (facoltativo)<input type="number" step="any" min="0" data-b="econ.agreed" placeholder="vuoto = somma delle righe"></label>'+
       (ivaX()?'<label class="f">L\'importo concordato è<select disabled><option>Senza IVA: compare «+ IVA»</option></select></label>':'<label class="f">L\'importo concordato è<select data-b="econ.vat"><option value="incl">IVA inclusa</option><option value="excl">IVA esclusa</option></select></label>')+'</div>'+
-      '<p class="hint">Se è più basso della somma delle righe, nel preventivo compare lo sconto concordato (sostituisce lo sconto %).</p>';
+      '<p class="hint">Se è più basso della somma delle righe, nel preventivo compare lo sconto concordato (sostituisce lo sconto %).</p>'+
+      '<label class="f">Dicitura accanto al totale (facoltativa)<textarea rows="1" class="t1" data-b="econ.label" placeholder="es. Totale compreso di manodopera"></textarea></label>'+
+      '<label class="f">Nota sotto il totale (facoltativa)<textarea data-b="econ.note" style="min-height:60px" placeholder="es. Comprensivo di materiali, manodopera e dichiarazione di conformità"></textarea></label>'+
+      '<p class="hint">La dicitura prende il posto di «Totale» nel preventivo (es. «Totale compreso di manodopera  4.500,00 €»).</p>';
   }
   b.innerHTML=h; syncB();
 }

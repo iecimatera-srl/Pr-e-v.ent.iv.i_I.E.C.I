@@ -1,0 +1,23 @@
+// Prezzo su ogni voce: dicitura mia accanto al totale (es. «Totale compreso di manodopera») e nota sotto, come nel totale libero.
+const A=require('./_amb.cjs');
+let fail=0;const ok=(c,m)=>{console.log((c?'OK   ':'FAIL ')+m);if(!c)fail++;};
+(async()=>{const b=await A.chromium.launch();
+const p=await (await b.newContext({viewport:{width:420,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(A.SA);await p.waitForFunction(()=>window.IECI_T&&window.IECI_T.S,null,{timeout:30000});await p.waitForTimeout(800);
+const S=(f,a)=>p.evaluate(f,a);
+await S(()=>{ const s=window.IECI_T.S(); s.econ.mode='righe'; s.econ.label=''; s.econ.note=''; s.lines=[{d:'Quadro elettrico',u:'cad',q:1,p:1000,s:0}]; window.IECI_T.touch(); window.IECI_T.renderAll(); window.IECI_T.showPanel('prev'); }); await p.waitForTimeout(400);
+ok(await S(()=>!!document.querySelector('#econ-box [data-b="econ.label"]')&&!!document.querySelector('#econ-box [data-b="econ.note"]')),'con il prezzo su ogni voce ci sono «Dicitura accanto al totale» e «Nota sotto il totale»');
+const scrivi=async(sel,v)=>{ await A.mostra(p,sel); await p.fill(sel,v); await p.dispatchEvent(sel,'input'); await p.dispatchEvent(sel,'change'); await p.waitForTimeout(400); };
+await scrivi('#econ-box [data-b="econ.label"]','Totale compreso di manodopera');
+await scrivi('#econ-box [data-b="econ.note"]','Materiali, manodopera e dichiarazione di conformità');
+await S(()=>window.IECI_T.renderDoc()); await p.waitForTimeout(500);
+const g=await S(()=>{ const t=[...document.querySelectorAll('#doc .tots')].pop(); return t?t.innerText.replace(/\s+/g,' '):''; });
+console.log('     '+g);
+ok(/Totale compreso di manodopera 1\.220,00 €/.test(g),'nel preventivo: «Totale compreso di manodopera 1.220,00 €»');
+ok(/Materiali, manodopera e dichiarazione di conformità/.test(g),'e la nota sotto il totale');
+ok(/TOTALE COMPRESO DI MANODOPERA: 1\.220,00 €/.test(await S(()=>window.IECI_T.plainText())),'anche nel testo del preventivo');
+await S(()=>{ window.IECI_T.S().meta.ivaX=true; window.IECI_T.touch(); window.IECI_T.renderDoc(); }); await p.waitForTimeout(500);
+ok(/Totale compreso di manodopera 1\.000,00 € \+ IVA/.test(await S(()=>[...document.querySelectorAll('#doc .tots')].pop().innerText.replace(/\s+/g,' '))),'con «+ IVA, senza cifre»: «Totale compreso di manodopera 1.000,00 € + IVA»');
+await S(()=>{ const s=window.IECI_T.S(); s.meta.ivaX=false; s.econ.label=''; s.econ.note=''; window.IECI_T.touch(); window.IECI_T.renderDoc(); }); await p.waitForTimeout(500);
+ok(/^.*Totale 1\.220,00 €/.test(await S(()=>[...document.querySelectorAll('#doc .tots')].pop().innerText.replace(/\s+/g,' '))),'dicitura vuota: torna «Totale»');
+console.log(fail?'FAIL '+fail:'FAIL 0','ERR',JSON.stringify(errs));await b.close()})();

@@ -142,7 +142,7 @@ function sysBlock(j,T){
     var rows=(S.model==='app'?appRows(L,rowF):L.map(rowF).join(''))||'<tr><td colspan="7" style="text-align:center;padding:14px">Nessuna voce</td></tr>';
     tots='<div><span>Totale lavori</span><span>'+eur(T.sub)+'</span></div>';
     if(T.disc) tots+='<div><span>'+(T.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+'</span><span>− '+eur(T.disc)+'</span></div><div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div>';
-    tots+=(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'<div class="grand"><span>Totale</span><span>'+eurT(T.tot)+'</span></div>';
+    tots+=(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'<div class="grand"><span>'+esc(S.econ.label||'Totale')+'</span><span>'+eurT(T.tot)+'</span></div>'+(S.econ.note?'<p class="note-s tot-n" style="white-space:pre-line">'+esc(S.econ.note)+'</p>':'');
     body='<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th></tr></thead><tbody>'+rows+'</tbody></table>';
   }
   if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eurT(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eurT(T.saldo)+'</span></div>';
@@ -188,10 +188,10 @@ function secPreventivo(){
     } else {
       foot=trow('Totale lavori',function(t){return eur(t.sub);},'fr');
       if(T.disc) foot+=trow('Sconto '+qfmt(num(m.disc))+'%',function(t){return '− '+eur(t.disc);},'fr');
-      foot+=(ivaX()?'':trow('IVA '+qfmt(num(m.iva))+'%',function(t){return eur(t.iva);},'fr'))+trow(totLbl(),function(t){return eurT(t.tot);},'g');
+      foot+=(ivaX()?'':trow('IVA '+qfmt(num(m.iva))+'%',function(t){return eur(t.iva);},'fr'))+trow(esc(E0.label||totLbl()),function(t){return eurT(t.tot);},'g');
     }
     if(sh.pvAcc&&num(m.dep)>0) foot+=trow('Acconto '+qfmt(num(m.dep))+'%',function(t){return eurT(t.dep);},'fr')+trow('Saldo',function(t){return eurT(t.saldo);},'fr');
-    body='<table class="qt cmp"><thead><tr>'+head+'</tr></thead><tbody>'+rows+foot+'</tbody></table>'+(ecT&&E0.note?'<p class="note-s" style="white-space:pre-line">'+esc(E0.note)+'</p>':'');
+    body='<table class="qt cmp"><thead><tr>'+head+'</tr></thead><tbody>'+rows+foot+'</tbody></table>'+(E0.note?'<p class="note-s" style="white-space:pre-line">'+esc(E0.note)+'</p>':'');
     bigCell='<div class="big"><small>A partire da'+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(Math.min.apply(null,TT.map(function(t){return t.tot;})))+'</b></div>';
   } else if(econOn()){
     var E=S.econ, rowsF=L.map(function(l,i){ var q=num(l.q); return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td class="n">'+(q>0?qfmt(q)+' '+esc(l.u):'')+'</td></tr>'; }).join('');
@@ -208,7 +208,7 @@ function secPreventivo(){
     var rows2=(S.model==='app'?appRows(L,rowFn):L.map(rowFn).join(''))||'<tr><td colspan="7" style="text-align:center;padding:18px">Nessuna voce</td></tr>';
     var tots='<div><span>Totale lavori</span><span>'+eur(T.sub)+'</span></div>';
     if(T.disc) tots+='<div><span>'+(T.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+'</span><span>− '+eur(T.disc)+'</span></div><div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div>';
-    tots+=(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'<div class="grand"><span>Totale</span><span>'+eurT(T.tot)+'</span></div>';
+    tots+=(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'<div class="grand"><span>'+esc(S.econ.label||'Totale')+'</span><span>'+eurT(T.tot)+'</span></div>'+(S.econ.note?'<p class="note-s tot-n" style="white-space:pre-line">'+esc(S.econ.note)+'</p>':'');
     if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eurT(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eurT(T.saldo)+'</span></div>';
     body='<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th></tr></thead><tbody>'+rows2+'</tbody></table>'+(S.model==='app'?appSummary(L):'')+'<div class="tots">'+tots+'</div>';
     bigCell='<div class="big"><small>'+totLblK()+'</small><b>'+eur(T.tot)+'</b></div>';

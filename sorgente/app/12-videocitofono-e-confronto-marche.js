@@ -256,7 +256,9 @@ function renderVcPrice(){
       :'<label class="f">Totale dei lavori (€)<input type="number" step="any" min="0" inputmode="decimal" data-b="econ.total" placeholder="es. 4500"></label>')+
       (ivaX()?'<label class="f">Il totale è<select disabled><option>Senza IVA: compare «+ IVA»</option></select></label>':'<label class="f">Il totale è<select data-b="econ.vat"><option value="incl">IVA inclusa</option><option value="excl">IVA esclusa (si aggiunge)</option></select></label>')+'</div>'+
       '<p class="hint">Le voci descrivono i lavori (con marca e quantità) e non mostrano prezzi: nel preventivo compaiono solo i totali'+(brOn()?', uno per impianto':vcBothFlag()?', uno per soluzione':'')+'.</p>';
-  } else h='<p class="hint">Il prezzo si scrive su ogni voce e il totale si somma da solo.</p>';
+  } else h='<p class="hint">Il prezzo si scrive su ogni voce e il totale si somma da solo.</p>'+
+      '<label class="f">Dicitura accanto al totale (facoltativa)<textarea rows="1" class="t1" data-b="econ.label" placeholder="es. Totale compreso di manodopera"></textarea></label>'+
+      '<label class="f">Nota sotto il totale (facoltativa)<textarea data-b="econ.note" style="min-height:60px" placeholder="es. Comprensivo di materiali, manodopera e dichiarazione di conformità"></textarea></label>';
   if(t.getAttribute('data-k')!==h){ t.innerHTML=h; t.setAttribute('data-k',h); syncB(); }
 }
 function vcSetPriceMode(m){

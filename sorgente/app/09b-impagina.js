@@ -12,7 +12,8 @@ function impTitolo(e){ return !!e&&(/^H[1-6]$/.test(e.tagName)||/(^|\s)(sec|lead
 function impSpezzabile(e,s){
   if(!e||!e.children.length) return false;
   if(/^(TABLE|TBODY|THEAD|UL|OL|DL|SECTION|DIV|ARTICLE)$/.test(e.tagName)===false) return false;
-  if(/^(IMG|SVG|CANVAS|TR|FIGURE|PICTURE)$/.test(e.tagName)) return false;
+  if(/^(IMG|SVG|CANVAS|TR|FIGURE|PICTURE|ARTICLE)$/.test(e.tagName)) return false;
+  if(e.classList&&e.classList.contains('prod')) return false; // una scheda prodotto non si taglia mai a metà
   // le cose piccole (una scheda prodotto, un riquadro) restano intere; si dividono solo quelle grandi o le tabelle
   return e.tagName==='TABLE'||e.tagName==='TBODY'||e.tagName==='UL'||e.tagName==='OL'||e.getBoundingClientRect().height/s>300;
 }
@@ -51,6 +52,12 @@ function impTrabocca(pg,n){
   var cv=pg.style.contentVisibility; pg.style.contentVisibility='visible';
   try{
     var s=impScala(pg), rp=pg.getBoundingClientRect();
+    // pagina prodotti con un numero fisso di schede: se non ci stanno, si rimpiccioliscono (non passano alla pagina dopo)
+    var pf=pg.classList.contains('pg-fit')?b.querySelector(':scope>.pfit'):null; // (se neanche così ci stanno, le schede intere passano alla pagina dopo)
+    if(pf){ pf.style.zoom=''; pf.style.width=''; rp=pg.getBoundingClientRect(); var z=1, giri=0, w0=pf.offsetWidth;
+      // larghezza fissa: tutto (testo e foto) si rimpicciolisce in proporzione, centrato; non si riimpagina più largo
+      while(rp.height/s>A4H+1&&z>.25&&giri++<8){ var fh=pf.getBoundingClientRect().height, ex=rp.height-A4H*s; if(fh<=ex) break;
+        z=Math.max(.25,Math.floor(z*(fh-ex)/fh*0.99*1000)/1000); pf.style.width=w0+'px'; pf.style.zoom=String(z); rp=pg.getBoundingClientRect(); } }
     if(rp.height/s<=A4H+1) return;
     // spazio per il corpo: altezza A4 meno intestazione, piè di pagina e margini (tutto quello che non è corpo)
     var rb=b.getBoundingClientRect(), fuori=rp.height-rb.height, lim=rb.top+(A4H*s-fuori);

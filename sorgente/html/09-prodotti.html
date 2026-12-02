@@ -1,6 +1,16 @@
       <section class="card" data-panel="prodotti">
         <h2>Prodotti e soluzioni</h2>
         <label class="f">Testo introduttivo<textarea id="p-prodIntro" data-pr="prodIntro"></textarea></label>
+        <label class="f">Prodotti per pagina nel preventivo
+          <select id="p-playout" data-b="style.prodLayout">
+            <option value="flow">Automatico: quanti ne stanno, senza mai tagliarli</option>
+            <option value="one">1 prodotto per pagina, foto grande</option>
+            <option value="two">2 prodotti per pagina</option>
+            <option value="three">3 prodotti per pagina</option>
+            <option value="four">4 prodotti per pagina</option>
+          </select>
+        </label>
+        <p class="hint">Le schede non vengono mai tagliate tra due pagine. Con un numero fisso, se in una pagina non ci stanno, si rimpiccioliscono quanto basta.</p>
         <div class="row">
           <button class="btn sm" id="p-add" type="button">+ Nuovo prodotto</button>
           <button class="btn ghost sm" id="p-import" type="button">Crea le schede mancanti dalle voci del preventivo</button>

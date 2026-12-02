@@ -206,7 +206,7 @@ $('m-iva').addEventListener('change',function(e){
   if(e.target.value==='x') S.meta.ivaX=true; else { S.meta.ivaX=false; S.meta.iva=num(e.target.value); }
   syncFields(); renderEcon(); renderVc&&renderVc(); touch(); });
 bind('s-b1',function(v){S.style.b1=v;}); bind('s-b2',function(v){S.style.b2=v;});
-['s-font:font','s-cover:cover','s-playout:prodLayout'].forEach(function(p){ var a=p.split(':'); $(a[0]).addEventListener('change',function(e){ S.style[a[1]]=e.target.value; touch(); }); });
+['s-font:font','s-cover:cover','s-playout:prodLayout'].forEach(function(p){ var a=p.split(':'); $(a[0]).addEventListener('change',function(e){ S.style[a[1]]=e.target.value; if(a[1]==='prodLayout'){ var pp=$('p-playout'); if(pp) pp.value=e.target.value; } touch(); }); });
 $('s-clogo').addEventListener('change',function(e){ S.style.coverLogo=e.target.value; renderLogoPrev(); touch(); });
 Array.prototype.forEach.call(document.querySelectorAll('[data-pr]'),function(el){
   el.addEventListener('input',function(){ S.profile[el.getAttribute('data-pr')]=el.value; touch(); });

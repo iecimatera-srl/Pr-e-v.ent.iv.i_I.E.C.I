@@ -36,3 +36,4 @@
 .specs tr:nth-child(odd) td{background:#f6f7f4}
 .tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border:1px solid var(--b1t);color:var(--b1t);border-radius:3px;margin:8px 5px 0 0}
 .ds{display:block;margin-top:9px;font-size:11px;font-weight:600;color:var(--b1t);word-break:break-all}
+.pfit{margin-left:auto;margin-right:auto}

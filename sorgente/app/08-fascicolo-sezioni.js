@@ -49,9 +49,11 @@ function grpStrip(G){
     return '<div class="pcmp-c" style="--gc:'+PG_COL[g.i%3]+'"><div class="pcmp-k">'+esc(g.kicker)+'</div><div class="pcmp-lg">'+(logo?'<img src="'+logo+'" alt="'+esc(g.brand)+'">':'<b>'+esc(g.title)+'</b>')+'</div><div class="pcmp-s">'+esc(g.sub)+'</div>'+
       '<div class="pcmp-n"><span>Totale</span><b>'+eur(g.T.tot)+'</b></div>'+(showQ?'<div class="pcmp-n"><span>A condomino</span><b>'+eur(g.q)+'</b></div>':'')+'<div class="pcmp-p">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+' nelle pagine seguenti</div></div>'; }).join('')+'</div>';
 }
+/* prodotti per pagina scelti (0 = automatico: quanti ne stanno, mai tagliati) */
+function prodPer(){ return {one:1,two:2,three:3,four:4}[S.style.prodLayout]||0; }
 function secProdottiVc(list){
   var G=vcProdGroups(list); if(!G.length) return '';
-  var per=S.style.prodLayout==='one'?1:(S.style.prodLayout==='two'?2:0), out='', first=true;
+  var per=prodPer(), out='', first=true;
   var intro=(brOn()?(vcOn()?'<p class="lead">Ecco gli impianti a confronto: per ognuno trovi i prodotti che installiamo. Scegli quello che preferisci.</p>':'<p class="lead">Ecco le proposte a confronto, ognuna con la sua marca: per ciascuna trovi i prodotti che installiamo. Scegli quella che preferisci.</p>'):vcBoth()?'<p class="lead"><b>'+esc(vcSolTitle('video'))+'</b>: parli e vedi chi suona, con monitor a colori. <b>'+esc(vcSolTitle('cit'))+'</b>: parli con chi suona, senza immagine. Qui sotto i prodotti di ciascuna soluzione.</p>':'')+(S.show.prodIntro&&S.profile.prodIntro?'<p class="lead">'+esc(S.profile.prodIntro)+'</p>':'');
   PG_GROUPED=G.length>1||G[0].i!==-2;
   G.forEach(function(g){
@@ -61,10 +63,10 @@ function secProdottiVc(list){
     seq.forEach(function(e){ if(e.p&&per&&np>=per){ chunks.push(cur); cur=[]; np=0; } cur.push(e); if(e.p) np++; }); if(cur.length) chunks.push(cur);
     chunks.forEach(function(ch,ci){
       var bigP=per===1;
-      out+='<section class="page">'+pageHead('Prodotti e soluzioni')+'<div class="pg-b">'+
+      out+='<section class="page'+(per?' pg-fit':'')+'">'+pageHead('Prodotti e soluzioni')+'<div class="pg-b">'+
         (first?'<h2 class="sec">Prodotti e soluzioni</h2>'+intro+grpStrip(G):'<div class="h4">Prodotti e soluzioni</div>')+
         (ci===0?grpHead(g):(g.i===-2?'':'<div class="pgrp-mini" style="--gc:'+(g.i>=0?PG_COL[g.i%3]:'#6B7280')+'">'+esc(g.title)+' · continua</div>'))+
-        ch.map(function(e){ return e.h?e.h:prodHtml(e.p,bigP); }).join('')+'</div>'+pageFoot()+'</section>';
+        (per?'<div class="pfit">':'')+ch.map(function(e){ return e.h?e.h:prodHtml(e.p,bigP); }).join('')+(per?'</div>':'')+'</div>'+pageFoot()+'</section>';
       first=false;
     });
   });
@@ -81,12 +83,12 @@ function secProdotti(){
     else { var kk=vcKind(); list=list.filter(function(p){ return !p.sol||p.sol===kk; }); }
   }
   if(!list.length) return '';
-  var per=S.style.prodLayout==='one'?1:(S.style.prodLayout==='two'?2:list.length), chunks=[], i;
+  var fix=prodPer(), per=fix||list.length, chunks=[], i;
   for(i=0;i<list.length;i+=per) chunks.push(list.slice(i,i+per));
   return chunks.map(function(ch,idx){
-    return '<section class="page">'+pageHead('Prodotti e soluzioni')+'<div class="pg-b">'+
+    return '<section class="page'+(fix?' pg-fit':'')+'">'+pageHead('Prodotti e soluzioni')+'<div class="pg-b">'+
       (idx===0?'<h2 class="sec">Prodotti e soluzioni</h2>'+(brOn()?brLead():vcBoth()?'<p class="lead"><b>Videocitofono</b>: parli e vedi chi suona, con monitor a colori. <b>Solo citofono</b>: parli con chi suona, senza immagine. Qui sotto trovi i prodotti di ciascuna soluzione.</p>':'')+(S.show.prodIntro&&S.profile.prodIntro?'<p class="lead">'+esc(S.profile.prodIntro)+'</p>':''):'<div class="h4">Prodotti e soluzioni</div>')+
-      ch.map(function(p){return prodHtml(p,per===1);}).join('')+'</div>'+pageFoot()+'</section>';
+      (fix?'<div class="pfit">':'')+ch.map(function(p){return prodHtml(p,per===1);}).join('')+(fix?'</div>':'')+'</div>'+pageFoot()+'</section>';
   }).join('');
 }
 function findCustom(id){ return S.custom.filter(function(c){return c.id===id;})[0]; }

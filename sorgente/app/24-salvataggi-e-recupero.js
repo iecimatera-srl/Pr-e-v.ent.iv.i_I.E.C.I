@@ -139,6 +139,7 @@ $('mi-bx').addEventListener('click',function(){ MIRB.x=true; mirBar(); toast('Va
 $('qb-save').addEventListener('click',function(){ if(MIR.h&&MIR.need&&!MIRB.save){ MIRB.save=true; MIRB.x=true; mirBar(); mirChiedi(); } });
 $('mi-off').addEventListener('click',function(){ MIR.h=null; kvDel('mirror-handle'); renderMir(); toast('Copia automatica scollegata (i file restano nella cartella)'); });
 window.IECI_T.merge=function(o){ gdMerge(o); }; window.IECI_T.S=function(){ return S; }; window.IECI_T.touch=function(){ touch(); }; window.IECI_T.isFactory=isFactory; window.IECI_T.payload=buildPayload; window.IECI_T.mir=function(){ return MIR; }; window.IECI_T.renderMir=renderMir; window.IECI_T.db=function(){ return DB; };
+window.IECI_T.fillMsg=fillMsg; window.IECI_T.plainText=plainText;
 function mirRestore(){
   if(!FS_OK) return;
   window.showDirectoryPicker({mode:'readwrite',id:'ieci-dati'}).then(function(h){

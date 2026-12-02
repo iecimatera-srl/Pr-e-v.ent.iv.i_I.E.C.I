@@ -116,7 +116,7 @@ function shDopo(msg){
 }
 function openShare(){
   if(S.qid===''&&dbReady&&(String(S.client.name||'').trim()||S.lines.length)) saveQuote(true);
-  $('sh-doc').textContent=quoteName()+' · '+headTotal();
+  $('sh-doc').textContent=quoteName()+' · '+headTotal()+(ivaX()?' + IVA':'');
   var np=pdfProducts().length; $('sh-att-w').hidden=!np; $('sh-att').checked=np>0;
   if($('sh-dopo')) $('sh-dopo').hidden=true;
   $('sh-bg').hidden=false; shMsgFill(); shLinks(); ckShare(); document.body.style.overflow='hidden';

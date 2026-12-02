@@ -73,12 +73,13 @@
               <option value="10">10%</option>
               <option value="4">4%</option>
               <option value="0">0% (esente / non imponibile)</option>
+              <option value="x">+ IVA, senza cifre (aliquota da definire)</option>
             </select>
           </label>
           <label class="f">Sconto commerciale %<input id="m-disc" type="number" min="0" max="100" step="any"></label>
           <label class="f">Acconto %<input id="m-dep" type="number" min="0" max="100" step="any"></label>
         </div>
-        <p class="hint">L'aliquota IVA dipende dal tipo di lavoro e dal committente: verificala con il tuo commercialista.</p>
+        <p class="hint" id="m-iva-h">L'aliquota IVA dipende dal tipo di lavoro e dal committente: verificala con il tuo commercialista.</p>
         </div></details>
         <div class="acc-sep"><span>Altre possibilità</span></div>
         <details class="acc" id="acc-br"><summary><span>Proposte a confronto <small class="acc-sub">due o tre marche, il cliente sceglie</small></span><em id="acc-br-n"></em></summary><div class="accb">

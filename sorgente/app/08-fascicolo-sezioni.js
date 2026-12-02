@@ -40,7 +40,7 @@ function grpHead(g){
   var col=g.i>=0?PG_COL[g.i%3]:'#6B7280', logo=g.logo||(g.brand?brandLogo(g.brand):''), showQ=vcOn()&&S.cond.show!==false;
   return '<div class="pgrp" style="--gc:'+col+'"><div class="pgrp-l">'+(logo?'<img src="'+logo+'" alt="'+esc(g.brand)+'">':(g.key==='video'||g.key==='cit'||g.i===-1?'<svg class="pgrp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(g.key==='video'?'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/><circle cx="12" cy="11" r="2.5"/>':g.key==='cit'?'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>':'<path d="M4 7h16M4 12h16M4 17h10"/>')+'</svg>':'<span class="pgrp-m">'+esc(String(g.title||'?').slice(0,2).toUpperCase())+'</span>'))+'</div>'+
     '<div class="pgrp-r"><div class="pgrp-k">'+esc(g.kicker)+'</div><div class="pgrp-t">'+esc(g.title)+'</div><div class="pgrp-s">'+esc(g.sub)+' · '+g.items.length+(g.items.length===1?' prodotto':' prodotti')+'</div></div>'+
-    (g.T&&g.T.tot>0?'<div class="pgrp-n"><small>Totale IVA incl.</small><b>'+eur(g.T.tot)+'</b>'+(showQ?'<small>A condomino</small><b>'+eur(g.q)+'</b>':'')+'</div>':'')+'</div>';
+    (g.T&&g.T.tot>0?'<div class="pgrp-n"><small>'+totLblK()+'</small><b>'+eur(g.T.tot)+'</b>'+(showQ?'<small>A condomino'+(ivaX()?' + IVA':'')+'</small><b>'+eur(g.q)+'</b>':'')+'</div>':'')+'</div>';
 }
 function grpStrip(G){
   var R=G.filter(function(g){ return g.i>=0&&g.T; }); if(R.length<2) return '';
@@ -125,25 +125,25 @@ function lineBrand(l){
 function vcBoxSys(j){
   if(!vcOn()||S.cond.show===false) return '';
   var n=vcN(), T=totals(j), B=vmBase(j,T);
-  return '<div class="vcbox"><div class="vh">Ripartizione della spesa tra i condomini</div><div class="vr"><span>Quota a condomino, IVA inclusa</span><b>'+eur(vcQuota(T,j))+'</b></div><div class="vr" style="margin-top:2px"><span>Quota IVA esclusa</span><span>'+eur(r2(B.imp/n))+' + IVA</span></div><div class="vs">'+n+' condomini · totale '+eur(B.tot)+' IVA inclusa ÷ '+n+'</div></div>';
+  return '<div class="vcbox"><div class="vh">Ripartizione della spesa tra i condomini</div>'+(ivaX()?'<div class="vr"><span>Quota a condomino</span><b>'+eurT(vcQuota(T,j))+'</b></div>':'<div class="vr"><span>Quota a condomino, IVA inclusa</span><b>'+eur(vcQuota(T,j))+'</b></div><div class="vr" style="margin-top:2px"><span>Quota IVA esclusa</span><span>'+eur(r2(B.imp/n))+' + IVA</span></div>')+'<div class="vs">'+n+' condomini · totale '+eur(B.tot)+ivaSuf()+' ÷ '+n+'</div></div>';
 }
 function sysBlock(j,T){
   var x=sysList()[j], m=S.meta, sh=S.show, E=S.econ, ecT=econOn(), L=mainLines().filter(function(l){ return inTier(l,j); }), body, tots;
   if(ecT){
     var rowsF=L.map(function(l,i){ var q=num(l.q); return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td class="n">'+(q>0?qfmt(q)+' '+esc(l.u):'')+'</td></tr>'; }).join('');
     tots='';
-    if(E.breakdown!==false&&num(m.iva)>=0) tots+='<div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>';
-    tots+='<div class="grand"><span>'+esc(E.label||(E.breakdown!==false?'Totale':'Totale IVA inclusa'))+'</span><span>'+eur(T.tot)+'</span></div>';
+    if(E.breakdown!==false&&num(m.iva)>=0&&!ivaX()) tots+='<div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>';
+    tots+='<div class="grand"><span>'+esc(E.label||(E.breakdown!==false||ivaX()?'Totale':'Totale IVA inclusa'))+'</span><span>'+eurT(T.tot)+'</span></div>';
     body=(rowsF?'<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione dei lavori</th><th class="n">Quantità</th></tr></thead><tbody>'+rowsF+'</tbody></table>':'');
   } else {
     var rowF=function(l,i){ return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td>'+esc(l.u)+'</td><td class="n">'+qfmt(num(l.q))+'</td><td class="n">'+eur(num(l.p))+'</td><td class="n">'+(num(l.s)?qfmt(num(l.s))+'%':'')+'</td><td class="n">'+eur(lineTotal(l))+'</td></tr>'; };
     var rows=(S.model==='app'?appRows(L,rowF):L.map(rowF).join(''))||'<tr><td colspan="7" style="text-align:center;padding:14px">Nessuna voce</td></tr>';
     tots='<div><span>Totale lavori</span><span>'+eur(T.sub)+'</span></div>';
     if(T.disc) tots+='<div><span>'+(T.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+'</span><span>− '+eur(T.disc)+'</span></div><div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div>';
-    tots+='<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div><div class="grand"><span>Totale</span><span>'+eur(T.tot)+'</span></div>';
+    tots+=(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'<div class="grand"><span>Totale</span><span>'+eurT(T.tot)+'</span></div>';
     body='<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th></tr></thead><tbody>'+rows+'</tbody></table>';
   }
-  if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eur(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eur(T.saldo)+'</span></div>';
+  if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eurT(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eurT(T.saldo)+'</span></div>';
   var rec=(j===tierRec());
   var lg=sysLogo(x);
   return '<div class="sysb"><div class="sysh">'+(lg?'<img class="syslg" src="'+lg+'" alt="'+esc(x.b||'')+'">':'')+'<span class="sysl">'+brW()+' '+String.fromCharCode(65+j)+(rec?' · '+brRec():'')+'</span><h3>'+esc(sysName(x,j))+'</h3><div class="sysm">'+(x.b?'Marca: <b>'+esc(x.b)+'</b>':'')+(vcOn()?(x.b?' · ':'')+sysKindName(x.k):'')+'</div></div>'+body+'<div class="tots">'+tots+'</div>'+(ecT&&E.note?'<p class="note-s" style="white-space:pre-line">'+esc(E.note)+'</p>':'')+vcBoxSys(j)+vmBox(x.id)+'</div>';
@@ -151,12 +151,12 @@ function sysBlock(j,T){
 function secPreventivoBr(){
   var sh=S.show, m=S.meta, v=validText(), l=sysList(), rec=tierRec(), TT=l.map(function(x,i){ return totals(i); }), showQ=vcOn()&&S.cond.show!==false;
   var min=Math.min.apply(null,TT.map(function(t){ return t.tot; }));
-  var strip=sh.pvStrip?'<div class="strip"><div><small>Preventivo n.</small><b>'+esc(m.num)+'</b></div><div><small>Data</small><b>'+esc(dateIt(m.date))+'</b></div><div><small>Valido fino al</small><b>'+(v?esc(v):'—')+'</b></div><div class="big"><small>A partire da</small><b>'+eur(min)+'</b></div></div>':'';
-  var sum='<div class="h4" style="margin-top:6px">'+(vcOn()?'Gli impianti a confronto':'Le proposte a confronto')+'</div><table class="qt cmp sysum"><thead><tr><th>'+brW()+'</th><th>Marca</th><th class="n">Totale IVA inclusa</th>'+(showQ?'<th class="n">Quota a condomino</th>':'')+'</tr></thead><tbody>'+
+  var strip=sh.pvStrip?'<div class="strip"><div><small>Preventivo n.</small><b>'+esc(m.num)+'</b></div><div><small>Data</small><b>'+esc(dateIt(m.date))+'</b></div><div><small>Valido fino al</small><b>'+(v?esc(v):'—')+'</b></div><div class="big"><small>A partire da'+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(min)+'</b></div></div>':'';
+  var sum='<div class="h4" style="margin-top:6px">'+(vcOn()?'Gli impianti a confronto':'Le proposte a confronto')+'</div><table class="qt cmp sysum"><thead><tr><th>'+brW()+'</th><th>Marca</th><th class="n">'+(ivaX()?'Totale (+ IVA)':'Totale IVA inclusa')+'</th>'+(showQ?'<th class="n">Quota a condomino'+(ivaX()?' (+ IVA)':'')+'</th>':'')+'</tr></thead><tbody>'+
     l.map(function(x,i){ var lg=sysLogo(x); return '<tr><td><b>'+esc(sysName(x,i))+'</b>'+(i===rec?' <span class="solb t">'+brRec()+'</span>':'')+(vcOn()?'<div class="cap">'+sysKindName(x.k)+'</div>':'')+'</td><td>'+(lg?'<img class="sumlg" src="'+lg+'" alt="">':'')+esc(x.b||'—')+'</td><td class="n">'+eur(TT[i].tot)+'</td>'+(showQ?'<td class="n rc">'+(TT[i].tot>0?eur(vcQuota(TT[i],i)):'—')+'</td>':'')+'</tr>'; }).join('')+'</tbody></table>'+
     '<p class="note-s">'+(vcOn()?'Ogni impianto è completo e autonomo: scegli quello che preferisci. Nelle pagine seguenti trovi il dettaglio delle voci di ciascuno.':'Ogni proposta è completa e autonoma: scegli quella che preferisci. Nelle pagine seguenti trovi il dettaglio delle voci di ciascuna.')+'</p>';
   var O=optLines(), opt='';
-  if(sh.pvOpt&&O.length&&!econOn()) opt='<div class="h4" style="margin-top:20px">Opzioni facoltative, non incluse nel totale</div><table class="qt"><thead><tr><th>Descrizione</th><th class="n">Q.tà</th><th class="n">Importo</th><th class="n">IVA incl.</th></tr></thead><tbody>'+O.map(function(o){ return '<tr><td>'+esc(o.d)+'</td><td class="n">'+qfmt(num(o.q))+' '+esc(o.u)+'</td><td class="n">'+eur(lineTotal(o))+'</td><td class="n">'+eur(r2(lineTotal(o)*(1+num(m.iva)/100)))+'</td></tr>'; }).join('')+'</tbody></table>';
+  if(sh.pvOpt&&O.length&&!econOn()) opt='<div class="h4" style="margin-top:20px">Opzioni facoltative, non incluse nel totale</div><table class="qt"><thead><tr><th>Descrizione</th><th class="n">Q.tà</th><th class="n">Importo'+(ivaX()?' (+ IVA)':'')+'</th>'+(ivaX()?'':'<th class="n">IVA incl.</th>')+'</tr></thead><tbody>'+O.map(function(o){ return '<tr><td>'+esc(o.d)+'</td><td class="n">'+qfmt(num(o.q))+' '+esc(o.u)+'</td><td class="n">'+eur(lineTotal(o))+'</td>'+(ivaX()?'':'<td class="n">'+eur(r2(lineTotal(o)*(1+num(m.iva)/100)))+'</td>')+'</tr>'; }).join('')+'</tbody></table>';
   var pages='<section class="page">'+pageHead('Preventivo economico')+'<div class="pg-b"><h2 class="sec">Preventivo economico</h2>'+strip+sum+'</div>'+pageFoot()+'</section>';
   l.forEach(function(x,j){
     pages+='<section class="page">'+pageHead('Preventivo economico · '+sysName(x,j))+'<div class="pg-b">'+(j===0?'<h2 class="sec">Dettaglio '+(vcOn()?'degli impianti':'delle proposte')+'</h2>':'<div class="h4">Dettaglio '+(vcOn()?'degli impianti':'delle proposte')+'</div>')+sysBlock(j,TT[j])+(j===l.length-1?opt:'')+'</div>'+pageFoot()+'</section>';
@@ -181,24 +181,24 @@ function secPreventivo(){
     var trow=function(label,fn,cls){ return '<tr class="'+(cls||'')+'"><td></td><td>'+label+'</td>'+TT.map(function(t){ return '<td class="n">'+fn(t)+'</td>'; }).join('')+'</tr>'; };
     var foot='';
     if(ecT){
-      if(E0.breakdown!==false) foot+=trow('Imponibile',function(t){return eur(t.imp);},'fr')+trow('IVA '+qfmt(num(m.iva))+'%',function(t){return eur(t.iva);},'fr');
-      foot+=trow(esc(E0.label||(E0.breakdown!==false?'Totale':'Totale IVA inclusa')),function(t){return eur(t.tot);},'g');
+      if(E0.breakdown!==false&&!ivaX()) foot+=trow('Imponibile',function(t){return eur(t.imp);},'fr')+trow('IVA '+qfmt(num(m.iva))+'%',function(t){return eur(t.iva);},'fr');
+      foot+=trow(esc(E0.label||(E0.breakdown!==false||ivaX()?'Totale':'Totale IVA inclusa')),function(t){return eurT(t.tot);},'g');
     } else {
       foot=trow('Totale lavori',function(t){return eur(t.sub);},'fr');
       if(T.disc) foot+=trow('Sconto '+qfmt(num(m.disc))+'%',function(t){return '− '+eur(t.disc);},'fr');
-      foot+=trow('IVA '+qfmt(num(m.iva))+'%',function(t){return eur(t.iva);},'fr')+trow('Totale IVA inclusa',function(t){return eur(t.tot);},'g');
+      foot+=(ivaX()?'':trow('IVA '+qfmt(num(m.iva))+'%',function(t){return eur(t.iva);},'fr'))+trow(totLbl(),function(t){return eurT(t.tot);},'g');
     }
-    if(sh.pvAcc&&num(m.dep)>0) foot+=trow('Acconto '+qfmt(num(m.dep))+'%',function(t){return eur(t.dep);},'fr')+trow('Saldo',function(t){return eur(t.saldo);},'fr');
+    if(sh.pvAcc&&num(m.dep)>0) foot+=trow('Acconto '+qfmt(num(m.dep))+'%',function(t){return eurT(t.dep);},'fr')+trow('Saldo',function(t){return eurT(t.saldo);},'fr');
     body='<table class="qt cmp"><thead><tr>'+head+'</tr></thead><tbody>'+rows+foot+'</tbody></table>'+(ecT&&E0.note?'<p class="note-s" style="white-space:pre-line">'+esc(E0.note)+'</p>':'');
-    bigCell='<div class="big"><small>A partire da</small><b>'+eur(Math.min.apply(null,TT.map(function(t){return t.tot;})))+'</b></div>';
+    bigCell='<div class="big"><small>A partire da'+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(Math.min.apply(null,TT.map(function(t){return t.tot;})))+'</b></div>';
   } else if(econOn()){
     var E=S.econ, rowsF=L.map(function(l,i){ var q=num(l.q); return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td class="n">'+(q>0?qfmt(q)+' '+esc(l.u):'')+'</td></tr>'; }).join('');
     var totsF='';
-    if(E.breakdown!==false&&num(m.iva)>=0) totsF+='<div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>';
-    totsF+='<div class="grand"><span>'+esc(E.label||(E.breakdown!==false?'Totale':'Totale IVA inclusa'))+'</span><span>'+eur(T.tot)+'</span></div>';
-    if(sh.pvAcc&&num(m.dep)>0) totsF+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eur(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eur(T.saldo)+'</span></div>';
+    if(E.breakdown!==false&&num(m.iva)>=0&&!ivaX()) totsF+='<div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>';
+    totsF+='<div class="grand"><span>'+esc(E.label||(E.breakdown!==false||ivaX()?'Totale':'Totale IVA inclusa'))+'</span><span>'+eurT(T.tot)+'</span></div>';
+    if(sh.pvAcc&&num(m.dep)>0) totsF+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eurT(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eurT(T.saldo)+'</span></div>';
     body=(rowsF?'<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione dei lavori</th><th class="n">Quantità</th></tr></thead><tbody>'+rowsF+'</tbody></table>':'')+'<div class="tots">'+totsF+'</div>'+(E.note?'<p class="note-s" style="white-space:pre-line">'+esc(E.note)+'</p>':'');
-    bigCell='<div class="big"><small>Totale IVA incl.</small><b>'+eur(T.tot)+'</b></div>';
+    bigCell='<div class="big"><small>'+totLblK()+'</small><b>'+eur(T.tot)+'</b></div>';
   } else {
     var rowFn=function(l,i){
       return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td>'+esc(l.u)+'</td><td class="n">'+qfmt(num(l.q))+'</td><td class="n">'+eur(num(l.p))+'</td><td class="n">'+(num(l.s)?qfmt(num(l.s))+'%':'')+'</td><td class="n">'+eur(lineTotal(l))+'</td></tr>';
@@ -206,10 +206,10 @@ function secPreventivo(){
     var rows2=(S.model==='app'?appRows(L,rowFn):L.map(rowFn).join(''))||'<tr><td colspan="7" style="text-align:center;padding:18px">Nessuna voce</td></tr>';
     var tots='<div><span>Totale lavori</span><span>'+eur(T.sub)+'</span></div>';
     if(T.disc) tots+='<div><span>'+(T.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+'</span><span>− '+eur(T.disc)+'</span></div><div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div>';
-    tots+='<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div><div class="grand"><span>Totale</span><span>'+eur(T.tot)+'</span></div>';
-    if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eur(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eur(T.saldo)+'</span></div>';
+    tots+=(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'<div class="grand"><span>Totale</span><span>'+eurT(T.tot)+'</span></div>';
+    if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eurT(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eurT(T.saldo)+'</span></div>';
     body='<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th></tr></thead><tbody>'+rows2+'</tbody></table>'+(S.model==='app'?appSummary(L):'')+'<div class="tots">'+tots+'</div>';
-    bigCell='<div class="big"><small>Totale IVA incl.</small><b>'+eur(T.tot)+'</b></div>';
+    bigCell='<div class="big"><small>'+totLblK()+'</small><b>'+eur(T.tot)+'</b></div>';
   }
   var strip=sh.pvStrip?'<div class="strip"><div><small>Preventivo n.</small><b>'+esc(m.num)+'</b></div><div><small>Data</small><b>'+esc(dateIt(m.date))+'</b></div>'+
     '<div><small>Valido fino al</small><b>'+(v?esc(v):'—')+'</b></div>'+bigCell+'</div>':'';
@@ -217,9 +217,9 @@ function secPreventivo(){
   if(sh.pvOpt&&O.length&&!econOn()){
     var optSum=O.reduce(function(a,l){return a+lineTotal(l);},0), withAll=calc(totals().sub+optSum);
     opt='<div class="h4" style="margin-top:24px">Opzioni facoltative, non incluse nel totale</div>'+
-      '<table class="qt"><thead><tr><th>Descrizione</th><th class="n">Q.tà</th><th class="n">Importo</th><th class="n">IVA incl.</th><th class="n">Scelta</th></tr></thead><tbody>'+
-      O.map(function(l){ return '<tr><td>'+esc(l.d)+'</td><td class="n">'+qfmt(num(l.q))+' '+esc(l.u)+'</td><td class="n">'+eur(lineTotal(l))+'</td><td class="n">'+eur(r2(lineTotal(l)*(1+num(S.meta.iva)/100)))+'</td><td class="n"><span class="chkbox">'+(l.acc?'✓':'')+'</span></td></tr>'; }).join('')+
-      '</tbody></table>'+(tiers?'':'<p class="note-s">Con tutte le opzioni il totale diventa '+eur(withAll.tot)+' IVA inclusa.</p>');
+      '<table class="qt"><thead><tr><th>Descrizione</th><th class="n">Q.tà</th><th class="n">Importo'+(ivaX()?' (+ IVA)':'')+'</th>'+(ivaX()?'':'<th class="n">IVA incl.</th>')+'<th class="n">Scelta</th></tr></thead><tbody>'+
+      O.map(function(l){ return '<tr><td>'+esc(l.d)+'</td><td class="n">'+qfmt(num(l.q))+' '+esc(l.u)+'</td><td class="n">'+eur(lineTotal(l))+'</td>'+(ivaX()?'':'<td class="n">'+eur(r2(lineTotal(l)*(1+num(S.meta.iva)/100)))+'</td>')+'<td class="n"><span class="chkbox">'+(l.acc?'✓':'')+'</span></td></tr>'; }).join('')+
+      '</tbody></table>'+(tiers?'':'<p class="note-s">Con tutte le opzioni il totale diventa '+eur(withAll.tot)+ivaSuf()+'.</p>');
   }
   return '<section class="page">'+pageHead('Preventivo economico')+'<div class="pg-b"><h2 class="sec">Preventivo economico</h2>'+strip+body+vcBox()+vmBox()+luBox()+opt+'</div>'+pageFoot()+'</section>';
 }
@@ -239,7 +239,7 @@ function secCond(){
   if(sh.cdChoice&&hasChoice){
     var accOpts=optLines().filter(function(l){return l.acc;});
     choice='<div class="blk"><div class="h4">Offerta scelta</div><p>'+(S.tiers.on&&tierSel()>=0?'Livello: <b>'+esc(S.tiers.names[tierSel()])+'</b>':'Offerta base')+
-      (accOpts.length?'\nOpzioni accettate: '+accOpts.map(function(l){return esc(l.d);}).join(', '):'')+'\nImporto accettato: <b>'+eur(A.tot)+'</b> IVA inclusa</p></div>';
+      (accOpts.length?'\nOpzioni accettate: '+accOpts.map(function(l){return esc(l.d);}).join(', '):'')+'\nImporto accettato: <b>'+eur(A.tot)+'</b>'+ivaSuf()+'</p></div>';
   }
   var cli=sg.cli, extra=(cli.place||cli.date)?'<br>'+esc(cli.place)+(cli.place&&cli.date?', ':'')+esc(dateIt(cli.date)):'<br>Data e luogo';
   return '<section class="page">'+pageHead('Condizioni e accettazione')+'<div class="pg-b"><h2 class="sec">Condizioni e accettazione</h2>'+
@@ -371,8 +371,8 @@ function secConferma(){
   var D=S.docs.conferma, A=acceptedCalc(), m=S.meta, L=acceptedLines();
   var acc=num(D.accRic);
   var rows=L.map(function(l,i){ return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+'</td><td class="n">'+qfmt(num(l.q))+' '+esc(l.u)+'</td><td class="n">'+(econOn()?'':eur(lineTotal(l)))+'</td></tr>'; }).join('')||'<tr><td colspan="4" style="text-align:center;padding:16px">Nessuna voce</td></tr>';
-  var tots='<div><span>Imponibile</span><span>'+eur(A.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(A.iva)+'</span></div><div class="grand"><span>Totale</span><span>'+eur(A.tot)+'</span></div>';
-  if(acc>0) tots+='<div style="margin-top:6px"><span>Acconto ricevuto</span><span>'+eur(acc)+'</span></div><div class="bal"><span>Saldo residuo</span><span>'+eur(r2(A.tot-acc))+'</span></div>';
+  var tots=ivaX()?'<div class="grand"><span>Totale</span><span>'+eurT(A.tot)+'</span></div>':'<div><span>Imponibile</span><span>'+eur(A.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(A.iva)+'</span></div><div class="grand"><span>Totale</span><span>'+eur(A.tot)+'</span></div>';
+  if(acc>0) tots+='<div style="margin-top:6px"><span>Acconto ricevuto</span><span>'+eur(acc)+'</span></div><div class="bal"><span>Saldo residuo</span><span>'+eurT(r2(A.tot-acc))+'</span></div>';
   return '<section class="page">'+pageHead('Conferma d\'ordine')+'<div class="pg-b">'+docIntro('Conferma d\'ordine','Si conferma l\'ordine relativo al preventivo n. '+esc(m.num)+' del '+esc(dateIt(m.date))+', per i lavori di seguito indicati.')+
     '<div class="strip" style="grid-template-columns:repeat(3,1fr)"><div><small>Cliente</small><b>'+esc(S.client.name)+'</b></div><div><small>Cantiere</small><b>'+esc(S.client.addr)+'</b></div><div><small>Inizio / fine prevista</small><b>'+(D.inizio?esc(dateIt(D.inizio)):'da definire')+' / '+(D.fine?esc(dateIt(D.fine)):'da definire')+'</b></div></div>'+
     '<table class="qt"><thead><tr><th class="n">#</th><th>Lavorazione</th><th class="n">Q.tà</th><th class="n">Importo</th></tr></thead><tbody>'+rows+'</tbody></table><div class="tots">'+tots+'</div>'+

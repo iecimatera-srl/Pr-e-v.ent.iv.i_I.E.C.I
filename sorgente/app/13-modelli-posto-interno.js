@@ -38,14 +38,14 @@ function vmBase(j,t){
 function vmIncl(d){ return r2(d*(econOn()?1:(1-num(S.meta.disc)/100))*(1+num(S.meta.iva)/100)); }
 function vmBrand(name){ var p=null,nm=String(name||'').trim().toLowerCase(); S.products.forEach(function(x){ if(!p&&String(x.name||'').trim().toLowerCase()===nm) p=x; }); return p&&p.brand?p.brand:''; }
 /* differenza dei modelli nel preventivo: IVA inclusa (come prima) oppure IVA esclusa, «+ IVA» */
-function vmIvaInc(){ return !(S.cond.vm&&S.cond.vm.iva==='esc'); }
+function vmIvaInc(){ return !ivaX()&&!(S.cond.vm&&S.cond.vm.iva==='esc'); } // «+ IVA» senza cifre: anche i modelli senza IVA
 function vmShow(dl){ return vmIvaInc()?vmIncl(dl):r2(dl*(econOn()?1:(1-num(S.meta.disc)/100))); }
 function vmIvaLbl(){ return vmIvaInc()?'IVA inclusa':'IVA esclusa'; }
 /* il prezzo del modello alternativo, come lo scrivi (con o senza IVA), riportato a IVA esclusa */
 function vmPrezzo(o){ if(vmSet(o.p)) return vmNetto(o.p,o.pm); if(o.d){ var lp=vmPrice(o.d); if(lp!=null) return lp; } if(vmSet(o.s)) return vmNetto(o.s,o.pm); return null; }
 /* una sola scelta per ogni modello: se il prezzo è «IVA inclusa», il cliente vede il prezzo finale già ivato;
    se è «IVA esclusa», vede il prezzo con la scritta «+ IVA» */
-function vmAmtP(net,o){ var inc=!!o&&o.pm==='inc'; if(inc) return eur(vmSet(o.p)?r2(num(o.p)):r2(net*vmIvaF()))+' IVA inclusa'; return eur(r2(net))+' + IVA'; }
+function vmAmtP(net,o){ var inc=!!o&&o.pm==='inc'&&!ivaX(); if(inc) return eur(vmSet(o.p)?r2(num(o.p)):r2(net*vmIvaF()))+' IVA inclusa'; return eur(r2(net))+' + IVA'; }
 function vmAmt(dl){ var v=vmShow(dl); return (v>0?'+ ':v<0?'− ':'')+eur(Math.abs(v))+(vmIvaInc()?'':' + IVA'); }
 /* ogni modello (base e alternativi) ha la sua scheda prodotto: lì stanno foto e marca, così compaiono
    nella tabella dei modelli, nella scheda del fascicolo e nella sezione Prodotti */

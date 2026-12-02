@@ -172,7 +172,7 @@ function syncFields(){
   $('m-title').value=S.meta.title; if($('p-title')&&document.activeElement!==$('p-title')) $('p-title').value=S.meta.title; if($('m-type')) $('m-type').value=S.model; $('c-name').value=S.company.name; $('c-piva').value=S.company.piva;
   $('c-addr').value=S.company.addr; $('c-tel').value=S.company.tel; $('k-name').value=S.client.name; $('k-addr').value=S.client.addr;
   $('m-num').value=S.meta.num; $('m-date').value=S.meta.date; $('m-val').value=S.meta.val;
-  $('m-iva').value=String(S.meta.iva); $('m-disc').value=S.meta.disc; $('m-dep').value=S.meta.dep;
+  $('m-iva').value=S.meta.ivaX?'x':String(S.meta.iva); var ivh=$('m-iva-h'); if(ivh) ivh.textContent=S.meta.ivaX?'Nel preventivo i totali compaiono come «4.500,00 € + IVA»: nessuna cifra dell\'IVA e nessun totale ivato. Utile quando l\'aliquota non si sa ancora.':'L\'aliquota IVA dipende dal tipo di lavoro e dal committente: verificala con il tuo commercialista.'; $('m-disc').value=S.meta.disc; $('m-dep').value=S.meta.dep;
   $('m-pay').value=S.pay; $('m-notes').value=S.notes;
   $('s-b1').value=st.b1; $('s-b2').value=st.b2; $('s-font').value=st.font; $('s-cover').value=st.cover; $('s-playout').value=st.prodLayout||'flow';
   $('s-clogo').value=st.coverLogo;
@@ -201,7 +201,10 @@ bind('c-addr',function(v){S.company.addr=v;}); bind('c-tel',function(v){S.compan
 bind('k-addr',function(v){S.client.addr=v;}); bind('m-num',function(v){S.meta.num=v;}); bind('m-date',function(v){S.meta.date=v;});
 bind('m-val',function(v){S.meta.val=num(v);}); bind('m-disc',function(v){S.meta.disc=Math.min(100,Math.max(0,num(v)));});
 bind('m-dep',function(v){S.meta.dep=Math.min(100,Math.max(0,num(v)));}); bind('m-pay',function(v){S.pay=v;}); bind('m-notes',function(v){S.notes=v;});
-$('m-iva').addEventListener('change',function(e){ S.meta.iva=num(e.target.value); touch(); });
+$('m-iva').addEventListener('change',function(e){
+  // «+ IVA, senza cifre»: l'aliquota di prima resta da parte (torna se rimetti un'aliquota)
+  if(e.target.value==='x') S.meta.ivaX=true; else { S.meta.ivaX=false; S.meta.iva=num(e.target.value); }
+  syncFields(); renderEcon(); renderVc&&renderVc(); touch(); });
 bind('s-b1',function(v){S.style.b1=v;}); bind('s-b2',function(v){S.style.b2=v;});
 ['s-font:font','s-cover:cover','s-playout:prodLayout'].forEach(function(p){ var a=p.split(':'); $(a[0]).addEventListener('change',function(e){ S.style[a[1]]=e.target.value; touch(); }); });
 $('s-clogo').addEventListener('change',function(e){ S.style.coverLogo=e.target.value; renderLogoPrev(); touch(); });

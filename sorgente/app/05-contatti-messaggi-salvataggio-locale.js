@@ -86,7 +86,9 @@ var MSGT=[
    body:'Gentile {cliente},\n\ni lavori «{titolo}» sono conclusi. La documentazione e le istruzioni sono state consegnate; per qualsiasi necessità siamo a disposizione.\n\nGrazie per la fiducia.\n{ditta}\n{tel}'}
 ];
 function fillMsg(t){
-  var m=S.meta, map={cliente:S.client.name||'cliente',numero:m.num,titolo:docTitle(),totale:headTotal(),validita:validText()||'—',ditta:S.company.name,tel:S.company.tel};
+  var m=S.meta, map={cliente:S.client.name||'cliente',numero:m.num,titolo:docTitle(),totale:headTotal()+(ivaX()?' + IVA':''),validita:validText()||'—',ditta:S.company.name,tel:S.company.tel};
+  // «+ IVA» senza cifre: niente «IVA inclusa» dopo il totale nei messaggi già scritti
+  if(ivaX()) t=String(t||'').replace(/\{totale\}\s*(?:,\s*)?(?:IVA|iva)\s+(?:inclusa|compresa)/g,'{totale}');
   return String(t||'').replace(/\{(\w+)\}/g,function(a,k){ return map[k]!=null?map[k]:a; });
 }
 

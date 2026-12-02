@@ -197,7 +197,7 @@ function plainText(){
   else AL.forEach(ptL);
   out.push(''); out.push('Totale lavori: '+eur(T.sub));
   if(T.disc) out.push('Sconto '+qfmt(num(m.disc))+'%: −'+eur(T.disc)+' · Imponibile: '+eur(T.imp));
-  out.push('IVA '+qfmt(num(m.iva))+'%: '+eur(T.iva)); out.push('TOTALE: '+eur(T.tot));
+  if(ivaX()) out.push('TOTALE: '+eurT(T.tot)); else { out.push('IVA '+qfmt(num(m.iva))+'%: '+eur(T.iva)); out.push('TOTALE: '+eur(T.tot)); }
   if(num(m.dep)>0){ out.push('Acconto '+qfmt(num(m.dep))+'%: '+eur(T.dep)); out.push('Saldo: '+eur(T.saldo)); }
   out.push(''); out.push(S.pay); out.push(''); out.push(S.notes);
   return out.join('\n');

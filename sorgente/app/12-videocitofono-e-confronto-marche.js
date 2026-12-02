@@ -107,7 +107,7 @@ function renderSys(){
       '<div class="row"><button type="button" class="btn'+(i===cur?'':' ghost')+' sm" data-sy="cur:'+i+'" aria-pressed="'+(i===cur)+'">'+(i===cur?'✓ Le nuove voci vanno qui':'Aggiungi qui le nuove voci')+'</button>'+
         (vc?'<button type="button" class="btn ghost sm" data-sy="typ:'+i+'">Voci tipiche</button>':'')+
         '<button type="button" class="btn ghost sm" data-sy="copy:'+i+'">Copia qui le voci di «'+esc(sysName(l[src],src))+'»</button></div>'+
-      '<div class="hint">'+nv+(nv===1?' voce':' voci')+(T.tot>0?' · totale '+eur(T.tot)+' IVA inclusa'+(vc?' · '+eur(vcQuota(T,i))+' a condomino':''):'')+'</div></div>';
+      '<div class="hint">'+nv+(nv===1?' voce':' voci')+(T.tot>0?' · totale '+eur(T.tot)+ivaSuf()+(vc?' · '+eur(vcQuota(T,i))+' a condomino':''):'')+'</div></div>';
   });
   h+=(l.length<3?'<div class="row"><button type="button" class="btn ghost" data-sy="add:0">+ Aggiungi '+(vc?'un terzo impianto':'una terza proposta')+'</button></div>':'');
   if(!vc) h+='<div class="vms brk"><b>Chiudi il confronto</b><small>Quando il cliente ha scelto, tieni solo quella proposta: le altre voci e schede vengono rimosse.</small><div class="row">'+l.map(function(x,i){ return '<button type="button" class="btn ghost sm" data-sy="keep:'+i+'">Tieni solo «'+esc(sysName(x,i))+'»</button>'; }).join('')+'</div></div>';
@@ -172,7 +172,7 @@ function renderSol(){
     h+='<div class="vms"><div class="vmo-h"><b class="vmt">Soluzione '+(k==='cit'?'audio':'video')+(tierRec()===a[1]?' · consigliata':'')+'</b></div>'+
       '<label class="f">Titolo della soluzione<input type="text" data-solf="n:'+k+'" value="'+esc(d.n||'')+'" placeholder="'+esc(a[2])+' ('+esc(a[3])+')"></label>'+
       '<div class="sylg"><div class="sylg-p">'+(lg?'<img src="'+lg+'" alt="">':'<span>'+(k==='cit'?'AU':'VI')+'</span>')+'</div><div class="sylg-t"><b>Logo</b><small>'+(lg?'Il tuo logo caricato.':'Nessun logo: carica quello della marca o il tuo.')+'</small><div class="row"><button type="button" class="btn ghost sm" data-solw="'+k+'">Trova il logo</button><label class="btn ghost sm">'+(lg?'Cambia file':'Carica file')+'<input type="file" accept="image/*" hidden data-sollogo="'+k+'"></label>'+(lg?'<button type="button" class="btn ghost sm" data-solx="'+k+'">Rimuovi</button>':'')+'</div></div></div>'+
-      '<div class="hint">'+(T.tot>0?'Totale '+eur(T.tot)+' IVA inclusa · '+eur(vcQuota(T,a[1]))+' a condomino':'Nessuna voce ancora')+'</div></div>';
+      '<div class="hint">'+(T.tot>0?'Totale '+eur(T.tot)+ivaSuf()+' · '+eur(vcQuota(T,a[1]))+' a condomino':'Nessuna voce ancora')+'</div></div>';
   });
   h+='</div>';
   if(el.getAttribute('data-k')!==h){ morph(el,docImgs(h)); el.setAttribute('data-k',h); }
@@ -242,9 +242,9 @@ function renderVc(){
   if(tiers){
     var h='',j,nm=S.tiers.names.slice(0,tierN());
     for(j=0;j<nm.length;j++){ var tj=totals(j); h+='<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><span>'+esc(nm[j])+(j===tierRec()?' <small style="display:inline;color:var(--brand);font-weight:700">consigliata</small>':'')+'</span><span class="q" style="font-size:1.25rem">'+(tj.tot>0?eur(vcQuota(tj,j)):'—')+'</span></div>'; }
-    r.innerHTML=h+'<small>Quota a condomino, IVA inclusa, per '+n+' condomini</small>'; return;
+    r.innerHTML=h+'<small>Quota a condomino, '+(ivaX()?'+ IVA':'IVA inclusa')+', per '+n+' condomini</small>'; return;
   }
-  r.innerHTML=T.tot>0?'<div class="q">'+eur(vcQuota(T,null))+' <span style="font-size:.9rem;font-weight:600">a condomino</span></div><small>IVA inclusa · totale '+eur(vmBase(null,T).tot)+' ÷ '+n+' condomini</small><small>IVA esclusa: '+eur(r2(vmBase(null,T).imp/n))+' a condomino</small>':'<div class="q">—</div><small>Aggiungi le voci per vedere la quota a condomino.</small>';
+  r.innerHTML=T.tot>0?'<div class="q">'+eur(vcQuota(T,null))+' <span style="font-size:.9rem;font-weight:600">a condomino'+(ivaX()?' + IVA':'')+'</span></div><small>'+(ivaX()?'Totale '+eur(vmBase(null,T).tot)+' + IVA':'IVA inclusa · totale '+eur(vmBase(null,T).tot))+' ÷ '+n+' condomini</small>'+(ivaX()?'':'<small>IVA esclusa: '+eur(r2(vmBase(null,T).imp/n))+' a condomino</small>'):'<div class="q">—</div><small>Aggiungi le voci per vedere la quota a condomino.</small>';
 }
 function renderVcPrice(){
   var box=$('acc-vc'), t=$('vc-tot'); if(!box||!t) return;
@@ -254,7 +254,7 @@ function renderVcPrice(){
     h='<div class="grid2">'+(brOn()?vcFreeFields():vcBothFlag()
       ?'<label class="f">Totale: '+esc(S.tiers.names[0]||'soluzione 1')+' (€)<input type="number" step="any" min="0" inputmode="decimal" data-b="cond.tc" placeholder="es. 4500"></label><label class="f">Totale: '+esc(S.tiers.names[1]||'soluzione 2')+' (€)<input type="number" step="any" min="0" inputmode="decimal" data-b="cond.tv" placeholder="es. 7800"></label>'
       :'<label class="f">Totale dei lavori (€)<input type="number" step="any" min="0" inputmode="decimal" data-b="econ.total" placeholder="es. 4500"></label>')+
-      '<label class="f">Il totale è<select data-b="econ.vat"><option value="incl">IVA inclusa</option><option value="excl">IVA esclusa (si aggiunge)</option></select></label></div>'+
+      (ivaX()?'<label class="f">Il totale è<select disabled><option>Senza IVA: compare «+ IVA»</option></select></label>':'<label class="f">Il totale è<select data-b="econ.vat"><option value="incl">IVA inclusa</option><option value="excl">IVA esclusa (si aggiunge)</option></select></label>')+'</div>'+
       '<p class="hint">Le voci descrivono i lavori (con marca e quantità) e non mostrano prezzi: nel preventivo compaiono solo i totali'+(brOn()?', uno per impianto':vcBothFlag()?', uno per soluzione':'')+'.</p>';
   } else h='<p class="hint">Il prezzo si scrive su ogni voce e il totale si somma da solo.</p>';
   if(t.getAttribute('data-k')!==h){ t.innerHTML=h; t.setAttribute('data-k',h); syncB(); }
@@ -274,10 +274,10 @@ function vcBox(){
   var n=vcN(), kn=vcKind()==='cit'?'citofonico':'videocitofonico', tiers=tiersOn(), rows='', sub;
   if(tiers){
     var j,names=S.tiers.names.slice(0,tierN()); for(j=0;j<names.length;j++){ var tj=totals(j); var tlj=tierLogo(j); rows+='<div class="vr"><span>'+(tlj?'<img class="vrlg" src="'+tlj+'" alt="">':'')+esc(names[j])+(j===tierRec()?' (consigliata)':'')+'</span><b>'+(tj.tot>0?eur(vcQuota(tj,j)):'—')+'</b></div>'; }
-    sub=n+' condomini · quota a condomino IVA inclusa per ogni soluzione';
+    sub=n+' condomini · quota a condomino '+(ivaX()?'+ IVA':'IVA inclusa')+' per ogni soluzione';
   } else {
-    var T=totals(); rows='<div class="vr"><span>Quota a condomino, IVA inclusa</span><b>'+eur(vcQuota(T,null))+'</b></div><div class="vr" style="margin-top:2px"><span>Quota IVA esclusa</span><span>'+eur(r2(vmBase(null,T).imp/n))+' + IVA</span></div>';
-    sub='Impianto '+kn+' · totale '+eur(vmBase(null,T).tot)+' IVA inclusa ÷ '+n+' condomini';
+    var T=totals(); rows=ivaX()?'<div class="vr"><span>Quota a condomino</span><b>'+eurT(vcQuota(T,null))+'</b></div>':'<div class="vr"><span>Quota a condomino, IVA inclusa</span><b>'+eur(vcQuota(T,null))+'</b></div><div class="vr" style="margin-top:2px"><span>Quota IVA esclusa</span><span>'+eur(r2(vmBase(null,T).imp/n))+' + IVA</span></div>';
+    sub='Impianto '+kn+' · totale '+eur(vmBase(null,T).tot)+ivaSuf()+' ÷ '+n+' condomini';
   }
   return '<div class="vcbox"><div class="vh">Ripartizione della spesa tra i condomini</div>'+rows+'<div class="vs">'+esc(sub)+'</div></div>';
 }

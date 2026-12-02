@@ -11,19 +11,27 @@ function tiersOn(){ return !!S.tiers.on&&(!econOn()||vcBothFlag()||brOn()); }
 function econOn(){ return !!(S.econ&&S.econ.mode==='totale'); }
 function FREE(){ return econOn(); }
 function agreedOn(){ return !!(S.econ&&S.econ.mode!=='totale'&&!S.tiers.on&&num(S.econ.agreed)>0); }
+/* «+ IVA» senza cifre: in fase di preventivo spesso l'aliquota non si sa ancora. Tutti gli importi restano
+   imponibili e ogni totale si legge «4.500,00 € + IVA», senza la cifra dell'IVA né il totale ivato. */
+function ivaX(){ return !!(S.meta&&S.meta.ivaX); }
+function eurT(v){ return eur(v)+(ivaX()?' + IVA':''); }                 // un totale, con «+ IVA» se serve
+function ivaSuf(){ return ivaX()?' + IVA':' IVA inclusa'; }               // dopo un importo, nelle frasi
+function totLbl(){ return ivaX()?'Totale':'Totale IVA inclusa'; }        // etichetta del totale
+function totLblK(){ return ivaX()?'Totale + IVA':'Totale IVA incl.'; }    // etichetta breve (riquadri)
 function fromTot(v){
   var r=num(S.meta.iva), imp, iva, tot; v=r2(v);
+  if(ivaX()) return {imp:v,iva:0,tot:v};
   if(S.econ.vat==='excl'){ imp=v; iva=r2(imp*r/100); tot=r2(imp+iva); } else { tot=v; imp=r2(tot/(1+r/100)); iva=r2(tot-imp); }
   return {imp:imp,iva:iva,tot:tot};
 }
 function calc(sub){
   sub=r2(sub);
   var disc,imp,iva,tot,f,ag=false;
-  if(econOn()){ f=fromTot(num(econVal())); var ex=vmExtra(); if(ex){ f.imp=r2(f.imp+ex); f.iva=r2(f.imp*num(S.meta.iva)/100); f.tot=r2(f.imp+f.iva); } sub=f.imp; disc=0; imp=f.imp; iva=f.iva; tot=f.tot; }
+  if(econOn()){ f=fromTot(num(econVal())); var ex=vmExtra(); if(ex){ f.imp=r2(f.imp+ex); f.iva=ivaX()?0:r2(f.imp*num(S.meta.iva)/100); f.tot=r2(f.imp+f.iva); } sub=f.imp; disc=0; imp=f.imp; iva=f.iva; tot=f.tot; }
   else {
     disc=r2(sub*num(S.meta.disc)/100); imp=r2(sub-disc);
     if(agreedOn()){ f=fromTot(num(S.econ.agreed)); if(f.imp<sub){ imp=f.imp; disc=r2(sub-imp); iva=f.iva; tot=f.tot; ag=true; } }
-    if(!ag){ iva=r2(imp*num(S.meta.iva)/100); tot=r2(imp+iva); }
+    if(!ag){ iva=ivaX()?0:r2(imp*num(S.meta.iva)/100); tot=r2(imp+iva); }
   }
   var dep=r2(tot*num(S.meta.dep)/100);
   return {sub:sub,disc:disc,imp:imp,iva:iva,tot:tot,dep:dep,saldo:r2(tot-dep),ag:ag};

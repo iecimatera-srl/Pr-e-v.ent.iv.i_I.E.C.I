@@ -6,12 +6,15 @@ function syncB(){
     var v=getPath(el.getAttribute('data-b'));
     if(el.type==='checkbox') el.checked=!!v; else el.value=(v==null?'':v);
   });
+  // sede legale uguale alla operativa: il campo della sede legale non serve
+  ['co-sedel','c-sedel'].forEach(function(id){ var x=$(id); if(x){ x.disabled=!!(S.company&&S.company.sedeU); x.placeholder=x.disabled?'uguale alla sede operativa':(id==='c-sedel'?'se diversa dalla sede operativa':'es. Via Roma 1, 75100 Matera (MT)'); } });
 }
 function afterB(el){
   var a=el.getAttribute('data-after'), p=el.getAttribute('data-b');
   if(a==='content'){ renderContent(); renderOrder(); }
   if(a==='fv') renderFvRes();
   if(a==='invio') renderInvio();
+  if(p==='company.sedeU'||p==='company.sedeL'||p==='company.addr'){ syncB(); if(typeof syncFields==='function') syncFields(); }
   if(p.indexOf('econ.')===0){ if(p==='econ.mode'&&brOn()&&S.econ.mode==='totale'){ S.econ.mode='righe'; var tt0=sysList().map(function(x,i){ return totals(i).tot; }); S.econ.mode='totale'; sysList().forEach(function(x,i){ if(!num(x.tot)) x.tot=tt0[i]||''; }); }
   if(p==='econ.mode'){ renderEcon(); renderLines(); renderTiers(); renderContent(); } renderInvio(); }
   if(p.indexOf('tiers.')===0){

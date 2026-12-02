@@ -189,7 +189,7 @@ function renderBackupInfo(){
 /* testo, dati, stampa */
 function plainText(){
   var T=totals(),m=S.meta,out=[];
-  out.push(S.company.name); out.push(S.company.piva+' · '+S.company.addr); out.push('');
+  out.push(S.company.name); out.push(S.company.piva+' · '+(sediDiverse()?'Sede legale: '+sedeLeg()+' · Sede operativa: '+sedeOp():sedeOp()||sedeLeg())); out.push('');
   out.push('PREVENTIVO N. '+m.num+' del '+dateIt(m.date)); out.push(docTitle().toUpperCase());
   out.push('Cliente: '+S.client.name+(S.client.addr?' — '+S.client.addr:'')); out.push('');
   var ptL=function(l,i){ out.push((i+1)+'. '+l.d+' — '+qfmt(num(l.q))+' '+l.u+' × '+eur(num(l.p))+(num(l.s)?' (−'+qfmt(num(l.s))+'%)':'')+' = '+eur(lineTotal(l))); }, AL=activeLines();

@@ -64,7 +64,7 @@ function pageHead(label){
 }
 function pageFoot(){
   if(!S.show.pgFoot) return '';
-  return '<div class="pg-f"><span>'+esc(S.company.name)+' · '+esc(S.company.piva)+'</span><span>'+esc(contactLine())+'</span></div>';
+  return '<div class="pg-f"><span>'+esc(S.company.name)+' · '+esc(S.company.piva)+(String(S.company.sedeL||'').trim()||S.company.sedeU?' · Sede legale: '+esc(sedeLeg()):'')+'</span><span>'+esc(contactLine())+'</span></div>';
 }
 function validText(){
   var m=S.meta; if(!m.date||num(m.val)<=0) return '';
@@ -241,7 +241,7 @@ function secCover(){
   var cols=[];
   if(sh.cvClient) cols.push('<div><small>Preparato per</small><b>'+esc(k.name)+'</b>'+esc(k.addr)+(k.cf?'<br>'+esc(/^[A-Z]{6}\d/.test(k.cf)?'C.F. '+k.cf:k.cf):'')+'</div>');
   if(sh.cvValid) cols.push('<div><small>Validità offerta</small><b>'+(v?'fino al '+esc(v):'—')+'</b>'+(num(m.val)>0?esc(String(num(m.val)))+' giorni':'')+'</div>');
-  if(sh.cvCompany) cols.push('<div><small>La tua ditta di fiducia</small><b>'+esc(c.name)+'</b>'+esc(c.addr)+'<br>'+esc(c.tel)+(c.email?'<br>'+esc(c.email):'')+(c.web?' · '+esc(String(c.web).replace(/^https?:\/\//i,'')):'')+'</div>');
+  if(sh.cvCompany) cols.push('<div><small>La tua ditta di fiducia</small><b>'+esc(c.name)+'</b>'+(sediDiverse()?'<span class="cv-sede"><i>Sede operativa</i> '+esc(sedeOp())+'</span><span class="cv-sede"><i>Sede legale</i> '+esc(sedeLeg())+'</span>':esc(sedeOp()||sedeLeg())+'<br>')+esc(c.tel)+(c.email?'<br>'+esc(c.email):'')+(c.web?' · '+esc(String(c.web).replace(/^https?:\/\//i,'')):'')+'</div>');
   return '<section class="page cover cv-'+S.style.cover+'">'+
     '<div class="cv-head">'+cable+
       '<div class="cv-top"><div class="plate'+(plain?' plain':'')+'">'+logoHtml('cover')+'</div>'+

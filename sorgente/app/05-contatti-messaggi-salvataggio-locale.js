@@ -28,6 +28,10 @@ function contactItems(){
   if(q.mail&&c.email) o.push({k:'Email',ico:'mail',sub:c.email,url:'mailto:'+c.email});
   return o;
 }
+/* sedi della ditta: operativa = company.addr (dove lavorate), legale = company.sedeL; sedeU = sono la stessa */
+function sedeOp(){ return String(S.company.addr||'').trim(); }
+function sedeLeg(){ var c=S.company, l=String(c.sedeL||'').trim(); return c.sedeU||!l?sedeOp():l; }
+function sediDiverse(){ var o=sedeOp(), l=sedeLeg(); return !!(o&&l&&o.replace(/\s+/g,' ').toLowerCase()!==l.replace(/\s+/g,' ').toLowerCase()); }
 function contactLine(){ var c=S.company; return [c.tel,c.email,String(c.web||'').replace(/^https?:\/\//i,'')].filter(Boolean).join(' · '); }
 /* dati per modello */
 var COLL={

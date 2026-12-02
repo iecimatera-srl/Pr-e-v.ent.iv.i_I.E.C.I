@@ -194,3 +194,4 @@ details.sv summary{cursor:pointer;font-weight:600}
 .sec{font-style:var(--fs);font-family:var(--fd);font-size:32px;line-height:1.05;text-transform:var(--tt);margin:0 0 6px;letter-spacing:.01em}
 .sec::after{content:'';display:block;width:60px;height:5px;background:var(--b2);margin-top:9px}
 .lead{color:#4a5159;font-size:13px;margin:12px 0 4px;max-width:600px}
+.cv-sede{display:block;line-height:1.35}.cv-sede i{font-style:normal;font-size:.78em;opacity:.75;text-transform:uppercase;letter-spacing:.04em;margin-right:3px}.cv-sede+.cv-sede{margin-bottom:2px}

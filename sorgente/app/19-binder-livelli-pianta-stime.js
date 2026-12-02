@@ -15,6 +15,7 @@ function afterB(el){
   if(a==='fv') renderFvRes();
   if(a==='invio') renderInvio();
   if(p==='company.sedeU'||p==='company.sedeL'||p==='company.addr'){ syncB(); if(typeof syncFields==='function') syncFields(); }
+  if(p==='style.prodOrd'&&S.style.prodOrd){ prodOrderLikeLines(); renderProducts(); }
   if(p==='style.prodLayout'){ var sp=$('s-playout'); if(sp) sp.value=S.style.prodLayout||'flow'; }
   if(p.indexOf('econ.')===0){ if(p==='econ.mode'&&brOn()&&S.econ.mode==='totale'){ S.econ.mode='righe'; var tt0=sysList().map(function(x,i){ return totals(i).tot; }); S.econ.mode='totale'; sysList().forEach(function(x,i){ if(!num(x.tot)) x.tot=tt0[i]||''; }); }
   if(p==='econ.mode'){ renderEcon(); renderLines(); renderTiers(); renderContent(); } renderInvio(); }

@@ -138,6 +138,8 @@ var PLAZY=false;
 function renderProducts(force){ if(typeof DND!=='undefined'&&DND&&DND.on&&DND.on.box===$('plist')){ DND.on.rif=1; return; } var sec=$('plist').closest('[data-panel]'); if(sec&&sec.hidden&&force!==true){ PLAZY=true; return; } PLAZY=false; keepFocus($('plist'),renderProducts0); }
 (function(){ var sec=$('plist').closest('[data-panel]'); if(sec&&window.MutationObserver) new MutationObserver(function(){ if(!sec.hidden&&PLAZY) renderProducts(); }).observe(sec,{attributes:true,attributeFilter:['hidden']}); })();
 function renderProducts0(){
+  // «stesso ordine delle voci»: anche qui le schede seguono le voci (non mentre scrivi dentro una scheda)
+  if(S.style&&S.style.prodOrd&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#plist'))) prodOrderLikeLines();
   if(!S.products.length){ $('plist').innerHTML='<div class="empty">Nessun prodotto. Aggiungine uno o crealo dalle righe del preventivo.</div>'; return; }
   morph($('plist'),docImgs(S.products.map(function(p,i){
     var th=(p.photos||[]).map(function(u,j){ return '<div class="thumb"><img src="'+u+'" alt=""><button type="button" data-rph="'+i+':'+j+'" aria-label="Rimuovi foto">×</button>'+(j>0?'<button type="button" class="star" data-mph="'+i+':'+j+'" aria-label="Usa come foto principale" title="Foto principale">★</button>':'')+'</div>'; }).join('');

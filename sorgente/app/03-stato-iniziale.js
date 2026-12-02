@@ -58,7 +58,7 @@ function fresh(){
       {d:'Dichiarazione di conformità (DM 37/08)',u:'a corpo',q:1,p:120,s:0}
     ],
     cat:defaultCat(),
-    style:{logoH:18,wmOn:true,wmMode:'tile',wmOp:9,wmSize:135,wmRot:-15,b1:'#2F65AE',b2:'#8793A3',font:'tec',cover:'band',order:'A',showAzienda:true,showProdotti:true,logo:LOGO0,coverLogo:'white',prodLayout:'flow',attachPdf:true},
+    style:{logoH:18,wmOn:true,wmMode:'tile',wmOp:9,wmSize:135,wmRot:-15,b1:'#2F65AE',b2:'#8793A3',font:'tec',cover:'band',order:'A',showAzienda:true,showProdotti:true,logo:LOGO0,coverLogo:'white',prodLayout:'flow',prodOrd:false,attachPdf:true},
     profile:defaultProfile(),
     products:defaultProducts(),
     layout:BASE_IDS.slice(),

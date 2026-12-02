@@ -76,6 +76,7 @@ function secProdottiVc(list){
 function secProdotti(){
   if(!S.style.showProdotti) return '';
   var list=S.products.filter(function(p){return p.on!==false;});
+  if(S.style.prodOrd) list=prodInOrdine(list); // stesso ordine delle voci del preventivo
   if(vcOn()||brOn()) return secProdottiVc(list);
   if(vcOn()){
     if(brOn()){ list=list.map(function(p,i){ return {p:p,i:i}; }).sort(function(a,b){ var x=(a.p.sys?sysIdx(a.p.sys):99)-(b.p.sys?sysIdx(b.p.sys):99); return x||a.i-b.i; }).map(function(o){ return o.p; }); }

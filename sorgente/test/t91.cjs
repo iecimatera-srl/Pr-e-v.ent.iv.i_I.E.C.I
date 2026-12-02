@@ -96,6 +96,6 @@ cambi=await S(()=>window.__mc); ok(cambi<=3,'nessun tremolio vicino al punto di 
 
 // 7. telefono stretto: niente esce dallo schermo nel pannello Preventivo
 await p.setViewportSize({width:360,height:780}); await S(()=>{ window.scrollTo(0,0); document.querySelectorAll('[data-panel="prev"] details').forEach(d=>d.open=true); }); await p.waitForTimeout(400);
-st=await S(()=>{ const o=[]; document.querySelectorAll('[data-panel="prev"] *').forEach(e=>{ if(e.closest('.tabs.tipo')) return; const r=e.getBoundingClientRect(); if(r.width&&r.right>innerWidth+1) o.push((e.className||e.tagName)+''); }); return o; });
+st=await S(()=>{ const o=[]; document.querySelectorAll('[data-panel="prev"] *').forEach(e=>{ if(e.closest('.tabs.tipo')) return; for(let x=e.parentElement;x;x=x.parentElement){ const ox=getComputedStyle(x).overflowX; if(ox==='auto'||ox==='scroll') return; } /* dentro una fila che scorre di lato (es. «Le più usate»): è voluto */ const r=e.getBoundingClientRect(); if(r.width&&r.right>innerWidth+1) o.push((e.className||e.tagName)+''); }); return o; });
 ok(!st.length,'360 px: niente esce dallo schermo '+JSON.stringify(st.slice(0,4)));
 console.log(fail?'FAIL '+fail:'FAIL 0','ERR',JSON.stringify(errs));await b.close()})();

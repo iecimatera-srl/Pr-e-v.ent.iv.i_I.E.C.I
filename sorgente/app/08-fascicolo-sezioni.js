@@ -76,6 +76,8 @@ function secProdottiVc(list){
 /* ---- Prodotti divisi per impianto (tipo «Sicurezza» o «Più impianti»): intestazione, schede e totale di ogni impianto,
    in cima il quadro degli impianti e in fondo il riepilogo con il totale generale ---- */
 function impProdGroups(list){
+  // videocitofono: i modelli alternativi (a richiesta) in un gruppo a parte, fuori dai totali
+  var alts=vcOn()?list.filter(function(p){ return !!prodAlt(p); }):[]; list=list.filter(function(p){ return alts.indexOf(p)<0; });
   var G=[], n=0, conLe=activeLines().filter(function(l){ return !l.opt; }), visti=new Set();
   groupLines(conLe).forEach(function(g){
     var items=[]; g.items.forEach(function(x){ var p=prodOfLine(x.l); if(p&&list.indexOf(p)>-1&&items.indexOf(p)<0) items.push(p); });
@@ -85,13 +87,14 @@ function impProdGroups(list){
   });
   var altri=list.filter(function(p){ return !visti.has(p); });
   if(altri.length){ var gc=G.filter(function(g){ return !g.room; })[0]; if(gc) altri.forEach(function(p){ gc.items.push(p); }); else G.push({i:-1,room:null,title:'Altri prodotti',ico:'imp',sum:0,nv:0,items:altri}); }
+  if(alts.length) G.push({i:-1,room:null,alt:true,title:'Modelli alternativi',ico:'vci',sum:0,nv:0,items:alts});
   return G;
 }
 function impCol(g){ return g.i>=0?PG_COL[g.i%3]:'#6B7280'; }
 function impSomme(){ return !FREE()&&!econOn(); } // con il totale libero i totali dei singoli impianti non si sommano al totale
 function impHead(g){
   return '<div class="pgrp" style="--gc:'+impCol(g)+'"><div class="pgrp-l">'+roomSvg(g.ico,'pgrp-ic')+'</div>'+
-    '<div class="pgrp-r"><div class="pgrp-k">'+(g.room?'Impianto '+(g.i+1):'In comune a tutti gli impianti')+'</div><div class="pgrp-t">'+esc(g.title)+'</div><div class="pgrp-s">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+(g.nv?' · '+g.nv+(g.nv===1?' voce':' voci'):'')+'</div></div>'+
+    '<div class="pgrp-r"><div class="pgrp-k">'+(g.alt?'A richiesta · non compresi nel totale':g.room?'Impianto '+(g.i+1):'In comune a tutti gli impianti')+'</div><div class="pgrp-t">'+esc(g.title)+'</div><div class="pgrp-s">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+(g.nv?' · '+g.nv+(g.nv===1?' voce':' voci'):'')+'</div></div>'+
     (impSomme()&&g.sum>0?'<div class="pgrp-n"><small>Totale impianto</small><b>'+eur(g.sum)+'</b><small></small><small>IVA esclusa</small></div>':'')+'</div>';
 }
 function impTotGen(T){ return '<div class="impg"><span>'+esc(S.econ.label||'Totale generale')+'<small>'+(ivaX()?'tutti gli impianti':'tutti gli impianti, IVA inclusa')+'</small></span><b>'+eurT(T.tot)+'</b></div>'; }
@@ -102,7 +105,7 @@ function impStrip(G,T){
       (impSomme()?'<div class="pcmp-n"><span>Totale IVA escl.</span><b>'+eur(g.sum)+'</b></div>':'')+'<div class="pcmp-p">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+'</div></div>'; }).join('')+'</div>'+impTotGen(T);
 }
 function impRiep(G,T){
-  var R=G.filter(function(g){ return g.sum>0||g.items.length; }); var m=S.meta;
+  var R=G.filter(function(g){ return !g.alt&&(g.sum>0||g.items.length); }); var m=S.meta;
   var h='<div class="impr"><div class="h4">Riepilogo degli impianti</div>';
   if(impSomme()){
     h+=R.map(function(g){ return '<div class="rsr"><span class="ri" style="color:'+impCol(g)+'">'+roomSvg(g.ico,'rsvg')+'</span><span class="rn">'+esc(g.title)+'</span><span class="ra">'+eur(g.sum)+'</span></div>'; }).join('');
@@ -134,8 +137,8 @@ function secProdotti(){
   if(!S.style.showProdotti) return '';
   var list=S.products.filter(function(p){return p.on!==false;});
   if(S.style.prodOrd) list=prodInOrdine(list); // stesso ordine delle voci del preventivo
-  if(vcOn()||brOn()) return secProdottiVc(list);
   if(impOn()) return secProdottiImp(list);
+  if(vcOn()||brOn()) return secProdottiVc(list);
   if(vcOn()){
     if(brOn()){ list=list.map(function(p,i){ return {p:p,i:i}; }).sort(function(a,b){ var x=(a.p.sys?sysIdx(a.p.sys):99)-(b.p.sys?sysIdx(b.p.sys):99); return x||a.i-b.i; }).map(function(o){ return o.p; }); }
     else if(vcBoth()){ var ord={video:0,cit:1,'':2}; list=list.map(function(p,i){ return {p:p,i:i}; }).sort(function(a,b){ var x=ord[a.p.sol||'']-ord[b.p.sol||'']; return x||a.i-b.i; }).map(function(o){ return o.p; }); }

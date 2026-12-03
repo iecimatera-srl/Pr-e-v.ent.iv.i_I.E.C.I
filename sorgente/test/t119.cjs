@@ -53,4 +53,16 @@ const rr=await S(()=>[...document.querySelectorAll('#doc tr.rmh')].map(x=>x.inne
 ok(rr.length===2&&/AUTOMAZIONI.*690,00/.test(rr[0])&&/VIDEOCITOFONIA.*350,00/.test(rr[1]),'automazioni + videocitofonia: due impianti con il loro totale '+JSON.stringify(rr));
 await p.click('#imp-tg'); await p.waitForTimeout(400);
 ok(await S(()=>!document.querySelector('#doc tr.rmh')&&document.getElementById('acc-rooms').hidden),'spento: il preventivo torna in un solo blocco');
+// videocitofono (una soluzione): anche qui «Più impianti»
+await S(()=>document.querySelector('[data-m="vcit"]').click()); await p.waitForTimeout(500);
+await S(()=>{ const T=window.IECI_T,s=T.S(); s.cond.kind='video'; s.tiers.on=false; s.imp=false; s.lines=[{d:'Monitor interno a colori 7"',u:'cad',q:6,p:180,s:0},{d:'Pulsantiera esterna',u:'cad',q:1,p:400,s:0}]; T.touch(); T.renderAll(); T.showPanel('prev'); }); await p.waitForTimeout(400);
+ok(await S(()=>!document.getElementById('imp-tg-row').hidden),'videocitofono: c\'è anche qui «Più impianti»');
+await A.mostra(p,'#imp-tg'); await p.click('#imp-tg'); await p.waitForTimeout(400);
+await S(()=>document.querySelector('#rooms [data-addroom="vid"]').click()); await p.waitForTimeout(300);
+await S(()=>{ const T=window.IECI_T,s=T.S(); s.lines.push({d:'Telecamera IP 4 MP bullet PoE',u:'cad',q:2,p:135,s:0,r:s.curRoom}); T.touch(); T.renderAll(); T.renderDoc(); }); await p.waitForTimeout(700);
+const vr=await S(()=>[...document.querySelectorAll('#doc tr.rmh')].map(x=>x.innerText.replace(/\s+/g,' ')));
+ok(vr.length===2&&/VIDEOCITOFONIA.*1\.480,00/.test(vr[0])&&/VIDEOSORVEGLIANZA.*270,00/.test(vr[1]),'videocitofonia + videosorveglianza: due impianti con il loro totale '+JSON.stringify(vr));
+ok(await S(()=>/a condomino/i.test(document.getElementById('doc').innerText)),'resta la quota a condomino');
+await S(()=>{ const T=window.IECI_T,s=T.S(); s.cond.kind='both'; s.tiers.on=true; T.touch(); T.renderAll(); }); await p.waitForTimeout(400);
+ok(await S(()=>document.getElementById('imp-tg-row').hidden&&!document.querySelector('#doc tr.rmh')),'confrontando videocitofono e citofono l\'interruttore non c\'è (lì si confrontano le soluzioni)');
 console.log(fail?'FAIL '+fail:'FAIL 0','ERR',JSON.stringify(errs));await b.close()})();

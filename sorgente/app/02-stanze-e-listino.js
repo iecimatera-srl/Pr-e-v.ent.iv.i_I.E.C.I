@@ -4,7 +4,8 @@ function rid(){ return 'r'+Date.now().toString(36)+Math.random().toString(36).sl
 function roomSvg(kind,cls){ return '<svg class="'+(cls||'rsvg')+'" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ROOMICO[kind]||IMPICO[kind]||ROOMICO.al)+'</svg>'; }
 /* voci divise in gruppi: stanze (appartamento) o impianti (tipo «Sicurezza», o «Più impianti» negli altri tipi).
    Stessa struttura: S.rooms = i gruppi, l.r = il gruppo della voce. */
-function grpOn(){ return S.model==='app'||(S.model==='sic'&&!brOn())||(!!S.imp&&S.model!=='app'&&!vcOn()&&!brOn()); }
+/* nel videocitofono: sì con una sola soluzione; no quando si confrontano soluzioni o marche (lì gli «impianti» sono le alternative) */
+function grpOn(){ return S.model==='app'||(S.model==='sic'&&!brOn())||(!!S.imp&&S.model!=='app'&&!brOn()&&!vcBothFlag()); }
 function impOn(){ return grpOn()&&S.model!=='app'; }
 function grpIco(g){ return g.room?g.room.kind:(impOn()?'imp':'ge'); }
 function defaultImpianti(){ return ['vid','all','acc'].map(function(k){ return {id:rid(),name:IMPNAME[k],kind:k}; }); }
@@ -81,7 +82,7 @@ function addToRoom(it,qty){
 }
 function renderRooms(){
   var box=$('acc-rooms'); if(!box) return;
-  var tg=$('imp-tg-row'); if(tg){ tg.hidden=S.model==='app'||S.model==='sic'||vcOn()||brOn(); $('imp-tg').checked=!!S.imp; }
+  var tg=$('imp-tg-row'); if(tg){ tg.hidden=S.model==='app'||S.model==='sic'||brOn()||vcBothFlag(); $('imp-tg').checked=!!S.imp; }
   var on=grpOn(); box.hidden=!on; if(!on) return;
   var bs=box.querySelector('summary span'); if(bs) bs.textContent=impOn()?'Impianti del preventivo':'Stanze dell\'appartamento';
   if(impOn()) return renderImpianti();

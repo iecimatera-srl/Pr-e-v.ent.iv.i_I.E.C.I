@@ -45,7 +45,7 @@ function fresh(){
   return {
     model:'dom',
     luce:luDef(),
-    rooms:[],curRoom:'',cgroups:{},cond:{n:6,kind:'video',show:true,tc:'',tv:'',cur:0,sys:[],sol:{cit:{n:'',logo:''},video:{n:'',logo:''}},vm:{show:true,video:{b:'',o:[]},cit:{b:'',o:[]}}},
+    rooms:[],curRoom:'',imp:false,cgroups:{},cond:{n:6,kind:'video',show:true,tc:'',tv:'',cur:0,sys:[],sol:{cit:{n:'',logo:''},video:{n:'',logo:''}},vm:{show:true,video:{b:'',o:[]},cit:{b:'',o:[]}}},
     company:defaultCompany(),
     client:{name:'Mario Rossi',addr:'Via Verdi 12, appartamento 3',tel:'',email:'',cf:''},
     meta:{title:'Rifacimento impianto appartamento',num:'2026/001',date:today(),val:30,iva:22,ivaX:false,disc:0,dep:30,slogan:'',status:'bozza'},

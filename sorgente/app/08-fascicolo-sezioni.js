@@ -73,11 +73,69 @@ function secProdottiVc(list){
   PG_GROUPED=false;
   return out;
 }
+/* ---- Prodotti divisi per impianto (tipo «Sicurezza» o «Più impianti»): intestazione, schede e totale di ogni impianto,
+   in cima il quadro degli impianti e in fondo il riepilogo con il totale generale ---- */
+function impProdGroups(list){
+  var G=[], n=0, conLe=activeLines().filter(function(l){ return !l.opt; }), visti=new Set();
+  groupLines(conLe).forEach(function(g){
+    var items=[]; g.items.forEach(function(x){ var p=prodOfLine(x.l); if(p&&list.indexOf(p)>-1&&items.indexOf(p)<0) items.push(p); });
+    if(!S.style.prodOrd) items.sort(function(a,b){ return list.indexOf(a)-list.indexOf(b); });
+    items.forEach(function(p){ visti.add(p); });
+    G.push({i:g.room?n++:-1,room:g.room,title:groupName(g),ico:grpIco(g),sum:groupSum(g),nv:g.items.length,items:items});
+  });
+  var altri=list.filter(function(p){ return !visti.has(p); });
+  if(altri.length){ var gc=G.filter(function(g){ return !g.room; })[0]; if(gc) altri.forEach(function(p){ gc.items.push(p); }); else G.push({i:-1,room:null,title:'Altri prodotti',ico:'imp',sum:0,nv:0,items:altri}); }
+  return G;
+}
+function impCol(g){ return g.i>=0?PG_COL[g.i%3]:'#6B7280'; }
+function impSomme(){ return !FREE()&&!econOn(); } // con il totale libero i totali dei singoli impianti non si sommano al totale
+function impHead(g){
+  return '<div class="pgrp" style="--gc:'+impCol(g)+'"><div class="pgrp-l">'+roomSvg(g.ico,'pgrp-ic')+'</div>'+
+    '<div class="pgrp-r"><div class="pgrp-k">'+(g.room?'Impianto '+(g.i+1):'In comune a tutti gli impianti')+'</div><div class="pgrp-t">'+esc(g.title)+'</div><div class="pgrp-s">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+(g.nv?' · '+g.nv+(g.nv===1?' voce':' voci'):'')+'</div></div>'+
+    (impSomme()&&g.sum>0?'<div class="pgrp-n"><small>Totale impianto</small><b>'+eur(g.sum)+'</b><small></small><small>IVA esclusa</small></div>':'')+'</div>';
+}
+function impTotGen(T){ return '<div class="impg"><span>'+esc(S.econ.label||'Totale generale')+'<small>'+(ivaX()?'tutti gli impianti':'tutti gli impianti, IVA inclusa')+'</small></span><b>'+eurT(T.tot)+'</b></div>'; }
+function impStrip(G,T){
+  var R=G.filter(function(g){ return g.room&&(g.items.length||g.sum>0); }); if(!R.length) return '';
+  return '<div class="pcmp imps">'+R.map(function(g){
+    return '<div class="pcmp-c" style="--gc:'+impCol(g)+'"><div class="pcmp-k">Impianto '+(g.i+1)+'</div><div class="imps-t">'+roomSvg(g.ico,'imps-ic')+'<b>'+esc(g.title)+'</b></div>'+
+      (impSomme()?'<div class="pcmp-n"><span>Totale IVA escl.</span><b>'+eur(g.sum)+'</b></div>':'')+'<div class="pcmp-p">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+'</div></div>'; }).join('')+'</div>'+impTotGen(T);
+}
+function impRiep(G,T){
+  var R=G.filter(function(g){ return g.sum>0||g.items.length; }); var m=S.meta;
+  var h='<div class="impr"><div class="h4">Riepilogo degli impianti</div>';
+  if(impSomme()){
+    h+=R.map(function(g){ return '<div class="rsr"><span class="ri" style="color:'+impCol(g)+'">'+roomSvg(g.ico,'rsvg')+'</span><span class="rn">'+esc(g.title)+'</span><span class="ra">'+eur(g.sum)+'</span></div>'; }).join('');
+    h+='<div class="impr-t"><div><span>Totale lavori</span><span>'+eur(T.sub)+'</span></div>'+(T.disc?'<div><span>'+(T.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+'</span><span>− '+eur(T.disc)+'</span></div><div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div>':'')+(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'</div>';
+  } else h+=R.map(function(g){ return '<div class="rsr"><span class="ri" style="color:'+impCol(g)+'">'+roomSvg(g.ico,'rsvg')+'</span><span class="rn">'+esc(g.title)+'</span><span class="ra">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+'</span></div>'; }).join('');
+  return h+impTotGen(T)+'</div>';
+}
+function secProdottiImp(list){
+  var G=impProdGroups(list), GP=G.filter(function(g){ return g.items.length; }); if(!GP.length) return '';
+  var per=prodPer(), out='', first=true, T=acceptedCalc(), nI=G.filter(function(g){ return g.room; }).length;
+  var intro='<p class="lead">Il lavoro comprende '+(nI===1?'un impianto':nI+' impianti')+': per ognuno trovi i prodotti che installiamo'+(impSomme()?' e il suo totale':'')+'. In fondo, il riepilogo con il totale generale.</p>';
+  PG_GROUPED=true;
+  GP.forEach(function(g,gi){
+    var chunks=[], cur=[]; g.items.forEach(function(p){ if(per&&cur.length>=per){ chunks.push(cur); cur=[]; } cur.push(p); }); if(cur.length) chunks.push(cur);
+    chunks.forEach(function(ch,ci){
+      var ultima=gi===GP.length-1&&ci===chunks.length-1;
+      out+='<section class="page'+(per?' pg-fit':'')+'">'+pageHead('Prodotti e soluzioni')+'<div class="pg-b">'+
+        (first?'<h2 class="sec">Prodotti e soluzioni</h2>'+intro+impStrip(G,T):'<div class="h4">Prodotti e soluzioni</div>')+
+        (ci===0?impHead(g):'<div class="pgrp-mini" style="--gc:'+impCol(g)+'">'+esc(g.title)+' · continua</div>')+
+        (per?'<div class="pfit">':'')+ch.map(function(p){ return prodHtml(p,per===1); }).join('')+(per?'</div>':'')+
+        (ultima?impRiep(G,T):'')+'</div>'+pageFoot()+'</section>';
+      first=false;
+    });
+  });
+  PG_GROUPED=false;
+  return out;
+}
 function secProdotti(){
   if(!S.style.showProdotti) return '';
   var list=S.products.filter(function(p){return p.on!==false;});
   if(S.style.prodOrd) list=prodInOrdine(list); // stesso ordine delle voci del preventivo
   if(vcOn()||brOn()) return secProdottiVc(list);
+  if(impOn()) return secProdottiImp(list);
   if(vcOn()){
     if(brOn()){ list=list.map(function(p,i){ return {p:p,i:i}; }).sort(function(a,b){ var x=(a.p.sys?sysIdx(a.p.sys):99)-(b.p.sys?sysIdx(b.p.sys):99); return x||a.i-b.i; }).map(function(o){ return o.p; }); }
     else if(vcBoth()){ var ord={video:0,cit:1,'':2}; list=list.map(function(p,i){ return {p:p,i:i}; }).sort(function(a,b){ var x=ord[a.p.sol||'']-ord[b.p.sol||'']; return x||a.i-b.i; }).map(function(o){ return o.p; }); }
@@ -140,7 +198,7 @@ function sysBlock(j,T){
     body=(rowsF?'<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione dei lavori</th><th class="n">Quantità</th></tr></thead><tbody>'+rowsF+'</tbody></table>':'');
   } else {
     var rowF=function(l,i){ return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td>'+esc(l.u)+'</td><td class="n">'+qfmt(num(l.q))+'</td><td class="n">'+eur(num(l.p))+'</td><td class="n">'+(num(l.s)?qfmt(num(l.s))+'%':'')+'</td><td class="n">'+eur(lineTotal(l))+'</td></tr>'; };
-    var rows=(S.model==='app'?appRows(L,rowF):L.map(rowF).join(''))||'<tr><td colspan="7" style="text-align:center;padding:14px">Nessuna voce</td></tr>';
+    var rows=(grpOn()?appRows(L,rowF):L.map(rowF).join(''))||'<tr><td colspan="7" style="text-align:center;padding:14px">Nessuna voce</td></tr>';
     tots='<div><span>Totale lavori</span><span>'+eur(T.sub)+'</span></div>';
     if(T.disc) tots+='<div><span>'+(T.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+'</span><span>− '+eur(T.disc)+'</span></div><div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div>';
     tots+=(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'<div class="grand"><span>'+esc(S.econ.label||'Totale')+'</span><span>'+eurT(T.tot)+'</span></div>'+(S.econ.note?'<p class="note-s tot-n" style="white-space:pre-line">'+esc(S.econ.note)+'</p>':'');
@@ -206,12 +264,12 @@ function secPreventivo(){
     var rowFn=function(l,i){
       return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td>'+esc(l.u)+'</td><td class="n">'+qfmt(num(l.q))+'</td><td class="n">'+eur(num(l.p))+'</td><td class="n">'+(num(l.s)?qfmt(num(l.s))+'%':'')+'</td><td class="n">'+eur(lineTotal(l))+'</td></tr>';
     };
-    var rows2=(S.model==='app'?appRows(L,rowFn):L.map(rowFn).join(''))||'<tr><td colspan="7" style="text-align:center;padding:18px">Nessuna voce</td></tr>';
+    var rows2=(grpOn()?appRows(L,rowFn):L.map(rowFn).join(''))||'<tr><td colspan="7" style="text-align:center;padding:18px">Nessuna voce</td></tr>';
     var tots='<div><span>Totale lavori</span><span>'+eur(T.sub)+'</span></div>';
     if(T.disc) tots+='<div><span>'+(T.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+'</span><span>− '+eur(T.disc)+'</span></div><div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div>';
     tots+=(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'<div class="grand"><span>'+esc(S.econ.label||'Totale')+'</span><span>'+eurT(T.tot)+'</span></div>'+(S.econ.note?'<p class="note-s tot-n" style="white-space:pre-line">'+esc(S.econ.note)+'</p>':'');
     if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eurT(T.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eurT(T.saldo)+'</span></div>';
-    body='<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th></tr></thead><tbody>'+rows2+'</tbody></table>'+(S.model==='app'?appSummary(L):'')+'<div class="tots">'+tots+'</div>';
+    body='<table class="qt"><thead><tr><th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th></tr></thead><tbody>'+rows2+'</tbody></table>'+(grpOn()?appSummary(L):'')+'<div class="tots">'+tots+'</div>';
     bigCell='<div class="big"><small>'+totLblK()+'</small><b>'+eur(T.tot)+'</b></div>';
   }
   var strip=sh.pvStrip?'<div class="strip"><div><small>Preventivo n.</small><b>'+esc(m.num)+'</b></div><div><small>Data</small><b>'+esc(dateIt(m.date))+'</b></div>'+

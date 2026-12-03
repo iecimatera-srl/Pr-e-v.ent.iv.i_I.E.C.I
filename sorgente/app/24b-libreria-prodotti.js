@@ -63,7 +63,7 @@ function libAggiungi(id){
   var s=DB.prods.filter(function(x){ return x.id===id; })[0]; if(!s) return;
   var p=copy(s); p.id=uid(); p.on=true; p.libId=s.id; delete p.lp; delete p.lu; delete p.upd;
   var l={d:s.name,u:s.lu||'cad',q:1,p:num(s.lp),s:0,pid:p.id}; if(s.brand) l.br=s.brand;
-  if(S.model==='app'&&curKey()) l.r=curKey(); brTag(l);
+  if(grpOn()&&curKey()) l.r=curKey(); brTag(l);
   S.products.push(p); S.lines.push(l); openP[p.id]=true; LIB.sig[p.id]=libSig(p,libPrezzo(p,S.lines));
   renderLines(); renderProducts(); touch(); toast('Aggiunto al preventivo: '+s.name+(num(s.lp)?' · '+eur(num(s.lp)):' · scrivi il prezzo'));
 }

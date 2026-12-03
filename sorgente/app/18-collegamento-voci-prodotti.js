@@ -41,7 +41,7 @@ function prodLinkInfo(p,i){
   return '<div class="plink no">Questo prodotto non è più tra le voci del preventivo.<button type="button" class="btn ghost sm" data-act="rm" data-pi="'+i+'">Elimina la scheda</button></div>';
 }
 /* le voci nell'ordine in cui compaiono nel preventivo (nell'appartamento: stanza per stanza) */
-function lineeInOrdine(){ if(S.model==='app'&&typeof groupLines==='function'){ var o=[]; groupLines(S.lines).forEach(function(g){ g.items.forEach(function(x){ o.push(x.l); }); }); return o; } return S.lines; }
+function lineeInOrdine(){ if(grpOn()&&typeof groupLines==='function'){ var o=[]; groupLines(S.lines).forEach(function(g){ g.items.forEach(function(x){ o.push(x.l); }); }); return o; } return S.lines; }
 /* le schede nello stesso ordine delle voci (quelle senza voce in fondo, nel loro ordine) */
 function prodInOrdine(list){
   var pos={}; lineeInOrdine().forEach(function(l,i){ var p=prodOfLine(l); if(p&&pos[p.id]==null) pos[p.id]=i; });

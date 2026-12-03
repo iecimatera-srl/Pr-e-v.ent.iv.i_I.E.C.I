@@ -228,7 +228,7 @@ MARKT.fv=[["Pannelli", "#2F65AE"], ["Inverter", "#C0392B"], ["Batteria", "#2E9E5
 MARKT.ind=[["Quadro", "#C0392B"], ["Corpo illuminante", "#F5B800"], ["Presa CEE", "#2F65AE"], ["Passerella", "#2E9E5B"], ["Motore / utenza", "#8E44AD"], ["Emergenza", "#E67E22"], ["Altro", "#555555"]];
 function covArt(){
   if(!S.show.cvCable) return '';
-  var a=COVART[S.model]||COVART.ind;
+  var a=COVART[S.model]||(S.model==='sic'?COVART.vid:null)||COVART.ind;
   return '<svg class="circuit" viewBox="0 0 520 330" width="520" height="330" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+a()+'</svg>';
 }
 function secCover(){

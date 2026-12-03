@@ -7,8 +7,11 @@ function renderCat(){
   var items=S.cat[S.model]||[], q=($('cat-q')?$('cat-q').value:'').trim().toLowerCase(), kd=curKind();
   var vc=S.model==='vcit'; if(vc) kd=vcKind();
   var useF=(app&&!catAll&&!q&&kd!=='al')||(vc&&vcMode()!=='both'&&vcMode()!=='brands'&&!catAll&&!q);
-  if($('cat-f')){ $('cat-f').hidden=!(app||(vc&&vcMode()!=='both'&&vcMode()!=='brands')); if(app||(vc&&vcMode()!=='both'&&vcMode()!=='brands')){ $('cat-f').textContent=vc?(catAll?'Tutte le voci · mostra solo '+(kd==='cit'?'il citofono':'il videocitofono'):'Solo voci per '+(kd==='cit'?'citofono':'videocitofono')+' · mostra tutte'):(catAll?'Tutte le voci · mostra solo le adatte':'Solo voci adatte · mostra tutte'); $('cat-f').classList.toggle('on',!catAll); } }
-  $('cat-hint').textContent=vc?(brOn()?'Tocca + per aggiungere la voce a «'+sysName(sysCur(),brS().cur)+'» (cambia impianto qui sopra). Le voci «Per ogni condomino» prendono da sole il numero dei condomini.':'Tocca + per aggiungere la voce. Le voci «Per ogni condomino» prendono da sole il numero dei condomini.'):app?('Tocca + per aggiungere la voce a «'+curRoomName()+'». Cerca per trovare qualunque voce.'):'Tocca + per aggiungere la voce al preventivo. I prezzi sono di esempio: modificali, restano salvati.';
+  var sicK=(S.model==='sic'&&impOn()&&!catAll&&!q&&curKey())?IMPNAME[curKind()]:''; // solo le voci di questo impianto (e quelle comuni)
+  var sicCat=sicK&&(S.cat.sic||[]).some(function(it){ return it[3]===sicK; })?sicK:'';
+  if($('cat-f')){ $('cat-f').hidden=!(app||(vc&&vcMode()!=='both'&&vcMode()!=='brands')||(S.model==='sic'&&impOn()&&curKey())); if(app||(vc&&vcMode()!=='both'&&vcMode()!=='brands')){ $('cat-f').textContent=vc?(catAll?'Tutte le voci · mostra solo '+(kd==='cit'?'il citofono':'il videocitofono'):'Solo voci per '+(kd==='cit'?'citofono':'videocitofono')+' · mostra tutte'):(catAll?'Tutte le voci · mostra solo le adatte':'Solo voci adatte · mostra tutte'); $('cat-f').classList.toggle('on',!catAll); } }
+  if($('cat-f')&&S.model==='sic'&&impOn()&&curKey()){ $('cat-f').textContent=catAll?'Tutte le voci · mostra solo «'+curRoomName()+'»':'Solo voci di «'+curRoomName()+'» · mostra tutte'; $('cat-f').classList.toggle('on',!catAll); }
+  $('cat-hint').textContent=vc?(brOn()?'Tocca + per aggiungere la voce a «'+sysName(sysCur(),brS().cur)+'» (cambia impianto qui sopra). Le voci «Per ogni condomino» prendono da sole il numero dei condomini.':'Tocca + per aggiungere la voce. Le voci «Per ogni condomino» prendono da sole il numero dei condomini.'):(app||impOn())?('Tocca + per aggiungere la voce a «'+curRoomName()+'». Cerca per trovare qualunque voce.'):'Tocca + per aggiungere la voce al preventivo. I prezzi sono di esempio: modificali, restano salvati.';
   if(!vc&&brOn()) $('cat-hint').textContent='Le voci vanno in «'+sysName(sysCur(),brS().cur)+'»: cambia proposta nel riquadro «Proposte a confronto per marca». '+$('cat-hint').textContent;
   var CF=(typeof LSX!=='undefined'&&LSX)?LSX.cf:'tutte', cc=lsConta(S.model), libX=prodiInLibreriaNonInListino('');
   if(CF!=='tutte'&&!(cc[CF]+(CF==='mie'?libX.length:0))) CF='tutte';
@@ -19,6 +22,7 @@ function renderCat(){
     if(q&&String(it[0]).toLowerCase().indexOf(q)<0) return;
     if(CF!=='tutte'&&!lsPassa(CF,S.model,it)) return;
     if(useF&&it[4]&&it[4]!=='*'&&it[4].split(',').indexOf(kd)<0) return;
+    if(sicCat&&it[3]&&it[3]!==sicCat&&IMPORD.some(function(k){ return IMPNAME[k]===it[3]; })) return;
     var gn=it[3]&&cgSync(S.model).indexOf(it[3])>-1?it[3]:'';
     if(hasG&&gn!==lastG){ lastG=gn; html+='<div class="cgh">'+esc(gn||'Altre voci')+'</div>'; }
     var ctp=lsTipo(S.model,it), cP=lsProd(it);
@@ -66,7 +70,7 @@ function renderLines0(){
     if(l.pc) ex+='<span class="hint">Per ogni condomino: la quantità segue il numero dei condomini ('+vcN()+')</span>';
     if(!p) ex+=prodChip(l,i);
     ex+='</div>';
-    var room=S.model==='app'?'<label class="f rsel">Stanza<select data-f="r">'+roomOpts(l.r)+'</select></label>':'';
+    var room=grpOn()?'<label class="f rsel">'+(impOn()?'Impianto':'Stanza')+'<select data-f="r">'+roomOpts(l.r)+'</select></label>':'';
     return '<div class="line'+(l.off?' off':'')+(SYNC.set.has(l)?' sync':'')+'" data-i="'+i+'">'+
       '<div class="lhead">'+grip('Sposta la voce '+(i+1))+'<span class="lnum">'+(i+1)+'</span><textarea rows="1" class="t1" data-f="d" aria-label="Descrizione" placeholder="Descrizione della voce">'+esc(l.d)+'</textarea>'+
       '<button type="button" class="lx" data-rm="'+i+'" aria-label="Rimuovi riga" title="Togli la voce"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>'+
@@ -80,9 +84,9 @@ function renderLines0(){
       '</div>';
   };
   brDatalist();
-  if(S.model==='app'){
+  if(grpOn()){
     morph($('lines'),docImgs(groupLines(S.lines).map(function(g){
-      return '<div class="rgh"><span class="ri">'+roomSvg(g.room?g.room.kind:'ge','rsvg')+'</span><b>'+esc(groupName(g))+'</b><span class="rs">'+g.items.length+' · '+eur(groupSum(g))+'</span></div>'+g.items.map(function(x){ return lineHtml(x.l,x.i); }).join('');
+      return '<div class="rgh"><span class="ri">'+roomSvg(grpIco(g),'rsvg')+'</span><b>'+esc(groupName(g))+'</b><span class="rs">'+g.items.length+' · '+eur(groupSum(g))+'</span></div>'+g.items.map(function(x){ return lineHtml(x.l,x.i); }).join('');
     }).join('')));
   } else morph($('lines'),docImgs(S.lines.map(lineHtml).join('')));
   Array.prototype.forEach.call($('lines').querySelectorAll('.line'),function(r){ var l=S.lines[+r.getAttribute('data-i')], d=r.querySelector('.lmore'); if(l&&d&&d.open!==LMO.has(l)) d.open=LMO.has(l); });
@@ -187,7 +191,7 @@ var docVer=0;
 var lastEdit=0;
 function touch(){ docVer++; lastEdit=Date.now(); save(); schedule(); iwSoon(); libSoon(); pcSoon(); if(typeof GH!=='undefined'&&GH&&GH.on) ghChip(); }
 
-var TTL_G='Rifacimento impianto appartamento', TTL_T={rif:'Rifacimento impianto elettrico',luce:'Impianto di illuminazione',wb:'Installazione wallbox per ricarica auto elettrica',rip:'Riparazione impianto elettrico',vid:'Impianto di videosorveglianza',all:'Impianto di allarme antintrusione',vcit:'Impianto videocitofonico',aut:'Automazione cancello e accessi',fv:'Impianto fotovoltaico',tv:'Impianto TV e antenna',ind:'Impianto elettrico industriale',sw:'Programmazione e messa in servizio'};
+var TTL_G='Rifacimento impianto appartamento', TTL_T={sic:'Impianti di sicurezza',rif:'Rifacimento impianto elettrico',luce:'Impianto di illuminazione',wb:'Installazione wallbox per ricarica auto elettrica',rip:'Riparazione impianto elettrico',vid:'Impianto di videosorveglianza',all:'Impianto di allarme antintrusione',vcit:'Impianto videocitofonico',aut:'Automazione cancello e accessi',fv:'Impianto fotovoltaico',tv:'Impianto TV e antenna',ind:'Impianto elettrico industriale',sw:'Programmazione e messa in servizio'};
 function typeTitle(prev){ if(S.meta.title===TTL_G||S.meta.title===TTL_T[prev]||(prev&&S.meta.title===(MODELS[prev]||{}).name)){ S.meta.title=TTL_T[S.model]||TTL_G; if($('p-title')) $('p-title').value=S.meta.title; if($('m-title')) $('m-title').value=S.meta.title; } }
 $('tabs').addEventListener('click',function(e){
   var b=e.target.closest('[data-m]'); if(!b) return;
@@ -244,7 +248,7 @@ function catAdd(ix,extra){
     else if(S.model==='vcit'){
       { if(vcMode()==='both'&&vcSolOf(it)) ad.tm=[vcSolOf(it)==='cit'?0:1]; var lk=linkLine(ad,{sol:vcSolOf(it)}); np=!!(lk&&lk.created); if(np) renderProducts(); }
     } else { var lk2=linkLine(ad); np=!!(lk2&&lk2.created); if(np) renderProducts(); }
-    renderLines(); renderRooms(); touch(); toast('Aggiunto: '+it[0]+(S.model==='app'?' → '+curRoomName():'')+(np?' · scheda creata in Prodotti':'')+(extra||''));
+    renderLines(); renderRooms(); touch(); toast('Aggiunto: '+it[0]+(grpOn()?' → '+(roomById(ad.r)?roomById(ad.r).name:curRoomName()):'')+(np?' · scheda creata in Prodotti':'')+(extra||''));
   }
 }
 $('cat-q').addEventListener('input',renderCat);
@@ -252,7 +256,7 @@ $('cat-f').addEventListener('click',function(){ catAll=!catAll; renderCat(); });
 $('rooms').addEventListener('click',function(e){
   var c=e.target.closest('[data-room]'), a=e.target.closest('[data-addroom]'), b=e.target.closest('[data-rmact]');
   if(c){ S.curRoom=c.getAttribute('data-room'); renderRooms(); renderCat(); save(); return; }
-  if(a){ var k=a.getAttribute('data-addroom'), r={id:rid(),name:uniqueRoomName(k),kind:k}; S.rooms.push(r); S.curRoom=r.id; afterRoomChange(); toast('Stanza aggiunta: '+r.name+'. Con «Aggiungi kit» inserisci le voci tipiche'); return; }
+  if(a){ var k=a.getAttribute('data-addroom'), r={id:rid(),name:uniqueRoomName(k),kind:k}; S.rooms.push(r); S.curRoom=r.id; afterRoomChange(); toast(impOn()?'Impianto aggiunto: '+r.name+'. Le voci che aggiungi ora vanno lì':'Stanza aggiunta: '+r.name+'. Con «Aggiungi kit» inserisci le voci tipiche'); return; }
   if(!b) return; var act=b.getAttribute('data-rmact'), r2=roomById(curKey()), i=r2?S.rooms.indexOf(r2):-1;
   if(act==='kit'){ addKit(); return; }
   if(!r2) return;
@@ -262,21 +266,27 @@ $('rooms').addEventListener('click',function(e){
     var n={id:rid(),name:uniqueRoomName(r2.kind).replace(/ \d+$/,'')===r2.name?r2.name+' 2':r2.name+' (copia)',kind:r2.kind}, nm=n.name, t=2; while(S.rooms.some(function(x){return x.name===nm;})){ nm=r2.name+' ('+t+')'; t++; } n.name=nm;
     S.rooms.splice(i+1,0,n);
     S.lines.filter(function(l){ return roomKey(l)===r2.id; }).forEach(function(l){ var c2=JSON.parse(JSON.stringify(l)); c2.r=n.id; S.lines.push(c2); });
-    S.curRoom=n.id; afterRoomChange(); toast('Stanza duplicata con le sue voci');
+    S.curRoom=n.id; afterRoomChange(); toast((impOn()?'Impianto':'Stanza')+' duplicato con le sue voci');
   }
   else if(act==='del'){
     var nl=S.lines.filter(function(l){ return roomKey(l)===r2.id; }).length;
-    if(!window.confirm('Eliminare «'+r2.name+'»?'+(nl?' Le sue '+nl+' voci passano a «Parti comuni e generali».':''))) return;
+    if(!window.confirm('Eliminare «'+r2.name+'»?'+(nl?' Le sue '+nl+' voci passano a «'+(impOn()?'Voci comuni':'Parti comuni e generali')+'».':''))) return;
     S.lines.forEach(function(l){ if(l.r===r2.id) delete l.r; });
     S.rooms.splice(i,1); S.curRoom=S.rooms[Math.min(i,S.rooms.length-1)]?S.rooms[Math.min(i,S.rooms.length-1)].id:''; afterRoomChange();
   }
 });
+// «Più impianti» negli altri tipi: le voci che ci sono vanno nel primo impianto, poi ne aggiungi altri
+$('imp-tg').addEventListener('change',function(e){
+  S.imp=e.target.checked;
+  if(S.imp&&!(S.rooms.some(function(r){ return IMPNAME[r.kind]; })&&S.lines.some(function(l){ return roomKey(l); }))){ /* nessun impianto in uso: si parte da quello di questo tipo */ var k=IMP_DA_MODELLO[S.model]||'imp', r={id:rid(),name:IMPNAME[k],kind:k}; S.rooms=[r]; S.lines.forEach(function(l){ if(!l.vm) l.r=r.id; }); S.curRoom=r.id; }
+  afterRoomChange(); toast(S.imp?'Più impianti: aggiungi gli altri impianti qui sotto. Ogni impianto avrà il suo totale':'Preventivo di nuovo in un solo blocco');
+});
 $('rooms').addEventListener('input',function(e){
   var r=roomById(curKey()); if(!r) return;
   if(e.target.id==='rm-name'){
-    r.name=e.target.value||'Stanza'; var ch=$('rooms').querySelector('[data-room="'+r.id+'"] .rl'); if(ch) ch.textContent=r.name;
+    r.name=e.target.value||(impOn()?'Impianto':'Stanza'); var ch=$('rooms').querySelector('[data-room="'+r.id+'"] .rl'); if(ch) ch.textContent=r.name;
     renderLines(); renderCat(); touch();
-  } else if(e.target.id==='rm-kind'){ r.kind=e.target.value; renderRooms(); renderCat(); renderLines(); touch(); }
+  } else if(e.target.id==='rm-kind'){ var vk=r.kind; r.kind=e.target.value; if(impOn()&&r.name===IMPNAME[vk]) r.name=IMPNAME[r.kind]; renderRooms(); renderCat(); renderLines(); touch(); }
 });
 
 var lsModel='dom', lsQ='', lsClosed={};

@@ -35,6 +35,8 @@ function sediDiverse(){ var o=sedeOp(), l=sedeLeg(); return !!(o&&l&&o.replace(/
 function contactLine(){ var c=S.company; return [c.tel,c.email,String(c.web||'').replace(/^https?:\/\//i,'')].filter(Boolean).join(' · '); }
 /* dati per modello */
 var COLL={
+  sic:'Funzionamento e inquadratura di ogni telecamera\nRegistrazione e accesso remoto da app\nProva di ogni sensore e contatto dell\'allarme\nSirene, comunicatore e invio notifiche\nApertura di ogni varco con badge e codice\nPulsanti di uscita e sblocco di emergenza\nUtenti e orari programmati, istruzioni consegnate',
+
   dom:'Continuità dei conduttori di protezione\nResistenza di isolamento dei circuiti\nMisura della resistenza di terra\nProva di intervento dei differenziali\nVerifica polarità e funzionamento di prese e punti luce\nVerifica targhette e identificazione dei circuiti\nConsegna Dichiarazione di Conformità e istruzioni',
   vid:'Funzionamento e inquadratura di ogni telecamera\nRegistrazione e riproduzione sul registratore\nAccesso remoto da app configurato e provato\nVisione notturna / infrarossi\nPassword personalizzate impostate e consegnate\nCartello informativo posizionato\nFormazione al cliente sull\'uso',
   all:'Prova di ogni sensore e contatto\nPrelievo di sirene interne ed esterne\nProva di inserimento e disinserimento\nComunicatore e notifiche verificati\nControllo carica batterie e alimentazione\nCodici utente e telecomandi consegnati\nFormazione al cliente sull\'uso',
@@ -46,6 +48,8 @@ var COLL={
   sw:'Verifica delle specifiche funzionali concordate\nProva degli ingressi e delle uscite in campo\nProva dei casi di allarme ed errore\nBackup del programma consegnato\nDocumentazione tecnica e credenziali consegnate\nFormazione agli operatori'
 };
 var CRONO_DEF={
+  sic:'Sopralluogo e definizione posizioni | 1\nPosa cavi e canalizzazioni | 3\nVideosorveglianza: telecamere e registratore | 2\nAllarme: centrale, sensori e sirene | 2\nControllo accessi: lettori e serrature | 2\nProgrammazione, collaudo e formazione | 1',
+
   dom:'Sopralluogo e predisposizioni | 1\nTracce e posa tubazioni | 3\nPosa cavi e scatole | 3\nQuadro e collegamenti | 2\nFrutti, placche e apparecchi | 2\nCollaudo e consegna | 1',
   vid:'Sopralluogo e definizione posizioni | 1\nPosa cavi | 2\nInstallazione telecamere | 1\nConfigurazione registratore e app | 1\nCollaudo e formazione | 1',
   all:'Sopralluogo e definizione sensori | 1\nPosa linee | 2\nInstallazione sensori e sirene | 1\nCentrale e programmazione | 1\nCollaudo e formazione | 1',
@@ -57,6 +61,8 @@ var CRONO_DEF={
   sw:'Analisi e specifiche | 3\nSviluppo | 10\nTest in laboratorio | 3\nInstallazione e collaudo in campo | 2\nFormazione e consegna | 1'
 };
 var MARKT={
+  sic:[['Telecamera','#2F65AE'],['Sensore allarme','#C0392B'],['Lettore / varco','#2E9E5B'],['Centrale / registratore','#F5B800'],['Altro','#555555']],
+
   dom:[['Punto luce','#F5B800'],['Presa','#2F65AE'],['Interruttore','#2E9E5B'],['Quadro elettrico','#C0392B'],['Dati / TV','#8E44AD'],['Altro','#555555']],
   vid:[['Telecamera','#2F65AE'],['Registratore (NVR)','#C0392B'],['Switch PoE','#2E9E5B'],['Alimentazione / UPS','#F5B800'],['Altro','#555555']],
   all:[['Sensore volumetrico','#2F65AE'],['Contatto porta / finestra','#2E9E5B'],['Sirena','#C0392B'],['Centrale','#8E44AD'],['Tastiera','#F5B800'],['Altro','#555555']],
@@ -148,6 +154,9 @@ function normalize(old){
   if(typeof old.curRoom!=='string') old.curRoom='';
   if(old.model==='app'&&!old.__rm&&!old.rooms.length){ old.rooms=defaultRooms(); old.curRoom=old.rooms[0].id; }
   if(old.model==='app') old.__rm=1;
+  if(old.imp==null) old.imp=false;
+  if(old.model==='sic'&&!old.__imp&&!(old.rooms||[]).some(function(r){ return IMPNAME[r.kind]; })){ old.rooms=defaultImpianti(); old.curRoom=old.rooms[0].id; }
+  if(old.model==='sic') old.__imp=1;
   if(old.curRoom&&!old.rooms.some(function(r){ return r.id===old.curRoom; })) old.curRoom='';
   delete old.notesModel;
   if(old.style&&old.style.order==='B'&&!old.__lay){ old.layout=['cover','azienda','prodotti','prev','cond']; }

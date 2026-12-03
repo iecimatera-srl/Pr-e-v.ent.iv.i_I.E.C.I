@@ -816,7 +816,7 @@ function docApplica(nuovo){
   righe.forEach(function(r){
     var l={d:String(r.d).trim(),u:r.u,q:num(r.q),p:docPz(r,R),s:0};
     if(r.br) l.br=r.br; if(!nuovo) brTag(l);
-    if(S.model==='app'&&curKey()&&!nuovo) l.r=curKey();
+    if(grpOn()&&curKey()&&!nuovo) l.r=curKey();
     S.lines.push(l);
     var lk=linkLine(l,{force:true,name:l.d,brand:r.br||'',code:r.code||''});
     if(lk&&lk.p){ var p=lk.p; if(lk.created) nuoveSchede++; if(r.code&&!p.code) p.code=r.code; if(r.br&&!p.brand) p.brand=r.br;

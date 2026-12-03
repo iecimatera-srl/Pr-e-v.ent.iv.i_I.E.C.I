@@ -65,7 +65,7 @@ function lsAlPreventivo(m,i,btn){
   var it=(S.cat[m]||[])[i]; if(!it) return;
   if(m===S.model) catAdd(i);
   else {
-    var l={d:it[0],u:it[1]||'cad',q:1,p:num(it[2]),s:0}; if(S.model==='app'&&curKey()) l.r=curKey(); brTag(l);
+    var l={d:it[0],u:it[1]||'cad',q:1,p:num(it[2]),s:0}; if(grpOn()&&curKey()) l.r=curKey(); brTag(l);
     var lk=linkLine(l); S.lines.push(l); if(lk&&lk.created) renderProducts(); renderLines(); touch(); toast('Aggiunto al preventivo: '+it[0]);
   }
   if(btn){ btn.classList.add('fatto'); setTimeout(function(){ btn.classList.remove('fatto'); },900); }

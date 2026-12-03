@@ -392,7 +392,7 @@ function saveImport(){
 function addArtToQuote(id){
   var a=DB.arts.filter(function(x){ return x.id===id; })[0]; if(!a) return;
   var ex=S.lines.filter(function(l){ return l.art===id; })[0];
-  if(ex) ex.q=num(ex.q)+1; else { var nl2={d:a.name+(a.code?' ('+a.code+')':''),u:a.um||'cad',q:1,p:num(a.price)||artPrice(a),s:0,art:id}; if(S.model==='app'&&curKey()) nl2.r=curKey(); brTag(nl2); S.lines.push(nl2); var lka=linkLine(nl2,{force:$('art-card').checked,name:a.name,brand:a.brand,code:a.code}); if(lka){ openP[lka.p.id]=true; renderProducts(); } }
+  if(ex) ex.q=num(ex.q)+1; else { var nl2={d:a.name+(a.code?' ('+a.code+')':''),u:a.um||'cad',q:1,p:num(a.price)||artPrice(a),s:0,art:id}; if(grpOn()&&curKey()) nl2.r=curKey(); brTag(nl2); S.lines.push(nl2); var lka=linkLine(nl2,{force:$('art-card').checked,name:a.name,brand:a.brand,code:a.code}); if(lka){ openP[lka.p.id]=true; renderProducts(); } }
   renderLines(); touch(); toast('Aggiunto al preventivo: '+a.name);
 }
 function chipFor(r){

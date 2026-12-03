@@ -193,7 +193,7 @@ function plainText(){
   out.push('PREVENTIVO N. '+m.num+' del '+dateIt(m.date)); out.push(docTitle().toUpperCase());
   out.push('Cliente: '+S.client.name+(S.client.addr?' — '+S.client.addr:'')); out.push('');
   var ptL=function(l,i){ out.push((i+1)+'. '+l.d+' — '+qfmt(num(l.q))+' '+l.u+' × '+eur(num(l.p))+(num(l.s)?' (−'+qfmt(num(l.s))+'%)':'')+' = '+eur(lineTotal(l))); }, AL=activeLines();
-  if(S.model==='app'){ groupLines(AL).forEach(function(g){ out.push(groupName(g).toUpperCase()+' ('+eur(groupSum(g))+')'); g.items.forEach(function(x){ ptL(x.l,x.i); }); out.push(''); }); }
+  if(grpOn()){ groupLines(AL).forEach(function(g){ out.push(groupName(g).toUpperCase()+' ('+eur(groupSum(g))+')'); g.items.forEach(function(x){ ptL(x.l,x.i); }); out.push(''); }); }
   else AL.forEach(ptL);
   out.push(''); out.push('Totale lavori: '+eur(T.sub));
   if(T.disc) out.push('Sconto '+qfmt(num(m.disc))+'%: −'+eur(T.disc)+' · Imponibile: '+eur(T.imp));

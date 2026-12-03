@@ -11,6 +11,7 @@ function tipoIc(k){
     vcit:'<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M9.5 15h5M10.5 18h3"/>',
     aut:'<path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-9h10v9M7 15h10M7 18h10"/>',
     all:'<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M12 9v4M12 16h.01"/>',
+    sic:'<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><circle cx="12" cy="11" r="2.6"/><path d="M12 13.6v3"/>',
     fv:'<path d="M4 15 7 5h10l3 10z"/><path d="M5.5 10h13M10 5l-1 10M14 5l1 10M12 15v5M9 20h6"/>',
     wb:'<rect x="5" y="3" width="9" height="18" rx="2"/><path d="M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-2-2"/><path d="M10.2 8.5 8.5 12h2.5l-1.7 3.5"/>',
     tv:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 3l4 4 4-4"/>',

@@ -310,6 +310,15 @@ function vcBox(){
 
 
 
+// caselle «in quale impianto» (più impianti): si comportano come il menu «Impianto» della voce, nei due sensi
+$('plist').addEventListener('change',function(e){
+  var a=e.target.getAttribute&&e.target.getAttribute('data-pimp'); if(a==null) return;
+  var k=a.indexOf(':'), i=+a.slice(0,k), id=a.slice(k+1), p=S.products[i]; if(!p) return;
+  if(!e.target.checked){ e.target.checked=true; return; } // si sceglie toccando un altro impianto, non togliendo la spunta
+  var u=prodUsers(p); if(u.length) u.forEach(function(j){ if(id) S.lines[j].r=id; else delete S.lines[j].r; }); else { if(id) p.imp=id; else delete p.imp; }
+  var rn=roomById(id); openP[p.id]=true; renderProducts(); renderLines(); renderRooms(); touch();
+  toast('«'+(p.name||'Prodotto')+'» → '+(rn?rn.name:'Voci comuni')+(u.length?' (anche la sua voce nel preventivo)':''));
+});
 // caselle «in quali impianti» nella scheda prodotto
 $('plist').addEventListener('change',function(e){
   var a=e.target.getAttribute&&e.target.getAttribute('data-psy'); if(a==null) return;

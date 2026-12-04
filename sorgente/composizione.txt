@@ -94,5 +94,6 @@ app/28e-listino-prodotti.js
 app/28f-oggi.js
 app/28g-rapido.js
 app/28h-trascina.js
+app/28i-annulla.js
 app/29-pubblicazione-installazione-avvio.js
 html/99-fine.html

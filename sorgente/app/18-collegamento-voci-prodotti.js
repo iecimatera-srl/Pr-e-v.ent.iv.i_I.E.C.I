@@ -1,14 +1,27 @@
 /* ===== Collegamento stabile voci del preventivo <-> schede Prodotti ===== */
-function lcn(x){ return String(x||'').trim().toLowerCase().replace(/\s+/g,' '); }
+/* nome «pulito» per i confronti; si usa migliaia di volte a ogni disegno (schede × listino): lo ricordo */
+var LCN=new Map();
+function lcn(x){ var k=String(x||''), r=LCN.get(k); if(r!==undefined) return r; r=k.trim().toLowerCase().replace(/\s+/g,' '); if(LCN.size>6000) LCN.clear(); if(k.length<400) LCN.set(k,r); return r; }
 function prodById(id){ var r=null; if(id) S.products.forEach(function(p){ if(p.id===id) r=p; }); return r; }
+/* memoria di un solo disegno (pannelli o documento): voce → scheda e scheda → voci si calcolano una volta sola.
+   Vale solo mentre si disegna (niente modifiche nel frattempo), poi si butta: niente risultati vecchi. */
+var PCC=null;
+function conPCC(fn){ if(PCC) return fn(); PCC={pol:new Map(),pu:null}; try{ return fn(); } finally{ PCC=null; } }
 function prodOfLine(l){
+  if(PCC&&l&&PCC.pol.has(l)) return PCC.pol.get(l);
+  var p=prodOfLine0(l); if(PCC&&l) PCC.pol.set(l,p); return p;
+}
+function prodOfLine0(l){
   if(!l||l.vm) return null; var p=l.pid?prodById(l.pid):null; if(p) return p;
   var n=lcn(l.vmn||l.d); if(!n&&!l.art) return null;
   S.products.forEach(function(x){ if(!p&&((n&&lcn(x.name)===n)||(l.art&&x.artId===l.art))&&(!l.sy||!x.sys||sysDi(x,l.sy))) p=x; });
   return p;
 }
 function prodWorthy(l){ var nm=String(l.d||'').trim(); return !!nm&&!SERVICE_U.test(String(l.u||'').trim())&&!SKIP_P.test(nm); }
-function prodUsers(p){ var r=[]; S.lines.forEach(function(l,i){ if(!l.vm&&prodOfLine(l)===p) r.push(i); }); return r; }
+function prodUsers(p){
+  if(PCC){ if(!PCC.pu){ PCC.pu=new Map(); S.lines.forEach(function(l,i){ if(l.vm) return; var q=prodOfLine(l); if(q){ var a=PCC.pu.get(q); if(!a) PCC.pu.set(q,a=[]); a.push(i); } }); } return (PCC.pu.get(p)||[]).slice(); }
+  var r=[]; S.lines.forEach(function(l,i){ if(!l.vm&&prodOfLine(l)===p) r.push(i); }); return r;
+}
 function prodEmpty(p){ return !(p.photos&&p.photos.length)&&!String(p.desc||'').trim()&&!String(p.specs||'').trim()&&!String(p.code||'').trim()&&!String(p.link||'').trim()&&!p.pdf; }
 function libFill(p,l){
   var a=l&&l.art?DB.arts.filter(function(x){ return x.id===l.art; })[0]:null, lib=null, n=lcn(p.name);

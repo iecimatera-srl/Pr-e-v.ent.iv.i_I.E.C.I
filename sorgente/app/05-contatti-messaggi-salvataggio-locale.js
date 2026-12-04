@@ -223,7 +223,17 @@ function morphVal(x,y){
   var v=y.getAttribute('value')||''; if(document.activeElement===x) return; if(x.value!==v) x.value=v;
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function num(v){ var n=parseFloat(String(v).replace(',','.')); return isFinite(n)?n:0; }
+/* numeri scritti come capita: «1.250,50», «€ 1.250», «1250.5», «12,5 %», «1.250.000», «1,250.50».
+   Con punto E virgola, l'ultimo dei due è il decimale; più punti (o più virgole) sono le migliaia.
+   Un solo punto resta decimale (le caselle numeriche scrivono così: «1.215» €/m è 1,215, non 1215), tranne con «€» scritto. */
+function num(v){
+  if(typeof v==='number') return isFinite(v)?v:0;
+  var s=String(v==null?'':v).replace(/[\s\u00a0€]/g,'').replace(/\u2212/g,'-'), c=s.lastIndexOf(','), d=s.lastIndexOf('.');
+  if(c>-1&&d>-1){ if(c>d) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(/,/g,''); }
+  else if(c>-1) s=s.split(',').length>2?s.replace(/,/g,''):s.replace(',','.');
+  else if(d>-1&&(s.split('.').length>2||(/€/.test(String(v))&&/^-?\d{1,3}\.\d{3}$/.test(s)))) s=s.replace(/\./g,''); // con «€» davanti, «1.250» è milleduecentocinquanta
+  var n=parseFloat(s); return isFinite(n)?n:0;
+}
 function r2(x){ return Math.round(x*100)/100; }
 // numeri all'italiana scritti sempre allo stesso modo su ogni telefono e computer: punto delle migliaia già da 1.000
 // (alcuni browser scrivono «4850,00» e altri «4.850,00»: in un preventivo deve essere sempre «4.850,00»)

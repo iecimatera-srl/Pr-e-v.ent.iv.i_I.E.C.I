@@ -67,7 +67,8 @@ function docEl(chunk,wk){
   var t=document.createElement('template'), h=chunk.indexOf('<section class="page">')===0?'<section class="page">'+wk+chunk.slice(22):chunk;
   t.innerHTML=docImgs(h).trim(); var c=t.content; return c.childNodes.length===1&&c.firstChild.nodeType===1?c.firstChild:null;
 }
-function renderDoc(){
+function renderDoc(){ return conPCC(renderDoc0); }
+function renderDoc0(){
   if(document.documentElement.classList.contains('locked')){ DOCC.pend=true; return; }
   var gen=++DOCC.gen;
   applyBrand();

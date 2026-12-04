@@ -86,6 +86,7 @@ function impProdGroups(list){
     G.push({i:g.room?n++:-1,room:g.room,title:groupName(g),ico:grpIco(g),sum:groupSum(g),nv:g.items.length,items:items});
   });
   var altri=list.filter(function(p){ return !visti.has(p); });
+  altri=altri.filter(function(p){ var g=p.imp&&G.filter(function(x){ return x.room&&x.room.id===p.imp; })[0]; if(g){ g.items.push(p); return false; } return true; });
   if(altri.length){ var gc=G.filter(function(g){ return !g.room; })[0]; if(gc) altri.forEach(function(p){ gc.items.push(p); }); else G.push({i:-1,room:null,title:'Altri prodotti',ico:'imp',sum:0,nv:0,items:altri}); }
   if(alts.length) G.push({i:-1,room:null,alt:true,title:'Modelli alternativi',ico:'vci',sum:0,nv:0,items:alts});
   return G;
@@ -93,7 +94,7 @@ function impProdGroups(list){
 function impCol(g){ return g.i>=0?PG_COL[g.i%3]:'#6B7280'; }
 function impSomme(){ return !FREE()&&!econOn(); } // con il totale libero i totali dei singoli impianti non si sommano al totale
 function impHead(g){
-  return '<div class="pgrp" style="--gc:'+impCol(g)+'"><div class="pgrp-l">'+roomSvg(g.ico,'pgrp-ic')+'</div>'+
+  return '<div class="pgrp" style="--gc:'+impCol(g)+'"><div class="pgrp-l">'+impIco(g,'pgrp-ic')+'</div>'+
     '<div class="pgrp-r"><div class="pgrp-k">'+(g.alt?'A richiesta · non compresi nel totale':g.room?'Impianto '+(g.i+1):'In comune a tutti gli impianti')+'</div><div class="pgrp-t">'+esc(g.title)+'</div><div class="pgrp-s">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+(g.nv?' · '+g.nv+(g.nv===1?' voce':' voci'):'')+'</div></div>'+
     (impSomme()&&g.sum>0?'<div class="pgrp-n"><small>Totale impianto</small><b>'+eur(g.sum)+'</b><small></small><small>IVA esclusa</small></div>':'')+'</div>';
 }
@@ -101,16 +102,16 @@ function impTotGen(T){ return '<div class="impg"><span>'+esc(S.econ.label||'Tota
 function impStrip(G,T){
   var R=G.filter(function(g){ return g.room&&(g.items.length||g.sum>0); }); if(!R.length) return '';
   return '<div class="pcmp imps">'+R.map(function(g){
-    return '<div class="pcmp-c" style="--gc:'+impCol(g)+'"><div class="pcmp-k">Impianto '+(g.i+1)+'</div><div class="imps-t">'+roomSvg(g.ico,'imps-ic')+'<b>'+esc(g.title)+'</b></div>'+
+    return '<div class="pcmp-c" style="--gc:'+impCol(g)+'"><div class="pcmp-k">Impianto '+(g.i+1)+'</div><div class="imps-t">'+impIco(g,'imps-ic')+'<b>'+esc(g.title)+'</b></div>'+
       (impSomme()?'<div class="pcmp-n"><span>Totale IVA escl.</span><b>'+eur(g.sum)+'</b></div>':'')+'<div class="pcmp-p">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+'</div></div>'; }).join('')+'</div>'+impTotGen(T);
 }
 function impRiep(G,T){
   var R=G.filter(function(g){ return !g.alt&&(g.sum>0||g.items.length); }); var m=S.meta;
   var h='<div class="impr"><div class="h4">Riepilogo degli impianti</div>';
   if(impSomme()){
-    h+=R.map(function(g){ return '<div class="rsr"><span class="ri" style="color:'+impCol(g)+'">'+roomSvg(g.ico,'rsvg')+'</span><span class="rn">'+esc(g.title)+'</span><span class="ra">'+eur(g.sum)+'</span></div>'; }).join('');
+    h+=R.map(function(g){ return '<div class="rsr"><span class="ri" style="color:'+impCol(g)+'">'+impIco(g,'rsvg')+'</span><span class="rn">'+esc(g.title)+'</span><span class="ra">'+eur(g.sum)+'</span></div>'; }).join('');
     h+='<div class="impr-t"><div><span>Totale lavori</span><span>'+eur(T.sub)+'</span></div>'+(T.disc?'<div><span>'+(T.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+'</span><span>− '+eur(T.disc)+'</span></div><div><span>Imponibile</span><span>'+eur(T.imp)+'</span></div>':'')+(ivaX()?'':'<div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(T.iva)+'</span></div>')+'</div>';
-  } else h+=R.map(function(g){ return '<div class="rsr"><span class="ri" style="color:'+impCol(g)+'">'+roomSvg(g.ico,'rsvg')+'</span><span class="rn">'+esc(g.title)+'</span><span class="ra">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+'</span></div>'; }).join('');
+  } else h+=R.map(function(g){ return '<div class="rsr"><span class="ri" style="color:'+impCol(g)+'">'+impIco(g,'rsvg')+'</span><span class="rn">'+esc(g.title)+'</span><span class="ra">'+g.items.length+(g.items.length===1?' prodotto':' prodotti')+'</span></div>'; }).join('');
   return h+impTotGen(T)+'</div>';
 }
 function secProdottiImp(list){

@@ -48,7 +48,8 @@ function keepFocus(box,fn){
 }
 function renderLines(){  if(typeof DND!=='undefined'&&DND&&DND.on&&DND.on.box===$('lines')){ DND.on.rif=1; return; } // durante il trascinamento l'elenco resta fermo
  keepFocus($('lines'),renderLines0); }
-function renderLines0(){
+function renderLines0(){ return conPCC(renderLines00); }
+function renderLines00(){
   $('lines-count').textContent=S.lines.length?S.lines.length+(S.lines.length===1?' voce':' voci'):'';
   if(!S.lines.length){ $('lines').innerHTML='<div class="empty">Nessuna riga. Aggiungi voci dal listino o crea una riga libera.</div>'; return; }
   var n=tierN();
@@ -61,7 +62,7 @@ function renderLines0(){
     if(l.off) fl.push('esclusa');
     if(l.pc) fl.push('per condomino');
     if(S.tiers.on&&!l.opt){ var tn=[]; for(var j=0;j<n;j++) if(inTier(l,j)) tn.push(S.tiers.names[j]); if(tn.length&&tn.length<n) fl.push(tn.join(', ')); }
-    ex+='<div class="ltools"><button type="button" class="lt" data-lup="'+i+'" aria-label="Sposta su"'+(i?'':' disabled')+'>▲ Su</button><button type="button" class="lt" data-ldn="'+i+'" aria-label="Sposta giù"'+(i<S.lines.length-1?'':' disabled')+'>▼ Giù</button><button type="button" class="lt" data-ldup="'+i+'">Duplica</button><span class="sp"></span><label class="chk lincl"><input type="checkbox" data-f="off"'+(l.off?'':' checked')+'>Nel totale</label></div>';
+    ex+='<div class="ltools"><button type="button" class="lt" data-lup="'+i+'" aria-label="Sposta su"'+(lineaVicina(i,-1)>=0?'':' disabled')+'>▲ Su</button><button type="button" class="lt" data-ldn="'+i+'" aria-label="Sposta giù"'+(lineaVicina(i,1)>=0?'':' disabled')+'>▼ Giù</button><button type="button" class="lt" data-ldup="'+i+'">Duplica</button><span class="sp"></span><label class="chk lincl"><input type="checkbox" data-f="off"'+(l.off?'':' checked')+'>Nel totale</label></div>';
     if(!FREE()) ex+='<div class="nums lsc"><label class="f">Sconto su questa voce %<input type="number" step="any" min="0" max="100" data-f="s" value="'+esc(l.s)+'"></label></div>';
     ex+=lineBrandHtml(l);
     ex+='<div class="nums2"><label class="chk"><input type="checkbox" data-f="opt"'+(l.opt?' checked':'')+'>Facoltativa</label>';
@@ -141,19 +142,24 @@ var openP={}, MAXPH=6, MAXCP=4;
 var PLAZY=false;
 function renderProducts(force){ if(typeof DND!=='undefined'&&DND&&DND.on&&DND.on.box===$('plist')){ DND.on.rif=1; return; } var sec=$('plist').closest('[data-panel]'); if(sec&&sec.hidden&&force!==true){ PLAZY=true; return; } PLAZY=false; keepFocus($('plist'),renderProducts0); }
 (function(){ var sec=$('plist').closest('[data-panel]'); if(sec&&window.MutationObserver) new MutationObserver(function(){ if(!sec.hidden&&PLAZY) renderProducts(); }).observe(sec,{attributes:true,attributeFilter:['hidden']}); })();
-function renderProducts0(){
+function renderProducts0(){ return conPCC(renderProducts00); }
+function renderProducts00(){
   // «stesso ordine delle voci»: anche qui le schede seguono le voci (non mentre scrivi dentro una scheda)
-  if(S.style&&S.style.prodOrd&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#plist'))) prodOrderLikeLines();
+  var scrivo=!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#plist'));
+  if(S.style&&S.style.prodOrd&&!scrivo) prodOrderLikeLines();
+  if(impOn()&&!scrivo) prodImpRaggruppa();
   if(!S.products.length){ $('plist').innerHTML='<div class="empty">Nessun prodotto. Aggiungine uno o crealo dalle righe del preventivo.</div>'; return; }
   morph($('plist'),docImgs(S.products.map(function(p,i){
     var th=(p.photos||[]).map(function(u,j){ return '<div class="thumb"><img src="'+u+'" alt=""><button type="button" data-rph="'+i+':'+j+'" aria-label="Rimuovi foto">×</button>'+(j>0?'<button type="button" class="star" data-mph="'+i+':'+j+'" aria-label="Usa come foto principale" title="Foto principale">★</button>':'')+'</div>'; }).join('');
-    return '<details class="pe" data-pid="'+esc(p.id)+'"'+(openP[p.id]?' open':'')+'><summary>'+grip('Sposta il prodotto '+(i+1))+'<span class="pn"'+(p.on===false?' style="opacity:.5"':'')+'>'+esc(p.name||'Nuovo prodotto')+'</span>'+(prodUsers(p).length?'':'<span class="pwarn">non nel preventivo</span>')+
-      '<button type="button" class="btn ghost sm" data-act="up" data-pi="'+i+'" aria-label="Sposta su">▲</button>'+
-      '<button type="button" class="btn ghost sm" data-act="down" data-pi="'+i+'" aria-label="Sposta giù">▼</button>'+
+    var fermo=!!S.style.prodOrd, gk=impOn()?prodImpKey(p):null, gh='';
+    if(impOn()&&(i===0||prodImpKey(S.products[i-1])!==gk)){ var gr=roomById(gk), nn=S.products.filter(function(x){ return prodImpKey(x)===gk; }).length; gh='<div class="pgh">'+impIco({room:gr,ico:'imp'},'rsvg')+'<b>'+esc(gr?gr.name:'Voci comuni')+'</b><span>'+nn+(nn===1?' prodotto':' prodotti')+'</span></div>'; }
+    return gh+'<details class="pe" data-pid="'+esc(p.id)+'"'+(openP[p.id]?' open':'')+'><summary>'+(fermo?'':grip('Sposta il prodotto '+(i+1)))+'<span class="pn"'+(p.on===false?' style="opacity:.5"':'')+'>'+esc(p.name||'Nuovo prodotto')+'</span>'+(prodUsers(p).length?'':'<span class="pwarn">non nel preventivo</span>')+
+      (fermo?'':'<button type="button" class="btn ghost sm" data-act="up" data-pi="'+i+'" aria-label="Sposta su"'+(i&&(!impOn()||prodImpKey(S.products[i-1])===gk)?'':' disabled')+'>▲</button>'+
+      '<button type="button" class="btn ghost sm" data-act="down" data-pi="'+i+'" aria-label="Sposta giù"'+(i<S.products.length-1&&(!impOn()||prodImpKey(S.products[i+1])===gk)?'':' disabled')+'>▼</button>')+
       '<button type="button" class="btn x" data-act="rm" data-pi="'+i+'" aria-label="Elimina prodotto">×</button></summary><div class="pbody">'+prodLinkInfo(p,i)+prodListino(p,i)+
       '<div class="subs" style="padding-left:0"><label class="chk sub"><input type="checkbox" data-px="on" data-pi="'+i+'"'+(p.on===false?'':' checked')+'><b>Includi nel fascicolo</b></label>'+
       [['photos','Foto'],['desc','Descrizione'],['specs','Caratteristiche'],['tags','Etichette'],['link','Link scheda'],['pdf','PDF allegato']].map(function(o){ return '<label class="chk sub"><input type="checkbox" data-px="'+o[0]+'" data-pi="'+i+'"'+((p.x&&p.x[o[0]])?'':' checked')+'>'+o[1]+'</label>'; }).join('')+'</div>'+
-      (brOn()?prodSysSel(p,i):S.model==='vcit'?'<label class="f">Questo prodotto fa parte di<select data-pf="sol" data-pi="'+i+'"><option value=""'+(p.sol?'':' selected')+'>Tutte le soluzioni</option><option value="video"'+(p.sol==='video'?' selected':'')+'>Solo soluzione videocitofono</option><option value="cit"'+(p.sol==='cit'?' selected':'')+'>Solo soluzione citofono</option></select></label>':'')+
+      (impOn()?prodImpSel(p,i):'')+(brOn()?prodSysSel(p,i):S.model==='vcit'?'<label class="f">Questo prodotto fa parte di<select data-pf="sol" data-pi="'+i+'"><option value=""'+(p.sol?'':' selected')+'>Tutte le soluzioni</option><option value="video"'+(p.sol==='video'?' selected':'')+'>Solo soluzione videocitofono</option><option value="cit"'+(p.sol==='cit'?' selected':'')+'>Solo soluzione citofono</option></select></label>':'')+
       '<div class="grid2"><label class="f">Nome prodotto<textarea rows="1" class="t1" data-pf="name" data-pi="'+i+'">'+esc(p.name)+'</textarea></label>'+
       '<label class="f">Marca<input type="text" data-pf="brand" data-pi="'+i+'" data-brsug autocomplete="off" autocapitalize="words" spellcheck="false" value="'+esc(p.brand)+'"></label>'+
       '<label class="f">Modello / codice<input type="text" data-pf="code" data-pi="'+i+'" value="'+esc(p.code)+'"></label>'+
@@ -189,7 +195,7 @@ function renderLogoPrev(){ var u=S.style.logo; $('logo-prev').innerHTML=u?'<div 
 function renderAll(){ try{ renderCondSave(); }catch(e){} if(S.products[0]&&openP[S.products[0].id]===undefined) openP[S.products[0].id]=true; renderTabs(); renderRooms(); renderVc(); renderCat(); renderLines(); renderProducts(); renderContent(); renderOrder(); renderCustom(); renderEcon(); renderTiers(); renderTrust(); renderIcons(); renderTpl(); syncFields(); sigDraw('cli'); sigDraw('dit'); renderStamp(); renderPlan(); renderFvRes(); renderInvio(); renderArchivio(); renderGd(); renderGh(); renderQbar(); renderAiSet(); renderImp(); renderArts(); renderAq(); schedule(); refreshVariants(); }
 var docVer=0;
 var lastEdit=0;
-function touch(){ docVer++; lastEdit=Date.now(); save(); schedule(); iwSoon(); libSoon(); pcSoon(); if(typeof GH!=='undefined'&&GH&&GH.on) ghChip(); }
+function touch(){ docVer++; lastEdit=Date.now(); save(); schedule(); iwSoon(); libSoon(); pcSoon(); if(typeof annullaPresto==='function') annullaPresto(); if(typeof GH!=='undefined'&&GH&&GH.on) ghChip(); }
 
 var TTL_G='Rifacimento impianto appartamento', TTL_T={sic:'Impianti di sicurezza',rif:'Rifacimento impianto elettrico',luce:'Impianto di illuminazione',wb:'Installazione wallbox per ricarica auto elettrica',rip:'Riparazione impianto elettrico',vid:'Impianto di videosorveglianza',all:'Impianto di allarme antintrusione',vcit:'Impianto videocitofonico',aut:'Automazione cancello e accessi',fv:'Impianto fotovoltaico',tv:'Impianto TV e antenna',ind:'Impianto elettrico industriale',sw:'Programmazione e messa in servizio'};
 function typeTitle(prev){ if(S.meta.title===TTL_G||S.meta.title===TTL_T[prev]||(prev&&S.meta.title===(MODELS[prev]||{}).name)){ S.meta.title=TTL_T[S.model]||TTL_G; if($('p-title')) $('p-title').value=S.meta.title; if($('m-title')) $('m-title').value=S.meta.title; } }
@@ -198,7 +204,9 @@ $('tabs').addEventListener('click',function(e){
   var prev=S.model; S.model=b.getAttribute('data-m');
   condSwitch(prev);
   typeTitle(prev); vmSync();
-  ensureRooms(); renderTabs(); renderRooms(); renderVc(); renderCat(); renderLines(); renderPlan(); if($('m-type')) $('m-type').value=S.model; touch();
+  ensureRooms();
+  if(S.model==='sic'&&prev!=='sic') ['vid','all','acc'].forEach(function(k){ if(!S.rooms.some(function(r){ return r.kind===k; })) S.rooms.push({id:rid(),name:IMPNAME[k],kind:k}); }); // nel tipo «Sicurezza» i suoi tre impianti ci sono sempre
+  renderTabs(); renderRooms(); renderVc(); renderCat(); renderLines(); renderPlan(); if($('m-type')) $('m-type').value=S.model; touch();
 });
 function bind(id,fn){ $(id).addEventListener('input',function(e){ fn(e.target.value); touch(); }); }
 bind('m-title',function(v){S.meta.title=v; var o=$('p-title'); if(o&&o.value!==v) o.value=v;});
@@ -258,6 +266,7 @@ $('rooms').addEventListener('click',function(e){
   if(c){ S.curRoom=c.getAttribute('data-room'); renderRooms(); renderCat(); save(); return; }
   if(a){ var k=a.getAttribute('data-addroom'), r={id:rid(),name:uniqueRoomName(k),kind:k}; S.rooms.push(r); S.curRoom=r.id; afterRoomChange(); toast(impOn()?'Impianto aggiunto: '+r.name+'. Le voci che aggiungi ora vanno lì':'Stanza aggiunta: '+r.name+'. Con «Aggiungi kit» inserisci le voci tipiche'); return; }
   if(!b) return; var act=b.getAttribute('data-rmact'), r2=roomById(curKey()), i=r2?S.rooms.indexOf(r2):-1;
+  if(act==='imgx'){ if(r2&&S.style.impImg) delete S.style.impImg[r2.kind]; afterRoomChange(); toast('Immagine tolta: torna il disegno'); return; }
   if(act==='kit'){ addKit(); return; }
   if(!r2) return;
   if(act==='left'&&i>0){ S.rooms.splice(i-1,0,S.rooms.splice(i,1)[0]); afterRoomChange(); }
@@ -273,6 +282,7 @@ $('rooms').addEventListener('click',function(e){
     if(!window.confirm('Eliminare «'+r2.name+'»?'+(nl?' Le sue '+nl+' voci passano a «'+(impOn()?'Voci comuni':'Parti comuni e generali')+'».':''))) return;
     S.lines.forEach(function(l){ if(l.r===r2.id) delete l.r; });
     S.rooms.splice(i,1); S.curRoom=S.rooms[Math.min(i,S.rooms.length-1)]?S.rooms[Math.min(i,S.rooms.length-1)].id:''; afterRoomChange();
+    annullaAvviso('«'+r2.name+'» eliminato');
   }
 });
 // «Più impianti» negli altri tipi: le voci che ci sono vanno nel primo impianto, poi ne aggiungi altri
@@ -280,6 +290,10 @@ $('imp-tg').addEventListener('change',function(e){
   S.imp=e.target.checked;
   if(S.imp&&!(S.rooms.some(function(r){ return IMPNAME[r.kind]; })&&S.lines.some(function(l){ return roomKey(l); }))){ /* nessun impianto in uso: si parte da quello di questo tipo */ var k=IMP_DA_MODELLO[S.model]||'imp', r={id:rid(),name:IMPNAME[k],kind:k}; S.rooms=[r]; S.lines.forEach(function(l){ if(!l.vm) l.r=r.id; }); S.curRoom=r.id; }
   afterRoomChange(); toast(S.imp?'Più impianti: aggiungi gli altri impianti qui sotto. Ogni impianto avrà il suo totale':'Preventivo di nuovo in un solo blocco');
+});
+$('rooms').addEventListener('change',function(e){
+  if(e.target.id!=='rm-img') return; var f=e.target.files&&e.target.files[0], r=roomById(curKey()); e.target.value=''; if(!f||!r) return;
+  readImage(f,360,f.type!=='image/jpeg',function(u){ if(!u) return; S.style.impImg=S.style.impImg||{}; S.style.impImg[r.kind]=u; afterRoomChange(); toast('Immagine messa per «'+(IMPNAME[r.kind]||r.name)+'»: compare nel preventivo'); });
 });
 $('rooms').addEventListener('input',function(e){
   var r=roomById(curKey()); if(!r) return;
@@ -345,7 +359,6 @@ $('ls-nadd').addEventListener('click',function(){
   S.cat[lsModel].push(it); $('ls-nd').value=''; $('ls-np').value=''; lsQ=''; $('ls-q').value='';
   lsClosed[lsModel+'|'+(g||'~')]=false;
   renderListini(); setTimeout(function(){ var r=document.querySelector('#ls-body .lsr[data-i="'+(S.cat[lsModel].length-1)+'"]'); if(r){ try{ r.scrollIntoView({behavior:'smooth',block:'center'}); }catch(x){} r.classList.add('trovato'); setTimeout(function(){ r.classList.remove('trovato'); },2000); } },60); lsChanged(); toast('Voce aggiunta'+(g?' in «'+g+'»':''));
-  if(lsModel===S.model&&S.model!=='app'&&false){}
 });
 $('ls-cgadd').addEventListener('click',function(){
   var n=$('ls-cg').value.trim(); if(!n){ toast('Scrivi il nome della categoria'); $('ls-cg').focus(); return; }
@@ -416,24 +429,32 @@ $('lines').addEventListener('input',function(e){
   var f=e.target.getAttribute('data-f'); if(!f) return;
   if(f==='br'){ lineBrandSet(L,e.target.value,row); touch(); return; }
   if(f==='off'){ L.off=!e.target.checked; row.classList.toggle('off',!!L.off); touch(); return; }
-  if(f==='r'){ if(e.target.value) L.r=e.target.value; else delete L.r; renderLines(); renderRooms(); touch(); return; }
+  if(f==='r'){ if(e.target.value) L.r=e.target.value; else delete L.r; renderLines(); renderRooms(); renderProducts(); touch(); var rn=roomById(L.r); toast('«'+(L.d||'Voce')+'» → '+(rn?rn.name:(impOn()?'Voci comuni':'Parti comuni'))); return; }
   if(f==='opt'||f==='acc'){ L[f]=e.target.checked; if(f==='opt'&&!L.opt) delete L.acc; renderLines(); touch(); return; }
   var v=e.target.value; L[f]=(f==='d'||f==='u')?v:num(v); if(f==='q'&&L.pc) delete L.pc;
   var t=row.querySelector('.tot'); if(t) t.textContent=eur(lineTotal(L));
   touch();
 });
+/* la voce vicina nello STESSO gruppo (impianto o stanza): Su e Giù non la fanno saltare in un altro impianto */
+function lineaVicina(k,dir){
+  var L=S.lines; if(!L[k]) return -1;
+  if(!grpOn()){ var j=k+dir; return j>=0&&j<L.length?j:-1; }
+  var kk=roomKey(L[k]); for(var j2=k+dir;j2>=0&&j2<L.length;j2+=dir) if(roomKey(L[j2])===kk) return j2; return -1;
+}
 $('lines').addEventListener('click',function(e){
   var u=e.target.closest('[data-lup],[data-ldn],[data-ldup]');
   if(u){ var k=u.hasAttribute('data-lup')?+u.getAttribute('data-lup'):u.hasAttribute('data-ldn')?+u.getAttribute('data-ldn'):+u.getAttribute('data-ldup'), L=S.lines;
-    var nb=function(dir){ if(S.model!=='app') return k+dir; var kk=roomKey(L[k]); for(var j=k+dir;j>=0&&j<L.length;j+=dir) if(roomKey(L[j])===kk) return j; return -1; };
-    if(u.hasAttribute('data-lup')){ var j1=nb(-1); if(j1>=0&&k>0) L.splice(j1,0,L.splice(k,1)[0]); }
-    else if(u.hasAttribute('data-ldn')){ var j2=nb(1); if(j2>=0&&k<L.length-1) L.splice(j2,0,L.splice(k,1)[0]); }
-    else if(u.hasAttribute('data-ldup')){ L.splice(k+1,0,JSON.parse(JSON.stringify(L[k]))); }
-    renderLines(); renderRooms(); touch(); return; }
+    var dove=-1;
+    if(u.hasAttribute('data-lup')){ var j1=lineaVicina(k,-1); if(j1>=0){ L.splice(j1,0,L.splice(k,1)[0]); dove=j1; } }
+    else if(u.hasAttribute('data-ldn')){ var j2=lineaVicina(k,1); if(j2>=0){ L.splice(j2,0,L.splice(k,1)[0]); dove=j2; } }
+    else if(u.hasAttribute('data-ldup')){ L.splice(k+1,0,JSON.parse(JSON.stringify(L[k]))); dove=k+1; }
+    renderLines(); renderRooms(); if(S.style.prodOrd) renderProducts(); touch();
+    if(dove>=0) setTimeout(function(){ var r=document.querySelector('#lines .line[data-i="'+dove+'"]'); if(r){ r.classList.remove('posata'); void r.offsetWidth; r.classList.add('posata'); var b2=r.querySelector(u.hasAttribute('data-lup')?'[data-lup]':u.hasAttribute('data-ldn')?'[data-ldn]':'[data-ldup]'); if(b2&&!b2.disabled) b2.focus({preventScroll:true}); } },30);
+    return; }
   var b=e.target.closest('[data-rm]'); if(!b) return;
-  var ri=+b.getAttribute('data-rm'), RL=S.lines[ri], rp=prodOfLine(RL); S.lines.splice(ri,1);
-  if(rp&&!prodUsers(rp).length){ if(prodEmpty(rp)){ S.products=S.products.filter(function(x){ return x!==rp; }); toast('Rimossa anche la scheda prodotto, che era vuota'); } else toast('La scheda «'+rp.name+'» resta in Prodotti con i suoi dati, segnata come non più nel preventivo'); renderProducts(); }
-  renderLines(); renderRooms(); touch(); });
+  var ri=+b.getAttribute('data-rm'), RL=S.lines[ri], rp=prodOfLine(RL), msg='«'+(RL&&RL.d||'Voce')+'» eliminata'; S.lines.splice(ri,1);
+  if(rp&&!prodUsers(rp).length){ if(prodEmpty(rp)){ S.products=S.products.filter(function(x){ return x!==rp; }); msg+=', con la sua scheda vuota'; } else msg+='. La scheda «'+rp.name+'» resta in Prodotti'; renderProducts(); }
+  renderLines(); renderRooms(); touch(); annullaAvviso(msg); });
 (function(){
   $('lines').addEventListener('click',function(e){
     var g=e.target.closest('[data-lgo]'), m=e.target.closest('[data-lmk]'); if(!g&&!m) return;
@@ -444,7 +465,7 @@ $('lines').addEventListener('click',function(e){
     if(g){ showPanel('prodotti'); setTimeout(function(){ var el=document.querySelector('#plist [data-pid="'+r.p.id+'"]'); if(el){ el.open=true; var y=el.getBoundingClientRect().top+(window.pageYOffset||0)-170; try{ window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); }catch(x){ window.scrollTo(0,Math.max(0,y)); } } },60); }
   });
 })();
-$('add-free').addEventListener('click',function(){ var nl={d:'',u:'cad',q:1,p:0,s:0}; if(S.model==='app'&&curKey()) nl.r=curKey(); brTag(nl); S.lines.push(nl); renderLines(); renderRooms(); touch(); });
+$('add-free').addEventListener('click',function(){ var nl={d:'',u:'cad',q:1,p:0,s:0}; if(grpOn()&&curKey()) nl.r=curKey(); brTag(nl); S.lines.push(nl); renderLines(); renderRooms(); touch(); });
 $('clear-lines').addEventListener('click',function(){ S.lines=[]; renderLines(); renderRooms(); touch(); });
 $('reset-notes').addEventListener('click',function(){ S.notes=MODELS[S.model].notes; $('m-notes').value=S.notes; renderCondSave(); touch(); });
 

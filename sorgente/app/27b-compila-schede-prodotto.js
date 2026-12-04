@@ -160,14 +160,21 @@ function pcIAPrepara(chiedi){
   if(PC.ia) return Promise.resolve(PC.ia);
   if(PC.iaP) return PC.iaP;
   PC.iaP=(function(){
-    if(pcIAChrome()){
-      var LM=window.LanguageModel, opz={expectedInputs:[{type:'text',languages:['it']}],expectedOutputs:[{type:'text',languages:['it']}]};
+    // IA di Chrome: prima in italiano; se Chrome non lo accetta ancora, in inglese (le istruzioni chiedono comunque l'italiano);
+    // se non c'è proprio, si passa all'IA sul dispositivo (WebGPU) invece di arrendersi
+    function chromeIA(lingue){
+      var LM=window.LanguageModel, opz={expectedInputs:[{type:'text',languages:lingue}],expectedOutputs:[{type:'text',languages:lingue}]};
       return Promise.resolve(LM.availability?LM.availability(opz):'available').then(function(a){
         if(a==='unavailable') throw new Error('IA di Chrome non disponibile');
         pcIAStato('Preparo l\'IA di Chrome…',0);
         return LM.create(Object.assign({monitor:function(m){ try{ m.addEventListener('downloadprogress',function(e){ pcIAStato('Scarico l\'IA di Chrome: '+Math.round((e.loaded||0)*100)+'%',e.loaded); }); }catch(x){} }},opz));
-      }).then(function(s){ PC.ia={tipo:'chrome',chiedi:function(sys,u){ return s.prompt(sys+'\n\n'+u); }}; pcIAStato('IA di Chrome pronta: lavora sul telefono, senza internet',1); return PC.ia; });
+      }).then(function(s){ PC.ia={tipo:'chrome',chiedi:function(sys,u){ return s.prompt(sys+'\nRispondi sempre in italiano.\n\n'+u); }}; pcIAStato('IA di Chrome pronta: lavora sul telefono, senza internet',1); return PC.ia; });
     }
+    if(pcIAChrome()) return chromeIA(['it']).catch(function(){ return chromeIA(['en']); }).catch(function(e){ if(navigator.gpu) return webIA(); throw e; });
+    return webIA();
+  })().catch(function(e){ PC.iaP=null; pcIAStato(e&&e.message==='annullato'?'':'IA non disponibile: '+(e&&e.message||e)); throw e; });
+  return PC.iaP;
+  function webIA(){
     if(!navigator.gpu) return Promise.reject(new Error('Questo telefono o browser non può usare l\'IA sul dispositivo (serve WebGPU: Chrome aggiornato).'));
     if(chiedi&&!confirm('Per l\'IA sul telefono scarico un modello di circa 1 GB, una volta sola: poi funziona anche senza internet e i tuoi dati restano sul telefono. Meglio con il Wi-Fi. Procedo?')) return Promise.reject(new Error('annullato'));
     pcIAStato('Scarico l\'IA sul telefono… 0%',0);
@@ -177,8 +184,7 @@ function pcIAPrepara(chiedi){
         PC.ia={tipo:'webllm',chiedi:function(sys,u){ return E.chat.completions.create({messages:[{role:'system',content:sys},{role:'user',content:u}],temperature:0.2,max_tokens:260}).then(function(r){ return r.choices[0].message.content||''; }); }};
         pcIAStato('IA sul telefono pronta: lavora senza internet',1); return PC.ia; });
     });
-  })().catch(function(e){ PC.iaP=null; pcIAStato(e&&e.message==='annullato'?'':'IA non disponibile: '+(e&&e.message||e)); throw e; });
-  return PC.iaP;
+  }
 }
 // l'IA riscrive, ma non può aggiungere numeri o promesse che non sono nei dati
 var PC_NO=/garanzi|certificat|omologat|brevett|miglior|numero uno|\bn\.? ?1\b|leader|garantit|anni di|vita utile|risparmi\w* (del|fino)|%/i;

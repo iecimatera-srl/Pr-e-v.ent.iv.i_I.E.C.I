@@ -8,6 +8,11 @@ function roomSvg(kind,cls){ return '<svg class="'+(cls||'rsvg')+'" viewBox="0 0 
 function grpOn(){ return S.model==='app'||(S.model==='sic'&&!brOn())||(!!S.imp&&S.model!=='app'&&!brOn()&&!vcBothFlag()); }
 function impOn(){ return grpOn()&&S.model!=='app'; }
 function grpIco(g){ return g.room?g.room.kind:(impOn()?'imp':'ge'); }
+/* in quale impianto va una voce scritta (dal documento di un fornitore): dal tipo di articolo */
+function impDaTesto(t){
+  if(typeof docN!=='function') return ''; var n=docN(t), k=DOC_ACC.test(n)?'acc':DOC_TIPI.vid.test(n)?'vid':DOC_TIPI.all.test(n)?'all':DOC_TIPI.aut.test(n)?'aut':DOC_TIPI.tv.test(n)?'tv':DOC_TIPI.fv.test(n)?'fv':'';
+  var r=k&&S.rooms.filter(function(x){ return x.kind===k; })[0]; return r?r.id:'';
+}
 function defaultImpianti(){ return ['vid','all','acc'].map(function(k){ return {id:rid(),name:IMPNAME[k],kind:k}; }); }
 /* in quale impianto va una voce del listino: quello scelto, oppure quello della sua categoria (Videosorveglianza, Allarme…) */
 function chiaveVoce(it){
@@ -30,7 +35,10 @@ function ensureRooms(){
   if(S.model==='app'&&!S.__rm&&!S.rooms.length){ S.rooms=defaultRooms(); S.curRoom=S.rooms[0].id; }
   if(S.model==='app') S.__rm=1;
   // tipo «Sicurezza»: i tre impianti pronti (se non ce ne sono già)
-  if(S.model==='sic'&&!S.__imp&&!S.rooms.some(function(r){ return IMPNAME[r.kind]; })){ S.lines.forEach(function(l){ delete l.r; }); S.rooms=defaultImpianti(); S.curRoom=S.rooms[0].id; }
+  if(S.model==='sic'&&!S.__imp){
+    if(!S.rooms.some(function(r){ return IMPNAME[r.kind]; })){ S.lines.forEach(function(l){ delete l.r; }); S.rooms=defaultImpianti(); S.curRoom=S.rooms[0].id; }
+    else ['vid','all','acc'].forEach(function(k){ if(!S.rooms.some(function(r){ return r.kind===k; })) S.rooms.push({id:rid(),name:IMPNAME[k],kind:k}); }); // c'erano già impianti: aggiungo quelli che mancano, senza toccare gli altri
+  }
   if(S.model==='sic') S.__imp=1;
 }
 function groupLines(list){
@@ -44,13 +52,13 @@ function groupName(g){ return g.room?g.room.name:(impOn()?'Voci comuni':ROOMNAME
 function appRows(L,rowFn){
   return groupLines(L).map(function(g){
     var sum=groupSum(g);
-    return '<tr class="rmh"><td colspan="7"><span class="ri">'+roomSvg(grpIco(g),'rsvg')+'</span><b>'+esc(groupName(g))+'</b><span class="rs">'+g.items.length+(g.items.length===1?' voce':' voci')+' · '+(impOn()?(g.room?'totale impianto ':'totale '):'')+eur(sum)+'</span></td></tr>'+
+    return '<tr class="rmh"><td colspan="7"><span class="ri">'+impIco(g,'rsvg')+'</span><b>'+esc(groupName(g))+'</b><span class="rs">'+g.items.length+(g.items.length===1?' voce':' voci')+' · '+(impOn()?(g.room?'totale impianto ':'totale '):'')+eur(sum)+'</span></td></tr>'+
       g.items.map(function(x){ return rowFn(x.l,x.i); }).join('');
   }).join('');
 }
 function appSummary(L){
   var G=groupLines(L); if(G.length<2) return '';
-  return '<div class="rsum"><div class="h4">'+(impOn()?'Riepilogo per impianto':'Riepilogo per ambiente')+'</div>'+G.map(function(g){ return '<div class="rsr"><span class="ri">'+roomSvg(grpIco(g),'rsvg')+'</span><span class="rn">'+esc(groupName(g))+'</span><span class="ra">'+eur(groupSum(g))+'</span></div>'; }).join('')+'</div>';
+  return '<div class="rsum"><div class="h4">'+(impOn()?'Riepilogo per impianto':'Riepilogo per ambiente')+'</div>'+G.map(function(g){ return '<div class="rsr"><span class="ri">'+impIco(g,'rsvg')+'</span><span class="rn">'+esc(groupName(g))+'</span><span class="ra">'+eur(groupSum(g))+'</span></div>'; }).join('')+'</div>';
 }
 function roomOpts(sel){
   var k=roomKey({r:sel});
@@ -107,18 +115,38 @@ function renderImpianti(){
   var cnt={}, sum={}; S.lines.forEach(function(l){ var k=roomKey(l); cnt[k]=(cnt[k]||0)+1; sum[k]=(sum[k]||0)+lineTotal(l); });
   var cur=curKey(), r=roomById(cur);
   var chips='<div class="rchips">'+S.rooms.map(function(x){
-    return '<button type="button" class="rchip" data-room="'+esc(x.id)+'" aria-pressed="'+(x.id===cur)+'">'+roomSvg(x.kind,'rsvg')+'<span class="rl">'+esc(x.name)+'</span><em>'+(cnt[x.id]||0)+'</em></button>';
+    return '<button type="button" class="rchip" data-room="'+esc(x.id)+'" aria-pressed="'+(x.id===cur)+'">'+impIco({room:x},'rsvg')+'<span class="rl">'+esc(x.name)+'</span><em>'+(cnt[x.id]||0)+'</em></button>';
   }).join('')+'<button type="button" class="rchip" data-room="" aria-pressed="'+(!cur)+'">'+roomSvg('imp','rsvg')+'<span class="rl">Voci comuni</span><em>'+(cnt['']||0)+'</em></button></div>';
   var ed='<div class="redit">';
   if(r) ed+='<label class="f">Nome dell\'impianto<input type="text" id="rm-name" value="'+esc(r.name)+'" maxlength="60"></label>'+
-    '<label class="f">Tipo di impianto<select id="rm-kind">'+IMPORD.map(function(k){ return '<option value="'+k+'"'+(k===r.kind?' selected':'')+'>'+IMPNAME[k]+'</option>'; }).join('')+'</select></label>';
+    '<label class="f">Tipo di impianto<select id="rm-kind">'+IMPORD.map(function(k){ return '<option value="'+k+'"'+(k===r.kind?' selected':'')+'>'+IMPNAME[k]+'</option>'; }).join('')+'</select></label>'+
+    '<div class="f rimgf"><span>Logo o immagine per «'+esc(IMPNAME[r.kind]||'Impianto')+'»</span><div class="rimg-r">'+(impImg(r.kind)?'<img class="rimg" src="'+impImg(r.kind)+'" alt="">':'<span class="rimg rimg-0">'+roomSvg(r.kind,'rsvg')+'</span>')+
+      '<label class="btn ghost sm">'+(impImg(r.kind)?'Cambia':'Aggiungi immagine')+'<input type="file" accept="image/*" id="rm-img" hidden></label>'+(impImg(r.kind)?'<button type="button" class="btn ghost sm" data-rmact="imgx">Togli</button>':'')+'</div>'+
+      '<small class="hint">Nel preventivo compare al posto del disegno, accanto al nome dell\'impianto. Vale per ogni impianto di questo tipo, in tutti i preventivi.</small></div>';
   ed+='<div class="row">';
   if(r) ed+='<button type="button" class="btn ghost sm" data-rmact="left" aria-label="Sposta a sinistra">◀</button><button type="button" class="btn ghost sm" data-rmact="right" aria-label="Sposta a destra">▶</button><button type="button" class="btn ghost sm" data-rmact="dup">Duplica</button><button type="button" class="btn x" data-rmact="del" aria-label="Elimina impianto">×</button>';
   ed+='</div><p class="hint">'+(r?'Le voci che aggiungi dal listino qui sotto vanno in «'+esc(r.name)+'»'+(FREE()?'':' (totale '+eur(sum[cur]||0)+')')+'. Nel preventivo ogni impianto ha le sue voci, i suoi prodotti e il suo totale.':'Le voci qui sono comuni a tutti gli impianti: manodopera, programmazione, collaudo, dichiarazione di conformità.')+'</p></div>';
   var add='<div class="radd"><span class="hint">Aggiungi un impianto:</span><div class="rkinds">'+IMPORD.map(function(k){ return '<button type="button" class="rk" data-addroom="'+k+'" title="Aggiungi '+esc(IMPNAME[k])+'">'+roomSvg(k,'rsvg')+'<span>'+esc(IMPNAME[k])+'</span></button>'; }).join('')+'</div></div>';
   $('rooms').innerHTML=chips+ed+add;
 }
-function afterRoomChange(){ renderRooms(); renderCat(); renderLines(); touch(); }
+/* immagine o logo di un tipo di impianto (vale per tutti i preventivi, viaggia con le impostazioni) */
+function impImg(kind){ return (S.style&&S.style.impImg&&S.style.impImg[kind])||''; }
+/* icona del gruppo: il logo/immagine del suo tipo di impianto se c'è, altrimenti il disegno */
+function impIco(g,cls){ var k=g&&g.room?g.room.kind:(g&&g.ico)||'imp', u=impOn()&&g&&g.room?impImg(k):''; return u?'<img class="'+(cls||'rsvg')+' imgi" src="'+u+'" alt="">':roomSvg(g&&g.room?k:grpIco(g||{}),cls); }
+/* scheda prodotto: in quale impianto va (le stesse caselle del menu «Impianto» della voce) */
+function prodImpKeys(p){ var u=prodUsers(p), k={}; u.forEach(function(i){ k[roomKey(S.lines[i])]=1; }); if(!u.length) k[(p.imp&&roomById(p.imp))?p.imp:'']=1; return k; }
+/* il gruppo (impianto) di una scheda: quello della sua prima voce, o quello scelto nella scheda */
+function prodImpKey(p){ var u=prodUsers(p); if(u.length) return roomKey(S.lines[u[0]]); return (p.imp&&roomById(p.imp))?p.imp:''; }
+function prodImpOrdine(){ var o={}; S.rooms.forEach(function(r,i){ o[r.id]=i; }); o['']=S.rooms.length; return o; }
+/* pannello Prodotti con più impianti: le schede stanno raggruppate per impianto (l'ordine dentro il gruppo resta il tuo) */
+function prodImpRaggruppa(){ var o=prodImpOrdine(); S.products=S.products.map(function(p,i){ return {p:p,i:i,g:o[prodImpKey(p)]}; }).sort(function(a,b){ return (a.g-b.g)||(a.i-b.i); }).map(function(x){ return x.p; }); }
+function prodImpSel(p,i){
+  var k=prodImpKeys(p), n=prodUsers(p).length, opt=S.rooms.map(function(r){ return {id:r.id,n:r.name,kind:r.kind}; }).concat([{id:'',n:'Voci comuni',kind:'imp'}]);
+  return '<div class="f psys pimp"><span>In quale impianto va questo prodotto?</span><div class="psys-l">'+
+    opt.map(function(o){ return '<label class="chk psys-c"><input type="checkbox" data-pimp="'+i+':'+esc(o.id)+'"'+(k[o.id]?' checked':'')+'>'+impIco({room:o.id?{kind:o.kind}:null,ico:'imp'},'rsvg')+esc(o.n)+'</label>'; }).join('')+'</div>'+
+    '<small class="hint">'+(n?'È lo stesso del menu «Impianto» della sua voce nel preventivo: cambi qui, cambia anche lì'+(n>1?' (per tutte le sue '+n+' voci)':'')+'.':'Questo prodotto non ha una voce nel preventivo: lo metto in questo impianto nella sezione Prodotti.')+'</small></div>';
+}
+function afterRoomChange(){ renderRooms(); renderCat(); renderLines(); renderProducts(); touch(); }
 function addKit(){
   var kind=curKind(), kit=KITS[kind]||[], key=curKey(), a=0, sk=0;
   kit.forEach(function(x){

@@ -65,4 +65,10 @@ ok(vr.length===2&&/VIDEOCITOFONIA.*1\.480,00/.test(vr[0])&&/VIDEOSORVEGLIANZA.*2
 ok(await S(()=>/a condomino/i.test(document.getElementById('doc').innerText)),'resta la quota a condomino');
 await S(()=>{ const T=window.IECI_T,s=T.S(); s.cond.kind='both'; s.tiers.on=true; T.touch(); T.renderAll(); }); await p.waitForTimeout(400);
 ok(await S(()=>document.getElementById('imp-tg-row').hidden&&!document.querySelector('#doc tr.rmh')),'confrontando videocitofono e citofono l\'interruttore non c\'è (lì si confrontano le soluzioni)');
+// l'assistente che legge i documenti: telecamere + allarme + accessi → tipo «Sicurezza», ogni voce nel suo impianto
+const dt=await S(()=>{ const r=d=>({d0:d,d:d,q:1,cost:100}); return window.IECI_T.docTipo([r('Telecamera bullet 4 MP'),r('NVR 8 canali'),r('Centrale allarme Ksenia lares'),r('Sensore volumetrico doppia tecnologia'),r('Lettore badge RFID'),r('Elettroserratura 12V')]).model; });
+ok(dt==='sic','documento con telecamere, allarme e lettori badge: l\'assistente propone il tipo «Sicurezza» ('+dt+')');
+await S(()=>document.querySelector('[data-m="sic"]').click()); await p.waitForTimeout(300);
+const dove=await S(()=>{ const T=window.IECI_T, s=T.S(), n=id=>(s.rooms.find(r=>r.id===id)||{}).name||'comuni'; return ['Telecamera dome 2 MP','Sirena esterna allarme','Lettore di prossimità RFID','Programmazione impianto'].map(d=>n(T.impDaTesto(d))); });
+ok(dove.join('|')==='Videosorveglianza|Allarme antintrusione|Controllo accessi|comuni','dal documento ogni voce va nel suo impianto ('+dove.join(', ')+')');
 console.log(fail?'FAIL '+fail:'FAIL 0','ERR',JSON.stringify(errs));await b.close()})();

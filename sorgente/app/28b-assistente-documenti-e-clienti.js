@@ -508,6 +508,7 @@ function docPulisci(s,brands){
 }
 function docUm(u){ u=lc(u).replace(/\.$/,''); if(!u||/^(n|nr|pz|pezzi|pezzo|cad|cd|ca|num|un|unit|n°)$/.test(u)) return 'cad'; if(/^(m|mt|ml|mtl|metri|metro)$/.test(u)) return 'm'; if(/^(mq|m2)$/.test(u)) return 'mq'; if(/^(cf|conf|confezione|ct|crt|scatola|sc)$/.test(u)) return 'conf'; if(/^(h|ora|ore)$/.test(u)) return 'h'; if(/^(rt|rotolo|bobina|matassa|coll|collo)$/.test(u)) return u==='coll'||u==='collo'?'collo':'rotolo'; if(/^(set|kit)$/.test(u)) return u; if(/^(kg|lt|l)$/.test(u)) return u==='lt'?'l':u; return u; }
 var DOC_SPESE=/^(spese|trasporto|porto|spedizione|imballo|imballaggio|contributo|contrib\.|diritti|bollo|incasso|commission|arrotondament|abbuono|acconto|cauzione|eco\s?contributo|raee)/i;
+var DOC_ACC=/controllo (?:degli )?accessi|lettor[ei] (?:rfid|badge|di prossimit)|\bbadge\b|tesser[ae] rfid|elettroserratur|incontro elettric|pulsante (?:di )?uscita|tastier[ae] (?:a |con )?codice|contatto (?:di )?stato porta/;
 var DOC_TIPI={
   vid:/telecamer|\bbullet\b|\bdome\b|\bturret\b|\bnvr\b|\bdvr\b|\bxvr\b|videoregistrator|hard\s?disk|\bhdd\b|\bptz\b|varifocal|videosorveglian|\bcctv\b|acusense|colorvu|\bipc\b/,
   all:/centrale (?:d'?|di )?allarm|antifurto|antintrusion|volumetric|doppia tecnologia|contatt[oi] magnetic|\bsirena|rivelator|tastiera (?:di comando|allarme|lcd)|inseritor|comunicator|barriera (?:a )?infrarossi|\bpir\b|telecomando allarme|ajax|hub ?2/,
@@ -530,6 +531,9 @@ function docTipoLavoro(righe){
     Object.keys(DOC_TIPI).forEach(function(k){ if(DOC_TIPI[k].test(t)){ hit++; } });
     Object.keys(DOC_TIPI).forEach(function(k){ var mm=t.match(DOC_TIPI[k]); if(mm){ sc[k]+=w/hit; var pa=(mm[0]+(t.slice(mm.index+mm[0].length).match(/^[a-z0-9']*/)||[''])[0]).trim(); if(mot[k].indexOf(pa)<0&&mot[k].length<4) mot[k].push(pa); } });
     var mk=(r.br?asMarche(docN(r.br),r.br):[]).map(function(x){ return x.t; }).filter(Boolean)[0]; if(mk&&sc[mk]!=null) sc[mk]+=0.3; });
+  // telecamere + allarme insieme, o controllo accessi: è un lavoro di più impianti di sicurezza (tipo «Sicurezza»)
+  var acc=0, macc=[]; righe.forEach(function(r){ var t=docN(r.d0+' '+r.d), mm=t.match(DOC_ACC); if(mm){ acc++; if(macc.length<2&&macc.indexOf(mm[0])<0) macc.push(mm[0]); } });
+  if((sc.vid>0&&sc.all>0)||(acc&&(sc.vid>0||sc.all>0))){ sc.sic=sc.vid+sc.all+acc; mot.sic=macc.concat(mot.vid.slice(0,1),mot.all.slice(0,1)).slice(0,4); sc.vid=0; sc.all=0; }
   var ord=Object.keys(sc).filter(function(k){ return sc[k]>0; }).sort(function(a,b){ return sc[b]-sc[a]; }), s=0; ord.forEach(function(k){ s+=sc[k]; });
   if(!ord.length) return {model:S.model==='app'?'dom':S.model,perc:0,mot:[],alt:[],certo:false};
   var m=ord[0]; return {model:m,perc:Math.round(sc[m]/s*100),mot:mot[m],alt:ord.slice(1,3),certo:sc[m]/s>=0.5};
@@ -817,6 +821,7 @@ function docApplica(nuovo){
     var l={d:String(r.d).trim(),u:r.u,q:num(r.q),p:docPz(r,R),s:0};
     if(r.br) l.br=r.br; if(!nuovo) brTag(l);
     if(grpOn()&&curKey()&&!nuovo) l.r=curKey();
+    if(impOn()){ var ik=impDaTesto(l.d); if(ik) l.r=ik; } // più impianti: la voce va nel suo (telecamera → Videosorveglianza…)
     S.lines.push(l);
     var lk=linkLine(l,{force:true,name:l.d,brand:r.br||'',code:r.code||''});
     if(lk&&lk.p){ var p=lk.p; if(lk.created) nuoveSchede++; if(r.code&&!p.code) p.code=r.code; if(r.br&&!p.brand) p.brand=r.br;

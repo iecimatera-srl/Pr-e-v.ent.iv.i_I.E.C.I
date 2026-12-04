@@ -38,7 +38,7 @@ function dndLista(box,itemSel,fatto){
       var to=ev&&ev.type==='pointerup'?st.to:from;
       items.forEach(function(x){ x.style.transform=''; }); it.classList.remove('trascino'); box.classList.remove('dnd'); document.documentElement.classList.remove('dnd-on');
       DND.on=null;
-      if(to!==from){ fatto(from,to); tocco(10); } else if(st.rif){ if(box.id==='lines') renderLines(); else renderProducts(true); }
+      if(to!==from){ fatto(from,to,items); tocco(10); } else if(st.rif){ if(box.id==='lines') renderLines(); else renderProducts(true); }
     }
     function annulla(ev){ fine({type:'pointercancel',pointerId:ev.pointerId}); }
     h.addEventListener('pointermove',muovi); h.addEventListener('pointerup',fine); h.addEventListener('pointercancel',annulla);
@@ -49,20 +49,36 @@ function dndLista(box,itemSel,fatto){
   box.addEventListener('keydown',function(e){
     var h=e.target.closest('.grip'); if(!h||(e.key!=='ArrowUp'&&e.key!=='ArrowDown')) return; e.preventDefault();
     var items=Array.prototype.slice.call(box.querySelectorAll(':scope > '+itemSel)), from=items.indexOf(h.closest(itemSel)), to=from+(e.key==='ArrowUp'?-1:1);
-    if(from<0||to<0||to>=items.length) return; fatto(from,to);
+    if(from<0||to<0||to>=items.length) return; fatto(from,to,items);
     setTimeout(function(){ var n=box.querySelectorAll(':scope > '+itemSel)[to], g=n&&n.querySelector('.grip'); if(g) g.focus(); },30);
   });
 }
 function insync(){ var pos=[]; S.lines.forEach(function(l){ var p=prodOfLine(l); if(p&&pos.indexOf(p)<0) pos.push(p); }); var lp=S.products.filter(function(p){ return pos.indexOf(p)>-1; }); return lp.every(function(p,i){ return p===pos[i]; }); }
-function spostaVoce(from,to){
-  var L=S.lines; if(!L[from]) return; var segui=S.products.length>1&&insync();
-  L.splice(to,0,L.splice(from,1)[0]);
-  if(segui){ prodOrderLikeLines(); renderProducts(); }
+/* from/to sono posizioni sullo schermo: con le voci divise per impianto (o stanza) l'ordine sullo schermo non è quello
+   dell'elenco, quindi leggo la voce vera (data-i) e quella su cui la lascio. Lasciata in un altro impianto, passa lì. */
+function spostaVoce(from,to,items){
+  var L=S.lines, fi=from, ti=to;
+  if(items){ fi=+items[from].getAttribute('data-i'); ti=+items[to].getAttribute('data-i'); }
+  if(!L[fi]||!L[ti]||fi===ti) return; var segui=S.products.length>1&&insync(), l=L[fi], dest=L[ti], cambio=false;
+  if(grpOn()){ var kd=roomKey(dest); if(roomKey(l)!==kd){ if(kd) l.r=kd; else delete l.r; cambio=true; } }
+  // nello stesso gruppo: scendendo va dopo, salendo prima. Entrando in un altro gruppo si ferma sul bordo:
+  // scendendo diventa la prima voce del gruppo sotto, salendo l'ultima di quello sopra
+  L.splice(fi,1); var di=L.indexOf(dest), giu=to>from; L.splice(cambio?(giu?di:di+1):(giu?di+1:di),0,l);
+  var ni=L.indexOf(l);
+  if(segui||S.style.prodOrd){ prodOrderLikeLines(); renderProducts(); }
   renderLines(); renderRooms(); touch();
-  setTimeout(function(){ var r=document.querySelector('#lines .line[data-i="'+to+'"]'); if(r){ r.classList.remove('posata'); void r.offsetWidth; r.classList.add('posata'); } },20);
+  if(cambio){ var rn=roomById(l.r); toast('«'+(l.d||'Voce')+'» spostata in «'+(rn?rn.name:(impOn()?'Voci comuni':'Parti comuni'))+'»'); }
+  setTimeout(function(){ var r=document.querySelector('#lines .line[data-i="'+ni+'"]'); if(r){ r.classList.remove('posata'); void r.offsetWidth; r.classList.add('posata'); } },20);
 }
 function spostaProdotto(from,to){
-  var P=S.products; if(!P[from]) return; P.splice(to,0,P.splice(from,1)[0]); renderProducts(true); touch();
+  var P=S.products; if(!P[from]) return;
+  if(S.style.prodOrd){ toast('Le schede seguono l\'ordine delle voci: sposta la voce nel preventivo, oppure togli la spunta «Stesso ordine delle voci»'); renderProducts(true); return; }
+  if(impOn()&&P[to]&&prodImpKey(P[to])!==prodImpKey(P[from])){ // portata in un altro impianto: ci passa (con le sue voci)
+    var pm=P[from], kd=prodImpKey(P[to]), u=prodUsers(pm), rn=roomById(kd);
+    if(u.length) u.forEach(function(j){ if(kd) S.lines[j].r=kd; else delete S.lines[j].r; }); else { if(kd) pm.imp=kd; else delete pm.imp; }
+    P.splice(to,0,P.splice(from,1)[0]); renderProducts(true); renderLines(); renderRooms(); touch();
+    toast('«'+(pm.name||'Prodotto')+'» spostato in «'+(rn?rn.name:'Voci comuni')+'»'+(u.length?' (anche la sua voce nel preventivo)':'')); return;
+  } P.splice(to,0,P.splice(from,1)[0]); renderProducts(true); touch();
   setTimeout(function(){ var r=$('plist').querySelectorAll(':scope > details.pe')[to]; if(r){ r.classList.remove('posata'); void r.offsetWidth; r.classList.add('posata'); } },20);
 }
 dndLista($('lines'),'.line',spostaVoce);

@@ -195,3 +195,12 @@ details.sv summary{cursor:pointer;font-weight:600}
 .sec::after{content:'';display:block;width:60px;height:5px;background:var(--b2);margin-top:9px}
 .lead{color:#4a5159;font-size:13px;margin:12px 0 4px;max-width:600px}
 .cv-sede{display:block;line-height:1.35}.cv-sede i{font-style:normal;font-size:.78em;opacity:.75;text-transform:uppercase;letter-spacing:.04em;margin-right:3px}.cv-sede+.cv-sede{margin-bottom:2px}
+/* immagine/logo di un tipo di impianto */
+img.imgi{object-fit:contain;border-radius:4px;background:#fff}
+.rimgf .rimg-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}
+.rimgf .rimg{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:#fff;display:grid;place-items:center;flex:none}
+.rimgf .rimg-0 .rsvg{width:30px;height:30px;opacity:.6}
+.pimp .psys-c{display:inline-flex;align-items:center;gap:6px}.pimp .psys-c .rsvg{width:20px;height:20px;opacity:.75}
+/* pannello Prodotti diviso per impianto */
+.pgh{display:flex;align-items:center;gap:8px;margin:14px 2px 6px;padding-bottom:6px;border-bottom:2px solid var(--line);font-size:.92rem}
+.pgh:first-child{margin-top:2px}.pgh .rsvg{width:24px;height:24px;flex:none;opacity:.8}.pgh span{margin-left:auto;color:var(--muted);font-size:.8rem}

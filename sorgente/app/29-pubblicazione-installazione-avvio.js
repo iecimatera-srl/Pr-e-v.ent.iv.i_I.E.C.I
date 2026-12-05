@@ -192,13 +192,29 @@ function plainText(){
   out.push(S.company.name); out.push(S.company.piva+' · '+(sediDiverse()?'Sede legale: '+sedeLeg()+' · Sede operativa: '+sedeOp():sedeOp()||sedeLeg())); out.push('');
   out.push('PREVENTIVO N. '+m.num+' del '+dateIt(m.date)); out.push(docTitle().toUpperCase());
   out.push('Cliente: '+S.client.name+(S.client.addr?' — '+S.client.addr:'')); out.push('');
-  var ptL=function(l,i){ out.push((i+1)+'. '+l.d+' — '+qfmt(num(l.q))+' '+l.u+' × '+eur(num(l.p))+(num(l.s)?' (−'+qfmt(num(l.s))+'%)':'')+' = '+eur(lineTotal(l))); }, AL=activeLines();
-  if(grpOn()){ groupLines(AL).forEach(function(g){ out.push(groupName(g).toUpperCase()+' ('+eur(groupSum(g))+')'); g.items.forEach(function(x){ ptL(x.l,x.i); }); out.push(''); }); }
-  else AL.forEach(ptL);
-  out.push(''); out.push('Totale lavori: '+eur(T.sub));
-  if(T.disc) out.push('Sconto '+qfmt(num(m.disc))+'%: −'+eur(T.disc)+' · Imponibile: '+eur(T.imp));
-  var TL=(S.econ.label?S.econ.label.toUpperCase():'TOTALE')+': '; if(ivaX()) out.push(TL+eurT(T.tot)); else { out.push('IVA '+qfmt(num(m.iva))+'%: '+eur(T.iva)); out.push(TL+eur(T.tot)); } if(S.econ.note) out.push(S.econ.note);
-  if(num(m.dep)>0){ out.push('Acconto '+qfmt(num(m.dep))+'%: '+eur(T.dep)); out.push('Saldo: '+eur(T.saldo)); }
+  /* stesse cifre del preventivo: prezzi sulle voci solo se ci sono, totale libero, livelli (ognuno col suo totale) e «+ IVA» */
+  var fr=econOn(), ptL=function(l,i){ out.push((i+1)+'. '+l.d+' — '+qfmt(num(l.q))+' '+l.u+(fr?'':' × '+eur(num(l.p))+(num(l.s)?' (−'+qfmt(num(l.s))+'%)':'')+' = '+eur(lineTotal(l)))); }, AL=activeLines();
+  var totR=function(t,lbl,tl){ // righe dei totali, come nel preventivo
+    if(!fr) out.push('Totale lavori: '+eur(t.sub));
+    if(!fr&&t.disc) out.push((t.ag?'Sconto concordato':'Sconto '+qfmt(num(m.disc))+'%')+': −'+eur(t.disc));
+    if(ivaX()){ out.push(lbl+': '+eurT(t.tot)); }
+    else { if(fr||t.disc) out.push('Imponibile: '+eur(t.imp)); out.push('IVA '+qfmt(num(m.iva))+'%: '+eur(t.iva)); out.push(lbl+(tl?'':' IVA inclusa')+': '+eur(t.tot)); }
+    if(num(m.dep)>0){ out.push('Acconto '+qfmt(num(m.dep))+'%: '+eurT(t.dep)); out.push('Saldo: '+eurT(t.saldo)); }
+  };
+  if(tiersOn()&&!brOn()){
+    var nn=tierN(), som=tierSomma();
+    for(var tj=0;tj<nn;tj++){ var nm=S.tiers.names[tj]||('Livello '+(tj+1)), tt=totals(tj), LL=AL.filter(function(l){ return !l.opt&&inTier(l,tj); });
+      out.push(nm.toUpperCase()); LL.forEach(ptL);
+      out.push('Totale «'+nm+'»: '+(ivaX()?eurT(tt.tot):eur(tt.tot)+' IVA inclusa (imponibile '+eur(tt.imp)+' + IVA '+qfmt(num(m.iva))+'% '+eur(tt.iva)+')')); out.push(''); }
+    if(som){ var SM=tierSommaTot(); out.push(tierSommaLbl().toUpperCase()+':'); if(ivaX()) out.push(eurT(SM.tot)); else { out.push('Imponibile: '+eur(SM.imp)); out.push('IVA '+qfmt(num(m.iva))+'%: '+eur(SM.iva)); out.push('Totale IVA inclusa: '+eur(SM.tot)); }
+      if(num(m.dep)>0){ out.push('Acconto '+qfmt(num(m.dep))+'%: '+eurT(SM.dep)); out.push('Saldo: '+eurT(SM.saldo)); } }
+    else out.push('I livelli sono alternativi: vale il totale del livello scelto.');
+    if(S.econ.note) out.push(S.econ.note);
+  } else {
+    if(grpOn()){ groupLines(AL).forEach(function(g){ out.push(groupName(g).toUpperCase()+(fr?'':' ('+eur(groupSum(g))+')')); g.items.forEach(function(x){ ptL(x.l,x.i); }); out.push(''); }); }
+    else AL.forEach(ptL);
+    out.push(''); totR(T,(S.econ.label?S.econ.label.toUpperCase():'TOTALE'),!!S.econ.label); if(S.econ.note) out.push(S.econ.note);
+  }
   out.push(''); out.push(S.pay); out.push(''); out.push(S.notes);
   return out.join('\n');
 }

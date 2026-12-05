@@ -70,7 +70,7 @@ function docEl(chunk,wk){
 function renderDoc(){ return conPCC(renderDoc0); }
 function renderDoc0(){
   if(document.documentElement.classList.contains('locked')){ DOCC.pend=true; return; }
-  var gen=++DOCC.gen; DOCC.lf=logoFirma();
+  var gen=++DOCC.gen; DOCC.lf=logoFirma(); if(typeof ttAggiorna==='function') ttAggiorna(); /* conto sotto i totali dei livelli: segue IVA e aliquota */
   applyBrand();
   var order=S.layout, d=$('doc');
   var fn={cover:secCover,azienda:secAzienda,prodotti:secProdotti,prev:secPreventivo,cond:secCond,planimetria:secPlan,fv:secFv,crono:secCrono,fiducia:secFiducia,conferma:secConferma,lavoro:secLavoro,collaudo:secCollaudo};

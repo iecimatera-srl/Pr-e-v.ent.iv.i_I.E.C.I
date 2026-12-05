@@ -1,4 +1,12 @@
 /* ---------- binder generico (data-b) ---------- */
+/* conto sotto ogni totale di livello: «= imponibile + IVA = totale», così si vede subito come verrà nel preventivo */
+function ttConto(j){
+  var t=j==='s'?tierSommaTot():totals(j), iv=qfmt(num(S.meta.iva));
+  if(j!=='s'&&!num((S.tiers.tt||[])[j])) return 'Scrivi l\'importo';
+  if(ivaX()) return (j==='s'?'Totale del preventivo: ':'Nel preventivo: ')+eurT(t.tot);
+  return (j==='s'?'Totale del preventivo: ':'Nel preventivo: ')+'imponibile '+eur(t.imp)+' + IVA '+iv+'% '+eur(t.iva)+' = <b>'+eur(t.tot)+'</b>';
+}
+function ttAggiorna(){ Array.prototype.forEach.call(document.querySelectorAll('[data-ttc]'),function(el){ var k=el.getAttribute('data-ttc'); el.innerHTML=ttConto(k==='s'?'s':+k); }); }
 /* primo passaggio a «livelli + totale libero»: ogni livello parte dal totale che avevano le sue righe (se c'erano prezzi)
    e la somma dei livelli diventa il totale del preventivo, finché non togli tu la spunta */
 function tierFreeAvvia(){
@@ -27,12 +35,12 @@ function afterB(el){
   if(p==='style.prodLayout'){ var sp=$('s-playout'); if(sp) sp.value=S.style.prodLayout||'flow'; }
   if(p.indexOf('econ.')===0){ if(p==='econ.mode'&&brOn()&&S.econ.mode==='totale'){ S.econ.mode='righe'; var tt0=sysList().map(function(x,i){ return totals(i).tot; }); S.econ.mode='totale'; sysList().forEach(function(x,i){ if(!num(x.tot)) x.tot=tt0[i]||''; }); }
   if((p==='econ.mode'||p==='tiers.on')&&tierFree()) tierFreeAvvia();
-  if(p==='econ.mode'){ renderEcon(); renderLines(); renderTiers(); renderContent(); } renderInvio(); }
+  if(p==='econ.mode'||(p==='econ.vat'&&tierFree())){ renderEcon(); renderLines(); renderTiers(); renderContent(); } renderInvio(); }
   if(p.indexOf('tiers.')===0){
     if(p==='tiers.on'&&tierFree()) tierFreeAvvia();
     if(p==='tiers.sum') S.tiers.sumX=1;
     if(p==='tiers.n'||p==='tiers.on'||p==='tiers.sum'){ renderTiers(); renderContent(); renderEcon(); }
-    if(p.indexOf('tiers.tt')===0) syncB();
+    if(p.indexOf('tiers.tt')===0){ syncB(); ttAggiorna(); }
     else if(p.indexOf('tiers.names')===0) updateTierOpts();
     renderLines();
   }
@@ -50,10 +58,13 @@ function renderEcon(){
   var b=$('econ-box'); if(!b) return;
   var h='<label class="f">Come vuoi mostrare il prezzo<select data-b="econ.mode"><option value="righe">Prezzo su ogni voce (somma automatica)</option><option value="totale">Solo un totale libero (nessun prezzo sulle voci)</option></select></label>';
   if(econOn()){
-    if(tierFree()) h+='<p class="hint"><b>Offerta a livelli:</b> scrivi il totale di ogni livello.'+(tierSomma()?' La somma dei livelli è il totale del preventivo.':'')+'</p><div class="grid2 ttf">'+S.tiers.names.slice(0,tierN()).map(function(nm,j){ return '<label class="f">Totale «'+esc(nm||('Livello '+(j+1)))+'» (€)<input type="number" step="any" min="0" inputmode="decimal" data-b="tiers.tt.'+j+'" placeholder="es. 2500"></label>'; }).join('')+'</div>'+
-      '<label class="chk"><input type="checkbox" data-b="tiers.sum"><span>La somma dei livelli è il totale del preventivo</span></label>';
-    h+='<div class="grid2">'+(tierFree()?'':brOn()?vcFreeFields():vcBothFlag()?'<label class="f">Totale: '+esc(S.tiers.names[0]||'soluzione 1')+' (€)<input type="number" step="any" min="0" data-b="cond.tc"></label><label class="f">Totale: '+esc(S.tiers.names[1]||'soluzione 2')+' (€)<input type="number" step="any" min="0" data-b="cond.tv"></label>':'<label class="f">Totale (€)<input type="number" step="any" min="0" data-b="econ.total" placeholder="es. 4500"></label>')+
-      (ivaX()?'<label class="f">Il totale è<select disabled><option>Senza IVA: compare «+ IVA»</option></select></label>':'<label class="f">Il totale è<select data-b="econ.vat"><option value="incl">IVA inclusa</option><option value="excl">IVA esclusa (si aggiunge)</option></select></label>')+'</div>'+
+    if(tierFree()){ var vx=ivaX(), ve=S.econ.vat==='excl', cosa=vx?'senza IVA (compare «+ IVA»)':ve?'senza IVA: l\'IVA '+qfmt(num(S.meta.iva))+'% si aggiunge':'IVA inclusa';
+      h+='<p class="hint"><b>Offerta a livelli:</b> scrivi il totale di ogni livello, '+cosa+'.'+(tierSomma()?' La somma dei livelli è il totale del preventivo.':'')+'</p>'+
+      (vx?'':'<label class="f">Gli importi che scrivi sono<select data-b="econ.vat"><option value="excl">Senza IVA: l\'IVA si aggiunge</option><option value="incl">IVA inclusa</option></select></label>')+
+      '<div class="grid2 ttf">'+S.tiers.names.slice(0,tierN()).map(function(nm,j){ return '<label class="f">«'+esc(nm||('Livello '+(j+1)))+'» '+(vx||ve?'senza IVA':'IVA inclusa')+' (€)<input type="number" step="any" min="0" inputmode="decimal" data-b="tiers.tt.'+j+'" placeholder="es. 2500"><small class="hint ttc" data-ttc="'+j+'">'+ttConto(j)+'</small></label>'; }).join('')+'</div>'+
+      '<label class="chk"><input type="checkbox" data-b="tiers.sum"><span>La somma dei livelli è il totale del preventivo</span></label>'+(tierSomma()?'<p class="hint ttc" data-ttc="s">'+ttConto('s')+'</p>':''); }
+    h+=(tierFree()?'':'<div class="grid2">'+(brOn()?vcFreeFields():vcBothFlag()?'<label class="f">Totale: '+esc(S.tiers.names[0]||'soluzione 1')+' (€)<input type="number" step="any" min="0" data-b="cond.tc"></label><label class="f">Totale: '+esc(S.tiers.names[1]||'soluzione 2')+' (€)<input type="number" step="any" min="0" data-b="cond.tv"></label>':'<label class="f">Totale (€)<input type="number" step="any" min="0" data-b="econ.total" placeholder="es. 4500"></label>')+
+      (ivaX()?'<label class="f">Il totale è<select disabled><option>Senza IVA: compare «+ IVA»</option></select></label>':'<label class="f">Il totale è<select data-b="econ.vat"><option value="incl">IVA inclusa</option><option value="excl">IVA esclusa (si aggiunge)</option></select></label>')+'</div>')+
       '<label class="f">Dicitura del totale (facoltativa)<textarea rows="1" class="t1" data-b="econ.label" placeholder="es. Totale lavori chiavi in mano"></textarea></label>'+
       '<label class="chk"><input type="checkbox" data-b="econ.breakdown">Mostra imponibile e IVA sopra il totale</label>'+
       '<label class="f">Nota sotto il totale (facoltativa)<textarea data-b="econ.note" style="min-height:60px" placeholder="es. Comprensivo di materiali, manodopera e dichiarazione di conformità"></textarea></label>'+

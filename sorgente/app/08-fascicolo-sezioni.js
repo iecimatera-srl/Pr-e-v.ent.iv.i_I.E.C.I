@@ -238,7 +238,7 @@ function secPreventivo(){
   var body='', bigCell;
   if(tiers){
     var TT=[]; for(j=0;j<n;j++) TT.push(totals(j));
-    var rec=tierRec();
+    var rec=tierSomma()?-1:tierRec(); /* livelli che si sommano: nessuno «consigliato» */
     var head='<th class="n">#</th><th>Descrizione</th>'+names.map(function(nm,k){ var tl=tierLogo(k); return '<th class="n'+(k===rec?' rec':'')+'">'+(tl?'<span class="thlg"><img src="'+tl+'" alt=""></span>':'')+esc(nm)+(k===rec?'<br>consigliata':'')+'</th>'; }).join('');
     var E0=S.econ, ecT=econOn();
     var rows=L.map(function(l,i){
@@ -257,8 +257,12 @@ function secPreventivo(){
       foot+=(ivaX()?'':trow('IVA '+qfmt(num(m.iva))+'%',function(t){return eur(t.iva);},'fr'))+trow(esc(E0.label||totLbl()),function(t){return eurT(t.tot);},'g');
     }
     if(sh.pvAcc&&num(m.dep)>0) foot+=trow('Acconto '+qfmt(num(m.dep))+'%',function(t){return eurT(t.dep);},'fr')+trow('Saldo',function(t){return eurT(t.saldo);},'fr');
+    if(tierSomma()){ var SM=tierSommaTot();
+      foot+='<tr class="g tsum"><td></td><td>'+esc(tierSommaLbl())+(ivaX()||(ecT&&E0.breakdown===false)?'':'<div class="cap">imponibile '+eur(SM.imp)+' + IVA '+eur(SM.iva)+'</div>')+'</td><td class="n" colspan="'+n+'">'+eurT(SM.tot)+'</td></tr>';
+      if(sh.pvAcc&&num(m.dep)>0) foot+='<tr class="fr"><td></td><td>Sul totale: acconto '+qfmt(num(m.dep))+'% e saldo</td><td class="n" colspan="'+n+'">acconto '+eurT(SM.dep)+' · saldo '+eurT(SM.saldo)+'</td></tr>'; }
     body='<table class="qt cmp"><thead><tr>'+head+'</tr></thead><tbody>'+rows+foot+'</tbody></table>'+(E0.note?'<p class="note-s" style="white-space:pre-line">'+esc(E0.note)+'</p>':'');
-    bigCell='<div class="big"><small>A partire da'+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(Math.min.apply(null,TT.map(function(t){return t.tot;})))+'</b></div>';
+    bigCell=tierSomma()?'<div class="big"><small>'+esc(tierSommaLbl())+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(tierSommaTot().tot)+'</b></div>'
+      :'<div class="big"><small>A partire da'+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(Math.min.apply(null,TT.map(function(t){return t.tot;})))+'</b></div>';
   } else if(econOn()){
     var E=S.econ, rowsF=L.map(function(l,i){ var q=num(l.q); return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td class="n">'+(q>0?qfmt(q)+' '+esc(l.u):'')+'</td></tr>'; }).join('');
     var totsF='';

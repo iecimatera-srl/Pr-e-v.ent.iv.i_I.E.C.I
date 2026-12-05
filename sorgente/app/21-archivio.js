@@ -89,7 +89,7 @@ function saveQuote(silent){
     S.lines.forEach(function(l){ var d=String(l.d||'').trim(); if(d&&num(l.p)>0&&!cat.some(function(it){ return lc(it[0])===lc(d); })){ cat.push([d,l.u||'cad',num(l.p)]); n++; } });
     if(n) renderCat();
   }
-  var meta={id:S.qid,num:S.meta.num,st:S.meta.status||'bozza',name:quoteName(),title:docTitle(),client:S.client.name,tot:acceptedCalc().tot,upd:Date.now(),model:S.model,dvn:devNome()};
+  var meta={id:S.qid,num:S.meta.num,st:S.meta.status||'bozza',name:quoteName(),title:docTitle(),client:S.client.name,tot:(tierSomma()&&tierSel()<0)?tierSommaTot().tot:acceptedCalc().tot,upd:Date.now(),model:S.model,dvn:devNome()};
   var e=DB.quotes.filter(function(q){ return q.id===S.qid; })[0];
   if(e&&!isNew&&e.data&&silent&&QDV[S.qid]===docVer&&e.tot===meta.tot&&e.name===meta.name) return;
   if(e&&!isNew&&e.data&&QDV[S.qid]==null){ var d0=JSON.parse(JSON.stringify(S)); delete d0.cat; if(JSON.stringify(e.data)===JSON.stringify(d0)&&e.name===meta.name&&e.title===meta.title&&e.tot===meta.tot&&e.client===meta.client&&e.st===meta.st){ if(!ED||ED.id!==e.id) edFissa(e); if(!silent) toast('Preventivo salvato nell\'archivio'); return; } }

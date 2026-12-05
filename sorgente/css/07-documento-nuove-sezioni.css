@@ -299,3 +299,6 @@ header.top{position:relative}
   .qb-main .qb-id{grid-area:id}.qb-main .qb-tot{grid-area:tot}
   .qb-ur{grid-area:ur;margin:0;justify-self:start}.qb-u{width:32px;height:28px;border-radius:9px}.qb-u svg{width:16px;height:16px}
 }
+
+/* somma di tutti i livelli (tabella a livelli) */
+.qt.cmp tr.tsum .cap{color:rgba(255,255,255,.82)!important}

@@ -48,3 +48,14 @@
 .impr .rsr{font-size:13px;padding:6px 0}.impr .rsr .ri{width:24px;height:24px;opacity:1}
 .impr-t{margin:8px 0 10px}.impr-t>div{display:flex;justify-content:space-between;font-size:12px;color:#4B5563;padding:2px 0}
 .impr .impg{margin:6px 0 12px}
+
+/* Grandezza di foto e loghi: un solo selettore per tutte le schede (28l) */
+.psz{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+.psz-t{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.psz-t small{color:var(--muted);font-size:.8rem}
+.psz-r{padding:8px 0;border-top:1px solid var(--line)}
+.psz-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.psz-tg{display:flex;gap:6px;flex-wrap:wrap}
+.psz-s{margin:4px 0 0}
+.psz-s input[type=range]{width:100%}
+.psu-h{margin:6px 0}

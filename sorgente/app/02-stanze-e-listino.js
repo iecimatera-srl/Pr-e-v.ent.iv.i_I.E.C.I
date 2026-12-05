@@ -131,7 +131,7 @@ function renderImpianti(){
 function impImg(kind){ return (S.style&&S.style.impImg&&S.style.impImg[kind])||''; }
 /* aprendo un preventivo restano le immagini dei tipi di impianto di adesso (anche se il preventivo è stato salvato prima
    di metterle); quelle che ha solo il preventivo si aggiungono. '' = tolta di proposito: non torna indietro */
-function impImgTieni(d){ if(!d.style) d.style={}; ['impImg','impImgO','impBg'].forEach(function(f){ var a=(S.style&&S.style[f])||{}, q=d.style[f]||{}, m={}, k; for(k in q) if(typeof q[k]==='string') m[k]=q[k]; for(k in a) if(typeof a[k]==='string') m[k]=a[k]; if(Object.keys(m).length) d.style[f]=m; else delete d.style[f]; }); }
+function impImgTieni(d){ if(!d.style) d.style={}; ['psU','lsU'].forEach(function(f){ var v=num(S.style&&S.style[f]); if(v) d.style[f]=v; else delete d.style[f]; }); /* grandezza unica di foto e loghi: impostazione generale */ ['impImg','impImgO','impBg'].forEach(function(f){ var a=(S.style&&S.style[f])||{}, q=d.style[f]||{}, m={}, k; for(k in q) if(typeof q[k]==='string') m[k]=q[k]; for(k in a) if(typeof a[k]==='string') m[k]=a[k]; if(Object.keys(m).length) d.style[f]=m; else delete d.style[f]; }); }
 /* icona del gruppo: il logo/immagine del suo tipo di impianto se c'è, altrimenti il disegno */
 function impIco(g,cls){ var k=g&&g.room?g.room.kind:(g&&g.ico)||'imp', u=impOn()&&g&&g.room?impImg(k):''; return u?'<img class="'+(cls||'rsvg')+' imgi" src="'+u+'" alt="">':roomSvg(g&&g.room?k:grpIco(g||{}),cls); }
 /* scheda prodotto: in quale impianto va (le stesse caselle del menu «Impianto» della voce) */

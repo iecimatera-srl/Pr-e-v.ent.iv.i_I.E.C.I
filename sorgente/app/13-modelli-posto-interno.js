@@ -59,7 +59,7 @@ function vmPEnsure(k,name){
 }
 function vmNomeDi(k,i){ var d=vmData(k); if(i==='b'){ var bl=vmBaseLine(k); return bl?String(bl.d||'').trim():vmBn(d,k); } var o=d.o[+i]; return o&&vmHas(o)?vmDn(o):''; }
 function vmPDi(k,i,crea){ var d=vmData(k); if(i==='b'){ var bl=vmBaseLine(k), pb=bl?prodOfLine(bl):null; if(pb) return pb; } var nm=vmNomeDi(k,i); return crea?vmPEnsure(k,nm):vmPOf(nm,k); }
-function vmPs(p){ return Math.max(15,Math.min(100,num(p&&p.ps)||45)); }
+function vmPs(p){ return prodPs(p); }
 function vmThW(p){ return Math.max(24,Math.min(110,Math.round(vmPs(p)*46/45))); }
 function vmLgH(p){ return Math.max(10,Math.min(40,Math.round(logoH(p)*16/18))); }
 function vmImg(u){ VMI.push(u); return '@@VMI'+(VMI.length-1)+':'+u.length+u.slice(-16).replace(/[@<>"]/g,'')+'@@'; }
@@ -73,8 +73,8 @@ function vmMedia(k,i){
     '<div class="vmm-ph">'+ph.map(function(u,j){ return '<span class="vmm-t"><img src="'+vmImg(u)+'" alt="Foto '+(j+1)+'"><button type="button" data-vm="phx:'+id+':'+j+'" aria-label="Togli questa foto">×</button></span>'; }).join('')+
       (ph.length<MAXPH?'<label class="vmm-add" title="Aggiungi foto del modello"><input type="file" accept="image/*" multiple data-vmph="'+id+'" hidden><b>+</b><small>Foto</small></label>':'')+
       (navigator.onLine!==false?'<button type="button" class="btn ghost sm" data-vm="phw:'+id+'">Cerca foto sul web</button>':'')+'</div>'+
-    (p&&(ph.length||lg)?'<div class="vmsz">'+(ph.length?'<label class="f">Grandezza della foto: <b>'+vmPs(p)+'%</b><input type="range" min="15" max="100" step="5" value="'+vmPs(p)+'" data-vmf="ps:'+id+'" aria-label="Grandezza della foto"></label>':'')+
-      (lg?'<label class="f">Grandezza del logo: <b>'+logoH(p)+' px</b><input type="range" min="12" max="64" step="2" value="'+logoH(p)+'" data-vmf="ls:'+id+'" aria-label="Grandezza del logo"></label>':'')+'<small class="hint">Valgono nella tabella del preventivo e nella scheda del modello nel fascicolo, come nei prodotti.</small></div>':'')+
+    (p&&(ph.length||lg)?'<div class="vmsz">'+(ph.length&&num(S.style.psU)?'<small class="hint">Foto: '+vmPs(p)+'%, uguale per tutte (Prodotti › Grandezza di foto e loghi)</small>':'')+(ph.length&&!num(S.style.psU)?'<label class="f">Grandezza della foto: <b>'+vmPs(p)+'%</b><input type="range" min="15" max="100" step="5" value="'+vmPs(p)+'" data-vmf="ps:'+id+'" aria-label="Grandezza della foto"></label>':'')+
+      (lg&&num(S.style.lsU)?'<small class="hint">Logo: '+logoH(p)+' px, uguale per tutti (Prodotti › Grandezza di foto e loghi)</small>':'')+(lg&&!num(S.style.lsU)?'<label class="f">Grandezza del logo: <b>'+logoH(p)+' px</b><input type="range" min="12" max="64" step="2" value="'+logoH(p)+'" data-vmf="ls:'+id+'" aria-label="Grandezza del logo"></label>':'')+'<small class="hint">Valgono nella tabella del preventivo e nella scheda del modello nel fascicolo, come nei prodotti.</small></div>':'')+
     (function(){ var bm=(p&&p.bg)||(cutOn()?'cut':'keep'); return '<div class="vmbg"><span class="hint">Sfondo delle foto:</span><button type="button" class="tab" data-vm="bg:'+id+':cut" aria-pressed="'+(bm==='cut')+'">Senza sfondo, con alone</button><button type="button" class="tab" data-vm="bg:'+id+':keep" aria-pressed="'+(bm==='keep')+'">Con sfondo originale</button></div>'; })()+'</div>';
 }
 function vmPmSel(k,i,m){ var inc=m==='inc'; return '<div class="vmpm" role="group" aria-label="Il prezzo che scrivi è"><button type="button" class="tab" data-vm="pm:'+k+':'+i+':esc" aria-pressed="'+!inc+'">IVA esclusa</button><button type="button" class="tab" data-vm="pm:'+k+':'+i+':inc" aria-pressed="'+inc+'">IVA inclusa</button></div>'; }

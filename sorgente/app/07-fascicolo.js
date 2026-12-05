@@ -259,7 +259,10 @@ function specsHtml(t){
 }
 // marca nella scheda: il logo se lo conosco, il resto (es. la serie) scritto accanto
 // grandezza del logo della marca nella scheda prodotto (px di altezza): quella del prodotto, altrimenti quella scelta per tutti
-function logoH(p){ var h=num(p&&p.ls)||num(S.style.logoH)||18; return Math.max(12,Math.min(64,Math.round(h))); }
+/* grandezza di foto e loghi: con «Uguale per tutte» (Prodotti › Grandezza di foto e loghi) vale un solo valore per ogni scheda,
+   anche per quelle aggiunte dopo o prese dalla libreria; altrimenti quello di ogni scheda */
+function logoH(p){ var h=num(S.style&&S.style.lsU)||num(p&&p.ls)||num(S.style.logoH)||18; return Math.max(12,Math.min(64,Math.round(h))); }
+function prodPs(p){ var v=num(S.style&&S.style.psU)||num(p&&p.ps)||45; return Math.max(15,Math.min(100,Math.round(v))); }
 function brandLine(b,p){
   var lg=brandLogo(b); if(!lg) return '<div class="brand">'+esc(b)+'</div>';
   var h=logoH(p);
@@ -267,7 +270,7 @@ function brandLine(b,p){
   return '<div class="brand lg"><img src="'+lg+'" alt="'+esc(base||b)+'" style="height:'+h+'px;max-width:'+(h*7)+'px">'+(rest?'<span>'+esc(rest)+'</span>':'')+'</div>';
 }
 function prodHtml(p,big){
-  var x=p.x||{}, ph=x.photos?[]:(p.photos||[]), has=ph.length>0, ps=Math.max(15,Math.min(100,num(p.ps)||45));
+  var x=p.x||{}, ph=x.photos?[]:(p.photos||[]), has=ph.length>0, ps=prodPs(p);
   var photos=has?'<div class="p-ph" style="width:'+ps+'%"><img class="main" src="'+ph[0]+'" alt="'+esc(p.name)+'" referrerpolicy="no-referrer">'+
     (ph.length>1?'<div class="th">'+ph.slice(1).map(function(u){return '<img src="'+u+'" alt="" referrerpolicy="no-referrer">';}).join('')+'</div>':'')+prodCred(p,ph)+'</div>':'';
   var tags=x.tags?'':String(p.tags||'').split(',').map(function(t){return t.trim();}).filter(Boolean).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join('');

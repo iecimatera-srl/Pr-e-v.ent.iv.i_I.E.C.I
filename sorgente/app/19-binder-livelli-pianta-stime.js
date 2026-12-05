@@ -20,7 +20,7 @@ function afterB(el){
   if(p.indexOf('econ.')===0){ if(p==='econ.mode'&&brOn()&&S.econ.mode==='totale'){ S.econ.mode='righe'; var tt0=sysList().map(function(x,i){ return totals(i).tot; }); S.econ.mode='totale'; sysList().forEach(function(x,i){ if(!num(x.tot)) x.tot=tt0[i]||''; }); }
   if(p==='econ.mode'){ renderEcon(); renderLines(); renderTiers(); renderContent(); } renderInvio(); }
   if(p.indexOf('tiers.')===0){
-    if(p==='tiers.n'||p==='tiers.on'){ renderTiers(); renderContent(); }
+    if(p==='tiers.n'||p==='tiers.on'||p==='tiers.sum'){ renderTiers(); renderContent(); }
     else if(p.indexOf('tiers.names')===0) updateTierOpts();
     renderLines();
   }
@@ -64,7 +64,9 @@ function renderTiers(){
       '<label class="f">Livello consigliato<select id="t-rec" data-b="tiers.rec" data-int></select></label>'+
       '<label class="f">Livello scelto dal cliente<select id="t-sel" data-b="tiers.sel" data-int></select></label></div><div class="grid2">';
     for(var j=0;j<n;j++) h+='<label class="f">Nome livello '+(j+1)+'<input type="text" data-b="tiers.names.'+j+'"></label>';
-    h+='</div><p class="hint">Sulle righe spunta i livelli in cui ogni voce è inclusa. Le righe facoltative restano fuori dai livelli.</p>';
+    h+='</div><label class="chk"><input type="checkbox" data-b="tiers.sum"><span><b>Mostra anche la somma di tutti i livelli</b><small class="hint" style="display:block">Per livelli che si sommano (lotti, fasi, piani): sotto il totale di ogni livello compare il totale complessivo, che diventa anche il totale in alto. Nessun livello viene segnato come consigliato.</small></span></label>'+
+      (S.tiers.sum?'<label class="f">Scritta accanto alla somma<input type="text" data-b="tiers.sumL" placeholder="Totale di tutti i livelli" maxlength="80"></label>':'')+
+      '<p class="hint">Sulle righe spunta i livelli in cui ogni voce è inclusa. Le righe facoltative restano fuori dai livelli.</p>';
   }
   $('tier-box').innerHTML=h; updateTierOpts(); syncB();
 }

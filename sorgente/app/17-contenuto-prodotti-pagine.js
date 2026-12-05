@@ -81,7 +81,7 @@ $('plist').addEventListener('click',function(e){
   if(act==='lib'){ saveProd(i); return; }
   if(act==='iwph'||act==='iwlg'){ iwProd(i,act); return; }
   if(act==='bgcut'||act==='bgkeep'){ setBg(i,act==='bgcut'?'cut':'keep'); return; }
-  if(act==='lsall'){ var h0=logoH(S.products[i]), nn=0; S.products.forEach(function(x){ if(x.brand){ x.ls=h0; nn++; } }); S.style.logoH=h0; renderProducts(); touch(); toast('Loghi a '+h0+' px su '+nn+(nn===1?' prodotto':' prodotti')+' (anche per i prossimi)'); return; }
+  if(act==='lsall'){ pszUguale('ls',logoH(S.products[i])); return; } // ora vuol dire «uguale per tutti» (28l)
   if(act==='rm'){ var pn=(S.products[i]||{}).name; S.products.splice(i,1); renderProducts(); touch(); annullaAvviso('Scheda «'+(pn||'prodotto')+'» eliminata'); return; }
   else if(act==='up'&&i>0){ var t=S.products[i]; S.products[i]=S.products[i-1]; S.products[i-1]=t; }
   else if(act==='down'&&i<S.products.length-1){ var u=S.products[i]; S.products[i]=S.products[i+1]; S.products[i+1]=u; }

@@ -41,7 +41,13 @@ function totals(j){
   ECJ=(j==null)?null:j; var r=calc(L.reduce(function(a,l){return a+lineTotal(l);},0)); ECJ=null; return r;
 }
 function acceptedCalc(){ ECJ=((vcBothFlag()||brOn())&&tierSel()>=0)?tierSel():null; var r=calc(acceptedLines().reduce(function(a,l){return a+lineTotal(l);},0)); ECJ=null; return r; }
+/* somma dei livelli: quando i livelli non sono alternative ma si sommano (lotti, fasi, piani…), oltre al totale di ognuno
+   si mostra il totale di tutti i livelli (Livelli › «Mostra anche la somma di tutti i livelli») */
+function tierSomma(){ return !!(S.tiers&&S.tiers.sum)&&tiersOn()&&!brOn(); }
+function tierSommaTot(){ var n=tierN(), o={sub:0,disc:0,imp:0,iva:0,tot:0,dep:0,saldo:0}, j, t, k; for(j=0;j<n;j++){ t=totals(j); for(k in o) o[k]=r2(o[k]+(num(t[k])||0)); } return o; }
+function tierSommaLbl(){ var l=String(S.tiers&&S.tiers.sumL||'').trim(); return l||(vcBoth()?'Totale delle due soluzioni':'Totale di tutti i livelli'); }
 function headTotal(){
+  if(tierSomma()&&tierSel()<0) return eur(tierSommaTot().tot);
   if(tiersOn()&&tierSel()<0){ var n=tierN(),m=Infinity,j; for(j=0;j<n;j++) m=Math.min(m,totals(j).tot); return 'da '+eur(m); }
   return eur(acceptedCalc().tot);
 }

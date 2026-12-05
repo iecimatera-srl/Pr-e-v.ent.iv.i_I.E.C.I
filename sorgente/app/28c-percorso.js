@@ -27,7 +27,7 @@ function flowState(){
   var L=flowLines(), zero=FREE()?0:L.filter(function(l){ return !l.opt&&num(l.p)<=0; }).length, vuote=L.filter(function(l){ return !String(l.d||'').trim(); }).length;
   var ck=[]; try{ ck=ckList(); }catch(e){}
   var totErr=ck.some(function(x){ return x.a==='tot'; }), tt=headTotal(), tnum=0;
-  try{ if(S.tiers.on){ for(var k=0;k<tierN();k++) tnum=Math.max(tnum,totals(k).tot||0); } else tnum=totals().tot; }catch(e){ tnum=0; }
+  try{ if(tierSomma()) tnum=tierSommaTot().tot; else if(S.tiers.on){ for(var k=0;k<tierN();k++) tnum=Math.max(tnum,totals(k).tot||0); } else tnum=totals().tot; }catch(e){ tnum=0; }
   var st=S.meta.status||'bozza';
   var s=[
     {k:'cli',l:'Cliente',ok:!!nm,w:!!nm&&!tel,sub:nm?(tel?nm:'senza tel.'):'manca il nome'},

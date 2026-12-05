@@ -16,13 +16,15 @@ let r=await E(()=>({cmp:!!document.querySelector('#doc table.cmp'),heads:[...doc
 ok(!r.cmp&&r.heads.join('|')==='Videosorveglianza|Allarme|Controllo accessi','ad elenco, dal primo all\'ultimo: '+r.heads.join(' → '));
 const i0=r.rows.findIndex(x=>/Telecamera bullet/.test(x)), i1=r.rows.findIndex(x=>/Centrale allarme/.test(x)), iT=r.rows.findIndex(x=>/^lvt:Totale «Videosorveglianza»/.test(x));
 ok(i0>0&&iT>i0&&i1>iT,'ogni livello ha sotto le sue voci e poi il suo totale');
-ok(r.rows.some(x=>/^lvt:Totale «Videosorveglianza».*1\.098,00 €/.test(x)),'totale del primo livello: 900 € + IVA = 1.098,00 €');
-ok(/Videosorveglianza\s+1\.098,00 €/.test(r.tots)&&/Totale di tutti i livelli\s+2\.074,00 €/.test(r.tots),'in fondo il riepilogo per livello e il totale di tutti i livelli ('+r.tots.replace(/\s+/g,' ')+')');
+ok(r.rows.some(x=>/^lvt:Totale «Videosorveglianza» 900,00 € \+ IVA$/.test(x)),'totale del primo livello senza IVA: 900,00 € + IVA');
+ok(/Videosorveglianza\s+900,00 €/.test(r.tots)&&/Imponibile \(somma dei livelli\)\s+1\.700,00 €/.test(r.tots)&&/IVA 22%\s+374,00 €/.test(r.tots)&&/Totale di tutti i livelli IVA inclusa\s+2\.074,00 €/.test(r.tots),'riepilogo: livelli senza IVA, IVA una volta sola, totale ('+r.tots.replace(/\s+/g,' ')+')');
+// l\'IVA non si somma due volte: totale = somma degli imponibili × 1,22
+ok(!/1\.098,00/.test(r.tots),'nel riepilogo nessun livello con l\'IVA dentro');
 // totale libero per livello
 await prep(true);
 r=await E(()=>({rows:[...document.querySelectorAll('#doc table.lvl tbody tr')].map(t=>t.innerText.replace(/\s+/g,' ').trim()),tots:document.querySelector('#doc .tots').innerText.replace(/\s+/g,' ')}));
-ok(r.rows.some(x=>/^Totale «Allarme».*2\.500,00 €/.test(x))&&!r.rows.some(x=>/150,00/.test(x)),'col totale libero: nessun prezzo sulle voci, il totale scritto per ogni livello');
-ok(/Totale di tutti i livelli 5\.000,00 €/.test(r.tots),'somma: 5.000,00 €');
+ok(r.rows.some(x=>/^Totale «Allarme» 2\.500,00 € IVA inclusa/.test(x))&&!r.rows.some(x=>/150,00/.test(x)),'col totale libero: nessun prezzo sulle voci, il totale scritto per ogni livello');
+ok(/Totale di tutti i livelli IVA inclusa 5\.000,00 €/.test(r.tots)&&/di cui imponibile/.test(r.tots),'somma: 5.000,00 € IVA inclusa, di cui imponibile e IVA');
 // scelta: a colonne
 await E(()=>{ const T=window.IECI_T; T.showPanel('prev'); }); await W(200);
 ok(await E(()=>!!document.querySelector('#tier-box [data-b="tiers.lay"]')),'nel riquadro dei livelli si sceglie come mostrarli');

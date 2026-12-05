@@ -205,8 +205,8 @@ function plainText(){
     var nn=tierN(), som=tierSomma();
     for(var tj=0;tj<nn;tj++){ var nm=S.tiers.names[tj]||('Livello '+(tj+1)), tt=totals(tj), LL=AL.filter(function(l){ return !l.opt&&inTier(l,tj); });
       out.push(nm.toUpperCase()); LL.forEach(ptL);
-      out.push('Totale «'+nm+'»: '+(ivaX()?eurT(tt.tot):eur(tt.tot)+' IVA inclusa (imponibile '+eur(tt.imp)+' + IVA '+qfmt(num(m.iva))+'% '+eur(tt.iva)+')')); out.push(''); }
-    if(som){ var SM=tierSommaTot(); out.push(tierSommaLbl().toUpperCase()+':'); if(ivaX()) out.push(eurT(SM.tot)); else { out.push('Imponibile: '+eur(SM.imp)); out.push('IVA '+qfmt(num(m.iva))+'%: '+eur(SM.iva)); out.push('Totale IVA inclusa: '+eur(SM.tot)); }
+      out.push('Totale «'+nm+'»: '+(ivaX()?eurT(tt.tot):som?tierImporto(tt):eur(tt.tot)+' IVA inclusa (imponibile '+eur(tt.imp)+' + IVA '+qfmt(num(m.iva))+'% '+eur(tt.iva)+')')); out.push(''); }
+    if(som){ var SM=tierSommaTot(); out.push(tierSommaLbl().toUpperCase()+':'); if(ivaX()) out.push(eurT(SM.tot)); else if(tierLordo()){ out.push('Totale IVA inclusa: '+eur(SM.tot)+' (di cui IVA '+qfmt(num(m.iva))+'% '+eur(SM.iva)+')'); } else { out.push('Imponibile: '+eur(SM.imp)); out.push('IVA '+qfmt(num(m.iva))+'%: '+eur(SM.iva)); out.push('Totale IVA inclusa: '+eur(SM.tot)); }
       if(num(m.dep)>0){ out.push('Acconto '+qfmt(num(m.dep))+'%: '+eurT(SM.dep)); out.push('Saldo: '+eurT(SM.saldo)); } }
     else out.push('I livelli sono alternativi: vale il totale del livello scelto.');
     if(S.econ.note) out.push(S.econ.note);

@@ -18,7 +18,7 @@ await E(()=>document.querySelector('#tier-box [data-b="tiers.sum"]').click()); a
 ok(await E(()=>window.IECI_T.S().tiers.sum===true&&!!document.querySelector('#tier-box [data-b="tiers.sumL"]')),'spuntata: compare anche la scritta da personalizzare');
 await E(()=>window.IECI_T.renderDoc()); await W(600);
 let r=await E(()=>{ const tr=document.querySelector('#doc tr.tsum'); return {t:tr&&tr.innerText.replace(/\s+/g,' '),big:document.querySelector('#doc .big').innerText.replace(/\s+/g,' '),qb:document.getElementById('qb-tot').textContent}; });
-ok(r.t&&/Totale di tutti i livelli/.test(r.t)&&/2\.806,00 €/.test(r.t)&&/imponibile 2\.300,00 € \+ IVA 506,00 €/.test(r.t),'nel preventivo, sotto i totali dei livelli: «'+r.t+'»');
+ok(r.t&&/Totale di tutti i livelli/.test(r.t)&&/2\.806,00 €/.test(r.t)&&/somma degli imponibili 2\.300,00 € \+ IVA 22% 506,00 €/.test(r.t),'nel preventivo, sotto i totali dei livelli: «'+r.t+'»');
 ok(/Totale di tutti i livelli/i.test(r.big)&&/2\.806,00/.test(r.big),'il totale grande è la somma ('+r.big+')');
 ok(/2\.806,00/.test(r.qb),'anche il totale in alto è la somma ('+r.qb+')');
 ok(await E(()=>document.querySelectorAll('#doc table.cmp tbody tr:not(.tsum) td.n').length>0&&[...document.querySelectorAll('#doc tr.g:not(.tsum)')].some(tr=>/1\.342,00/.test(tr.innerText)&&/732,00/.test(tr.innerText))),'restano i totali di ogni livello');

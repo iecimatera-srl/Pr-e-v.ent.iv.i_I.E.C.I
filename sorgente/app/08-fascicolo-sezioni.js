@@ -233,25 +233,32 @@ function secPreventivoBr(){
 }
 /* livelli ad elenco: un livello dopo l'altro, dal primo all'ultimo, ognuno con le sue voci e il suo totale,
    poi il totale di tutti i livelli. Più ordinato delle colonne quando i livelli sono impianti, lotti o piani che si sommano */
+/* importo di un livello quando i livelli si sommano: senza IVA (l'IVA si calcola una volta sola, in fondo, sul totale),
+   tranne quando hai scritto tu i totali IVA inclusa: allora resta quello che hai scritto */
+function tierLordo(){ return econOn()&&S.econ.vat!=='excl'&&!ivaX(); }
+function tierImporto(t,corto){ return tierLordo()?eur(t.tot)+(corto?'':' IVA inclusa'):eur(t.imp)+(corto?'':' + IVA'); }
 function tierElenco(){ var l=S.tiers&&S.tiers.lay; return tiersOn()&&!brOn()&&(l==='elenco'||(l!=='colonne'&&tierSomma())); }
 function prevLivelliElenco(L,TT,names){
-  var m=S.meta, ecT=econOn(), E0=S.econ, nc=ecT?3:7, sh=S.show, bd=!ivaX()&&!(ecT&&E0.breakdown===false);
+  var m=S.meta, ecT=econOn(), E0=S.econ, nc=ecT?3:7, sh=S.show, bd=!ivaX()&&!(ecT&&E0.breakdown===false), som=tierSomma();
   var head=ecT?'<th class="n">#</th><th>Descrizione dei lavori</th><th class="n">Quantità</th>':'<th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th>';
   var rows=names.map(function(nm,j){
     var t=TT[j], LL=L.filter(function(l){ return inTier(l,j); }), tl=tierLogo(j);
     var ico=tl?'<span class="ri"><img class="imgi" src="'+tl+'" alt=""></span>':'<span class="ri lvn">'+(j+1)+'</span>';
-    var h='<tr class="rmh lvh"><td colspan="'+nc+'">'+ico+'<b>'+esc(nm||('Livello '+(j+1)))+'</b><span class="rs">'+LL.length+(LL.length===1?' voce':' voci')+' · totale '+eurT(t.tot)+'</span></td></tr>';
+    var h='<tr class="rmh lvh"><td colspan="'+nc+'">'+ico+'<b>'+esc(nm||('Livello '+(j+1)))+'</b><span class="rs">'+LL.length+(LL.length===1?' voce':' voci')+' · '+(som?tierImporto(t):'totale '+eurT(t.tot))+'</span></td></tr>';
     h+=LL.map(function(l,i){ var q=num(l.q);
       return ecT?'<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td class="n">'+(q>0?qfmt(q)+' '+esc(l.u):'')+'</td></tr>'
         :'<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td>'+esc(l.u)+'</td><td class="n">'+qfmt(q)+'</td><td class="n">'+eur(num(l.p))+'</td><td class="n">'+(num(l.s)?qfmt(num(l.s))+'%':'')+'</td><td class="n">'+eur(lineTotal(l))+'</td></tr>'; }).join('')||'<tr><td colspan="'+nc+'" style="text-align:center;padding:10px;color:#667">Nessuna voce in questo livello</td></tr>';
-    h+='<tr class="lvt"><td colspan="'+(nc-1)+'">Totale «'+esc(nm||('Livello '+(j+1)))+'»'+(bd?'<span class="cap"> · imponibile '+eur(t.imp)+' + IVA '+eur(t.iva)+'</span>':'')+(!ecT&&t.disc?'<span class="cap"> · sconto '+eur(t.disc)+'</span>':'')+'</td><td class="n">'+eurT(t.tot)+'</td></tr>';
+    h+=som?'<tr class="lvt"><td colspan="'+(nc-1)+'">Totale «'+esc(nm||('Livello '+(j+1)))+'»'+(!ecT&&t.disc?'<span class="cap"> · sconto '+eur(t.disc)+'</span>':'')+'</td><td class="n">'+tierImporto(t)+'</td></tr>'
+      :'<tr class="lvt"><td colspan="'+(nc-1)+'">Totale «'+esc(nm||('Livello '+(j+1)))+'»'+(bd?'<span class="cap"> · imponibile '+eur(t.imp)+' + IVA '+eur(t.iva)+'</span>':'')+(!ecT&&t.disc?'<span class="cap"> · sconto '+eur(t.disc)+'</span>':'')+'</td><td class="n">'+eurT(t.tot)+'</td></tr>';
     return h;
   }).join('');
   var out='<table class="qt lvl"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table>';
   if(tierSomma()){ var SM=tierSommaTot(), tots='';
-    tots+=names.map(function(nm,j){ return '<div><span>'+esc(nm||('Livello '+(j+1)))+'</span><span>'+eurT(TT[j].tot)+'</span></div>'; }).join('');
-    if(bd) tots+='<div><span>Imponibile</span><span>'+eur(SM.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(SM.iva)+'</span></div>';
-    tots+='<div class="grand"><span>'+esc(tierSommaLbl())+'</span><span>'+eurT(SM.tot)+'</span></div>';
+    /* riepilogo: i livelli senza IVA, poi l'IVA una volta sola e il totale (oppure, se li hai scritti IVA inclusa, i livelli così e «di cui IVA») */
+    tots+=names.map(function(nm,j){ return '<div><span>'+esc(nm||('Livello '+(j+1)))+'</span><span>'+(ivaX()?eur(TT[j].imp):tierImporto(TT[j],true))+'</span></div>'; }).join('');
+    if(ivaX()) tots+='<div class="grand"><span>'+esc(tierSommaLbl())+'</span><span>'+eurT(SM.tot)+'</span></div>';
+    else if(tierLordo()){ tots+='<div class="grand"><span>'+esc(tierSommaLbl())+' IVA inclusa</span><span>'+eur(SM.tot)+'</span></div>'+(bd?'<p class="note-s tot-n">di cui imponibile '+eur(SM.imp)+' e IVA '+qfmt(num(m.iva))+'% '+eur(SM.iva)+'</p>':''); }
+    else tots+='<div class="lv-imp"><span>Imponibile (somma dei livelli)</span><span>'+eur(SM.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(SM.iva)+'</span></div><div class="grand"><span>'+esc(tierSommaLbl())+' IVA inclusa</span><span>'+eur(SM.tot)+'</span></div>';
     if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eurT(SM.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eurT(SM.saldo)+'</span></div>';
     out+='<div class="tots">'+tots+'</div>';
   } else out+='<p class="note-s">I livelli sono alternativi: vale il totale del livello scelto.</p>';
@@ -290,7 +297,7 @@ function secPreventivo(){
     }
     if(sh.pvAcc&&num(m.dep)>0) foot+=trow('Acconto '+qfmt(num(m.dep))+'%',function(t){return eurT(t.dep);},'fr')+trow('Saldo',function(t){return eurT(t.saldo);},'fr');
     if(tierSomma()){ var SM=tierSommaTot();
-      foot+='<tr class="g tsum"><td></td><td>'+esc(tierSommaLbl())+(ivaX()||(ecT&&E0.breakdown===false)?'':'<div class="cap">imponibile '+eur(SM.imp)+' + IVA '+eur(SM.iva)+'</div>')+'</td><td class="n" colspan="'+n+'">'+eurT(SM.tot)+'</td></tr>';
+      foot+='<tr class="g tsum"><td></td><td>'+esc(tierSommaLbl())+(ivaX()?'':' IVA inclusa')+(ivaX()||(ecT&&E0.breakdown===false)?'':'<div class="cap">somma degli imponibili '+eur(SM.imp)+' + IVA '+qfmt(num(m.iva))+'% '+eur(SM.iva)+'</div>')+'</td><td class="n" colspan="'+n+'">'+eurT(SM.tot)+'</td></tr>';
       if(sh.pvAcc&&num(m.dep)>0) foot+='<tr class="fr"><td></td><td>Sul totale: acconto '+qfmt(num(m.dep))+'% e saldo</td><td class="n" colspan="'+n+'">acconto '+eurT(SM.dep)+' · saldo '+eurT(SM.saldo)+'</td></tr>'; }
     body='<table class="qt cmp"><thead><tr>'+head+'</tr></thead><tbody>'+rows+foot+'</tbody></table>'+(E0.note?'<p class="note-s" style="white-space:pre-line">'+esc(E0.note)+'</p>':'');
     bigCell=tierSomma()?'<div class="big"><small>'+esc(tierSommaLbl())+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(tierSommaTot().tot)+'</b></div>'

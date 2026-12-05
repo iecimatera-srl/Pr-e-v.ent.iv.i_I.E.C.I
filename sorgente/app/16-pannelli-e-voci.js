@@ -266,7 +266,9 @@ $('rooms').addEventListener('click',function(e){
   if(c){ S.curRoom=c.getAttribute('data-room'); renderRooms(); renderCat(); save(); return; }
   if(a){ var k=a.getAttribute('data-addroom'), r={id:rid(),name:uniqueRoomName(k),kind:k}; S.rooms.push(r); S.curRoom=r.id; afterRoomChange(); toast(impOn()?'Impianto aggiunto: '+r.name+'. Le voci che aggiungi ora vanno lì':'Stanza aggiunta: '+r.name+'. Con «Aggiungi kit» inserisci le voci tipiche'); return; }
   if(!b) return; var act=b.getAttribute('data-rmact'), r2=roomById(curKey()), i=r2?S.rooms.indexOf(r2):-1;
-  if(act==='imgx'){ if(r2){ S.style.impImg=S.style.impImg||{}; S.style.impImg[r2.kind]=''; } afterRoomChange(); toast('Immagine tolta: torna il disegno'); return; }
+  if(act==='imgx'){ if(r2) impTogli(r2.kind); return; }
+  if(act==='imgweb'){ if(r2) impWeb(r2.kind); return; }
+  if(act==='bgcut'||act==='bgkeep'){ if(r2) impSfondo(r2.kind,act==='bgcut'?'cut':'keep'); return; }
   if(act==='kit'){ addKit(); return; }
   if(!r2) return;
   if(act==='left'&&i>0){ S.rooms.splice(i-1,0,S.rooms.splice(i,1)[0]); afterRoomChange(); }
@@ -293,7 +295,7 @@ $('imp-tg').addEventListener('change',function(e){
 });
 $('rooms').addEventListener('change',function(e){
   if(e.target.id!=='rm-img') return; var f=e.target.files&&e.target.files[0], r=roomById(curKey()); e.target.value=''; if(!f||!r) return;
-  readImage(f,360,f.type!=='image/jpeg',function(u){ if(!u) return; S.style.impImg=S.style.impImg||{}; S.style.impImg[r.kind]=u; afterRoomChange(); toast('Immagine messa per «'+(IMPNAME[r.kind]||r.name)+'»: compare nel preventivo'); });
+  impDaBlob(r.kind,f,{src:'Dal dispositivo',lic:''}); // sfondo tolto o no come scelto, bordi vuoti tagliati (28k)
 });
 $('rooms').addEventListener('input',function(e){
   var r=roomById(curKey()); if(!r) return;

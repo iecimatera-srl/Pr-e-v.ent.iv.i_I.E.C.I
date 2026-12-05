@@ -97,5 +97,6 @@ app/28g-rapido.js
 app/28h-trascina.js
 app/28i-annulla.js
 app/28j-dove-va.js
+app/28k-immagine-impianto.js
 app/29-pubblicazione-installazione-avvio.js
 html/99-fine.html

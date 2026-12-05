@@ -67,6 +67,14 @@ function iwOv(q){
 }
 function iwToks(q){ return String(q||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(function(w){ return w.length>=2&&!/^(di|da|il|lo|la|le|con|per|ed|in|un|una)$/.test(w); }); }
 // prima di tutto: quello che hai già (loghi salvati, marchi, libreria prodotti, articoli dei fornitori)
+/* immagini dei tipi di impianto: quelle già messe per gli altri tipi + i loghi delle marche che hai */
+function iwMineImp(q){
+  var out=[], seen={}, st=S.style||{};
+  function add(d,t,src){ if(!d||!/^data:image\//.test(d)) return; var h=iwH(d); if(seen[h]) return; seen[h]=1; out.push({data:d,thumb:d,title:t,src:src,lic:''}); }
+  IMPORD.forEach(function(k){ add(st.impImgO&&st.impImgO[k]||st.impImg&&st.impImg[k],IMPNAME[k],'Tipo di impianto'); });
+  iwMine(q,'logo').forEach(function(c){ add(c.data,c.title,c.src); });
+  return out.slice(0,12);
+}
 function iwMine(q,kind,self){
   var tk=iwToks(q), out=[], seen={}; if(!tk.length) return out;
   var need=Math.max(1,Math.ceil(tk.length*0.6));
@@ -174,7 +182,7 @@ function iwScan(){
 /* ---------- finestra «Trova» ---------- */
 function iwOpen(pk){
   IW.pk=pk; IW.secs=[];
-  $('iw-h').textContent=pk.kind==='logo'?'Trova il logo':'Trova le foto';
+  $('iw-h').textContent=pk.kind==='logo'?'Trova il logo':pk.kind==='imp'?'Trova l\'immagine':'Trova le foto';
   $('iw-for').innerHTML=pk.label||''; $('iw-q').value=pk.q||''; $('iw-url').value='';
   $('iw-bg').hidden=false; document.body.style.overflow='hidden';
   iwSearch(); var tc=false; try{ tc=window.matchMedia('(pointer:coarse)').matches; }catch(e){} if(!tc) setTimeout(function(){ try{ $('iw-q').focus({preventScroll:true}); }catch(e){} },60);
@@ -188,10 +196,11 @@ function iwLinks(){
 }
 function iwSearch(){
   var pk=IW.pk; if(!pk) return; var q=$('iw-q').value.trim(), my=++IW.seq; iwLinks();
-  IW.secs=[{t:pk.kind==='logo'?'Già tuoi':'Dalla tua libreria',items:iwMine(q,pk.kind,pk.self),st:'ok',mine:true}];
+  IW.secs=[{t:pk.kind==='logo'||pk.kind==='imp'?'Già tuoi':'Dalla tua libreria',items:pk.kind==='imp'?iwMineImp(q):iwMine(q,pk.kind,pk.self),st:'ok',mine:true}];
   if(q&&!iwNet()) IW.secs.push({t:'Internet',items:[],st:'off'});
   else if(q){
     var jobs=pk.kind==='logo'?[{t:'Logo ufficiale · Wikidata',f:function(){ return iwWdLogos(iwBase(q)); }},{t:'Altri loghi · Wikimedia Commons',f:function(){ return iwCmSearch(iwBase(q),true); }}]
+      :pk.kind==='imp'?[{t:'Immagini · Wikimedia Commons, licenza libera',f:function(){ return iwCmSearch(q,false); }},{t:'Disegni e icone · Openverse, licenza libera',f:function(){ return iwOv(q); }},{t:'Loghi di aziende · Wikidata',f:function(){ return iwWdLogos(iwBase(q)); }}]
       :[{t:'Wikimedia Commons · licenza libera',f:function(){ return iwCmSearch(q,false); }},{t:'Openverse · licenza libera',f:function(){ return iwOv(q); }}];
     jobs.forEach(function(j){ var sec={t:j.t,items:[],st:'run'}; IW.secs.push(sec);
       j.f().then(function(l){ if(my!==IW.seq) return; sec.items=l.slice(0,12); sec.st='ok'; iwRenderRes(); },function(){ if(my!==IW.seq) return; sec.st='err'; iwRenderRes(); }); });

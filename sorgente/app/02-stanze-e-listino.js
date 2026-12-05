@@ -120,9 +120,7 @@ function renderImpianti(){
   var ed='<div class="redit">';
   if(r) ed+='<label class="f">Nome dell\'impianto<input type="text" id="rm-name" value="'+esc(r.name)+'" maxlength="60"></label>'+
     '<label class="f">Tipo di impianto<select id="rm-kind">'+IMPORD.map(function(k){ return '<option value="'+k+'"'+(k===r.kind?' selected':'')+'>'+IMPNAME[k]+'</option>'; }).join('')+'</select></label>'+
-    '<div class="f rimgf"><span>Logo o immagine per «'+esc(IMPNAME[r.kind]||'Impianto')+'»</span><div class="rimg-r">'+(impImg(r.kind)?'<img class="rimg" src="'+impImg(r.kind)+'" alt="">':'<span class="rimg rimg-0">'+roomSvg(r.kind,'rsvg')+'</span>')+
-      '<label class="btn ghost sm">'+(impImg(r.kind)?'Cambia':'Aggiungi immagine')+'<input type="file" accept="image/*" id="rm-img" hidden></label>'+(impImg(r.kind)?'<button type="button" class="btn ghost sm" data-rmact="imgx">Togli</button>':'')+'</div>'+
-      '<small class="hint">Nel preventivo compare al posto del disegno, accanto al nome dell\'impianto. Vale per ogni impianto di questo tipo, in tutti i preventivi.</small></div>';
+    impImgBox(r); // logo o immagine del tipo: web, trascina, sfondo (28k)
   ed+='<div class="row">';
   if(r) ed+='<button type="button" class="btn ghost sm" data-rmact="left" aria-label="Sposta a sinistra">◀</button><button type="button" class="btn ghost sm" data-rmact="right" aria-label="Sposta a destra">▶</button><button type="button" class="btn ghost sm" data-rmact="dup">Duplica</button><button type="button" class="btn x" data-rmact="del" aria-label="Elimina impianto">×</button>';
   ed+='</div><p class="hint">'+(r?'Le voci che aggiungi dal listino qui sotto vanno in «'+esc(r.name)+'»'+(FREE()?'':' (totale '+eur(sum[cur]||0)+')')+'. Nel preventivo ogni impianto ha le sue voci, i suoi prodotti e il suo totale.':'Le voci qui sono comuni a tutti gli impianti: manodopera, programmazione, collaudo, dichiarazione di conformità.')+'</p></div>';
@@ -133,7 +131,7 @@ function renderImpianti(){
 function impImg(kind){ return (S.style&&S.style.impImg&&S.style.impImg[kind])||''; }
 /* aprendo un preventivo restano le immagini dei tipi di impianto di adesso (anche se il preventivo è stato salvato prima
    di metterle); quelle che ha solo il preventivo si aggiungono. '' = tolta di proposito: non torna indietro */
-function impImgTieni(d){ var a=(S.style&&S.style.impImg)||{}, q=(d.style&&d.style.impImg)||{}, m={}, k; for(k in q) if(typeof q[k]==='string') m[k]=q[k]; for(k in a) if(typeof a[k]==='string') m[k]=a[k]; if(!d.style) d.style={}; if(Object.keys(m).length) d.style.impImg=m; else delete d.style.impImg; }
+function impImgTieni(d){ if(!d.style) d.style={}; ['impImg','impImgO','impBg'].forEach(function(f){ var a=(S.style&&S.style[f])||{}, q=d.style[f]||{}, m={}, k; for(k in q) if(typeof q[k]==='string') m[k]=q[k]; for(k in a) if(typeof a[k]==='string') m[k]=a[k]; if(Object.keys(m).length) d.style[f]=m; else delete d.style[f]; }); }
 /* icona del gruppo: il logo/immagine del suo tipo di impianto se c'è, altrimenti il disegno */
 function impIco(g,cls){ var k=g&&g.room?g.room.kind:(g&&g.ico)||'imp', u=impOn()&&g&&g.room?impImg(k):''; return u?'<img class="'+(cls||'rsvg')+' imgi" src="'+u+'" alt="">':roomSvg(g&&g.room?k:grpIco(g||{}),cls); }
 /* scheda prodotto: in quale impianto va (le stesse caselle del menu «Impianto» della voce) */

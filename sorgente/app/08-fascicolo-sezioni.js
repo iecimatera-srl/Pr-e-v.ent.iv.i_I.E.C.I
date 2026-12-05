@@ -244,7 +244,7 @@ function prevLivelliElenco(L,TT,names){
   var head=ecT?'<th class="n">#</th><th>Descrizione dei lavori</th><th class="n">Quantità</th>':'<th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th>';
   var rows=names.map(function(nm,j){
     var t=TT[j], LL=L.filter(function(l){ return inTier(l,j); }), tl=tierLogo(j);
-    var ico=tl?'<span class="ri"><img class="imgi" src="'+tl+'" alt=""></span>':'<span class="ri lvn">'+(j+1)+'</span>';
+    var ik=tierIco(j), ico=tl?'<span class="ri"><img class="imgi" src="'+tl+'" alt=""></span>':ik!=='n'?'<span class="ri">'+roomSvg(ik,'rsvg')+'</span>':'<span class="ri lvn">'+(j+1)+'</span>';
     var h='<tr class="rmh lvh"><td colspan="'+nc+'">'+ico+'<b>'+esc(nm||('Livello '+(j+1)))+'</b><span class="rs">'+LL.length+(LL.length===1?' voce':' voci')+' · '+(som?tierImporto(t):'totale '+eurT(t.tot))+'</span></td></tr>';
     h+=LL.map(function(l,i){ var q=num(l.q);
       return ecT?'<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td class="n">'+(q>0?qfmt(q)+' '+esc(l.u):'')+'</td></tr>'
@@ -279,7 +279,7 @@ function secPreventivo(){
   } else if(tiers){
     var TT=[]; for(j=0;j<n;j++) TT.push(totals(j));
     var rec=tierSomma()?-1:tierRec(); /* livelli che si sommano: nessuno «consigliato» */
-    var head='<th class="n">#</th><th>Descrizione</th>'+names.map(function(nm,k){ var tl=tierLogo(k); return '<th class="n'+(k===rec?' rec':'')+'">'+(tl?'<span class="thlg"><img src="'+tl+'" alt=""></span>':'')+esc(nm)+(k===rec?'<br>consigliata':'')+'</th>'; }).join('');
+    var head='<th class="n">#</th><th>Descrizione</th>'+names.map(function(nm,k){ var tl=tierLogo(k); var ik=brOn()||vcBothFlag()?'n':tierIco(k); return '<th class="n'+(k===rec?' rec':'')+'">'+(tl?'<span class="thlg"><img src="'+tl+'" alt=""></span>':ik!=='n'?'<span class="thlg thsvg">'+roomSvg(ik,'rsvg')+'</span>':'')+esc(nm)+(k===rec?'<br>consigliata':'')+'</th>'; }).join('');
     var E0=S.econ, ecT=econOn();
     var rows=L.map(function(l,i){
       var q0=num(l.q);

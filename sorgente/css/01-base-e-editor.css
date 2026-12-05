@@ -208,3 +208,15 @@ img.imgi{object-fit:contain;border-radius:4px;background:#fff}
 /* pannello Prodotti diviso per impianto */
 .pgh{display:flex;align-items:center;gap:8px;margin:14px 2px 6px;padding-bottom:6px;border-bottom:2px solid var(--line);font-size:.92rem}
 .pgh:first-child{margin-top:2px}.pgh .rsvg{width:24px;height:24px;flex:none;opacity:.8}.pgh span{margin-left:auto;color:var(--muted);font-size:.8rem}
+
+/* icona di ogni livello (28m) */
+.tnm{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tico-l{font-size:.82rem;color:var(--muted)}
+.tico-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.tico-b{width:40px;height:40px;padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--brand);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tico-b .rsvg{width:100%;height:100%}
+.tico-b img{max-width:100%;max-height:100%;object-fit:contain}
+.tico-b[aria-pressed="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 30%,transparent)}
+.tico-n{font:800 1rem/1 var(--f-uid,inherit)}
+.tico-img img{width:56px;height:56px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff;padding:3px}
+.tico-a{display:flex;gap:8px;flex-wrap:wrap}

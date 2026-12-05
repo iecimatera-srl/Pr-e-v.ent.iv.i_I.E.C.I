@@ -161,7 +161,7 @@ function vcSolTitle(k){ var n=String(vcSolData(k).n||'').trim(); return n||(k===
 function vcSolName(k){ var n=String(vcSolData(k).n||'').trim(); return n||(k==='cit'?'Soluzione citofono':'Soluzione videocitofono'); }
 function vcSolLogo(k){ return vcSolData(k).logo||''; }
 function vcSolSync(){ if(vcOn()&&vcMode()==='both'&&S.tiers.on){ S.tiers.n=2; S.tiers.names=[vcSolTitle('cit'),vcSolTitle('video')]; } }
-function tierLogo(k){ if(vcOn()&&vcMode()==='both'&&S.tiers.on) return vcSolLogo(k===0?'cit':'video'); if(brOn()){ var x=sysList()[k]; return x?sysLogo(x):''; } return ''; }
+function tierLogo(k){ if(vcOn()&&vcMode()==='both'&&S.tiers.on) return vcSolLogo(k===0?'cit':'video'); if(brOn()){ var x=sysList()[k]; return x?sysLogo(x):''; } return typeof tierImg==='function'?tierImg(k):''; }
 function renderSol(){
   var el=$('vc-sol'); if(!el) return;
   if(!(vcOn()&&vcMode()==='both')){ if(el.innerHTML){ el.innerHTML=''; el.removeAttribute('data-k'); } return; }

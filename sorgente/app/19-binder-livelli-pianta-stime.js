@@ -42,7 +42,7 @@ function afterB(el){
     if(p==='tiers.sum') S.tiers.sumX=1;
     if(p==='tiers.n'||p==='tiers.on'||p==='tiers.sum'){ renderTiers(); renderContent(); renderEcon(); }
     if(p.indexOf('tiers.tt')===0){ syncB(); ttAggiorna(); }
-    else if(p.indexOf('tiers.names')===0) updateTierOpts();
+    else if(p.indexOf('tiers.names')===0){ updateTierOpts(); var tj=+p.split('.')[2], tb=document.querySelector('#tier-box .tico[data-tj="'+tj+'"]'); if(tb&&!tierIcoArr('ico')[tj]) tb.outerHTML=tierIcoBox(tj); }
     renderLines();
   }
   if(p.indexOf('company.')===0||p.indexOf('trust.')===0||p.indexOf('client.')===0) renderInvio();
@@ -88,7 +88,7 @@ function renderTiers(){
     h+='<div class="grid2"><label class="f">Numero di livelli<select data-b="tiers.n" data-int><option value="2">2</option><option value="3">3</option></select></label>'+
       '<label class="f">Livello consigliato<select id="t-rec" data-b="tiers.rec" data-int></select></label>'+
       '<label class="f">Livello scelto dal cliente<select id="t-sel" data-b="tiers.sel" data-int></select></label></div><div class="grid2">';
-    for(var j=0;j<n;j++) h+='<label class="f">Nome livello '+(j+1)+'<input type="text" data-b="tiers.names.'+j+'"></label>';
+    for(var j=0;j<n;j++) h+='<div class="tnm"><label class="f">Nome livello '+(j+1)+'<input type="text" data-b="tiers.names.'+j+'"></label>'+tierIcoBox(j)+'</div>';
     h+='</div><label class="chk"><input type="checkbox" data-b="tiers.sum"><span><b>Mostra anche la somma di tutti i livelli</b><small class="hint" style="display:block">Per livelli che si sommano (lotti, fasi, piani): sotto il totale di ogni livello compare il totale complessivo, che diventa anche il totale in alto. Nessun livello viene segnato come consigliato.</small></span></label>'+
       '<label class="f">Come mostrare i livelli nel preventivo<select data-b="tiers.lay"><option value="">'+(S.tiers.sum?'Ad elenco (con la somma accesa)':'A colonne (senza la somma)')+'</option><option value="elenco">Ad elenco: un livello dopo l\'altro, ognuno con il suo totale</option><option value="colonne">A colonne: i livelli uno accanto all\'altro</option></select></label>'+
       (S.tiers.sum?'<label class="f">Scritta accanto alla somma<input type="text" data-b="tiers.sumL" placeholder="Totale di tutti i livelli" maxlength="80"></label>':'')+

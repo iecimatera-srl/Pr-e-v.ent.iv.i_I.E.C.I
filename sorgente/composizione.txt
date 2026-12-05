@@ -99,5 +99,6 @@ app/28i-annulla.js
 app/28j-dove-va.js
 app/28k-immagine-impianto.js
 app/28l-grandezza-foto.js
+app/28m-icone-livelli.js
 app/29-pubblicazione-installazione-avvio.js
 html/99-fine.html

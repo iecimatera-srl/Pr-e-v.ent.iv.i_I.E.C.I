@@ -117,6 +117,11 @@ function iwTrim(url,cb){
 function iwLogoData(blob,cb){ readImage(blob,420,true,function(d){ if(!d) return cb(''); if(d.indexOf('data:image/svg')===0) return cb(d); iwTrim(d,cb); }); }
 
 /* ---------- loghi ricordati per tutti i preventivi ---------- */
+/* «firma» dei loghi ricordati: se cambia dopo che il fascicolo è stato disegnato (archivio letto dopo il primo disegno,
+   logo arrivato con la sincronizzazione da un altro dispositivo, copia importata) il fascicolo si ridisegna da solo.
+   Prima restavano le schede senza logo finché non si toccava qualcosa nel preventivo. */
+function logoFirma(){ var L=DB.logos||[], h=L.length+':'; for(var i=0;i<L.length;i++){ var x=L[i]; h+=iwK(x.name)+'.'+(x.upd||0)+'.'+String(x.img||'').length+'|'; } return h; }
+function logoAggiorna(){ if(DOCC.lf===logoFirma()) return false; if(typeof renderProducts==='function') renderProducts(); schedule(); return true; }
 function iwMem(brand){
   var k=iwK(brand), r='', p=''; if(k.length<2) return '';
   (DB.logos||[]).forEach(function(x){ var n=iwK(x.name); if(!n) return; if(n===k&&!r) r=x.img; else if(!p&&((n.length>=3&&k.indexOf(n)===0)||(k.length>=3&&n.indexOf(k)===0))) p=x.img; });

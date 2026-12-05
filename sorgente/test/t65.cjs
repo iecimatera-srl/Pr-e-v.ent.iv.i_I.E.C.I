@@ -35,6 +35,7 @@ await S(()=>document.querySelector('#br-sys [data-sy="cur:1"]').click());await p
 await addCat('Dimmer');
 st=await S(()=>{const s=window.IECI_T.S();const l=s.lines.find(l=>/Dimmer/.test(l.d));return l.tm.join()+'|'+l.br});ok(st==='1|Vimar','voce del listino nella proposta scelta');
 await S(()=>document.getElementById('add-free').click());await p.waitForTimeout(200);
+ok(await S(()=>{const b=document.querySelector('#dv .dv-o[aria-pressed="true"]');if(!b)return false;b.click();return true;}),'la riga libera chiede dove va, con la proposta aperta già evidenziata');await p.waitForTimeout(200);
 ok(await S(()=>{const s=window.IECI_T.S();const l=s.lines[s.lines.length-1];return l.tm&&l.tm[0]===1&&l.br==='Vimar'}),'riga libera nella proposta scelta');
 // totale libero per proposta
 await S(()=>{const e=document.querySelector('[data-b="econ.mode"]');e.value='totale';e.dispatchEvent(new Event('change',{bubbles:true}));e.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(400);

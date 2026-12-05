@@ -201,9 +201,6 @@ $('c-add').addEventListener('click',function(){
   var at=S.layout.indexOf('cond'); S.layout.splice(at<0?S.layout.length:at,0,'c:'+c.id);
   renderCustom(); renderOrder(); touch(); toast('Pagina libera aggiunta prima delle condizioni');
 });
-$('p-add').addEventListener('click',function(){
-  var p={id:uid(),name:'',brand:'',code:'',desc:'',specs:'',link:'',tags:'',photos:[]}; S.products.push(p); openP[p.id]=true;
-  renderProducts(); touch();
-});
+$('p-add').addEventListener('click',function(){ prodottoChiedi(); }); // con più impianti/proposte chiede dove va (28j)
 var SERVICE_U=/^(h|ore?|giornat[ae]|a corpo|corpo|pt|m|ml|mq|m2|forfait)$/i, SKIP_P=/posa e fissaggio|foratura|collegamento e configurazione|posa e collegamento|trasferta|smaltimento|materiale di consumo|maggiorazione|ricerca guasto|ripristino|manodopera|diritto di chiamata|dichiarazione|collaudo|pratiche|progett|verific|installazione|configurazione|programmazione|formazione|assistenza|documentazione|sintonizzazione|analisi|montaggio|manutenzione|ponteggio|tracce|smantellamento|sopralluogo/i;
 

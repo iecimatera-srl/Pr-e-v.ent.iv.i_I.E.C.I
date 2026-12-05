@@ -131,6 +131,9 @@ function renderImpianti(){
 }
 /* immagine o logo di un tipo di impianto (vale per tutti i preventivi, viaggia con le impostazioni) */
 function impImg(kind){ return (S.style&&S.style.impImg&&S.style.impImg[kind])||''; }
+/* aprendo un preventivo restano le immagini dei tipi di impianto di adesso (anche se il preventivo è stato salvato prima
+   di metterle); quelle che ha solo il preventivo si aggiungono. '' = tolta di proposito: non torna indietro */
+function impImgTieni(d){ var a=(S.style&&S.style.impImg)||{}, q=(d.style&&d.style.impImg)||{}, m={}, k; for(k in q) if(typeof q[k]==='string') m[k]=q[k]; for(k in a) if(typeof a[k]==='string') m[k]=a[k]; if(!d.style) d.style={}; if(Object.keys(m).length) d.style.impImg=m; else delete d.style.impImg; }
 /* icona del gruppo: il logo/immagine del suo tipo di impianto se c'è, altrimenti il disegno */
 function impIco(g,cls){ var k=g&&g.room?g.room.kind:(g&&g.ico)||'imp', u=impOn()&&g&&g.room?impImg(k):''; return u?'<img class="'+(cls||'rsvg')+' imgi" src="'+u+'" alt="">':roomSvg(g&&g.room?k:grpIco(g||{}),cls); }
 /* scheda prodotto: in quale impianto va (le stesse caselle del menu «Impianto» della voce) */

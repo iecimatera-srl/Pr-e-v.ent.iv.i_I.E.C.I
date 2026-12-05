@@ -8,7 +8,8 @@
    In più: passaggi animati tra le pagine, piccola vibrazione sui comandi importanti, scorciatoie dell'icona, numero sull'icona. */
 var OG={avvio:'home',anim:{},ult:''};
 try{ OG.avvio=localStorage.getItem('ieci-avvio')==='prev'?'prev':'home'; }catch(e){}
-function ogGiorni(t){ return Math.max(0,Math.floor((Date.now()-t)/86400000)); }
+/* giorni di calendario (oggi / ieri / da N giorni), non ore diviso 24: prima, tra mezzanotte e mezzogiorno, «ieri» diventava «oggi» */
+function ogGiorni(t){ var a=new Date(t), b=new Date(); if(isNaN(a)) return 0; a.setHours(0,0,0,0); b.setHours(0,0,0,0); return Math.max(0,Math.round((b-a)/86400000)); }
 function ogQuando(g){ return g===0?'oggi':g===1?'ieri':'da '+g+' giorni'; }
 function ogData(q){ var d=q.data&&q.data.meta&&q.data.meta.date; var t=d?Date.parse(d+'T12:00:00'):NaN; return isNaN(t)?(q.upd||Date.now()):t; }
 /* quando il preventivo è passato allo stato attuale: si salva con il preventivo (uguale su ogni dispositivo);

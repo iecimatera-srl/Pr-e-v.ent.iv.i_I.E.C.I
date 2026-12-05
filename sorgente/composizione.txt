@@ -19,6 +19,7 @@ css/16-oggi.css
 css/17-rapido.css
 css/18-trascina.css
 css/19-salvataggio.css
+css/20-dove-va.css
 html/01-inizio.html
 html/01b-oggi.html
 html/02-archivio.html
@@ -95,5 +96,6 @@ app/28f-oggi.js
 app/28g-rapido.js
 app/28h-trascina.js
 app/28i-annulla.js
+app/28j-dove-va.js
 app/29-pubblicazione-installazione-avvio.js
 html/99-fine.html

@@ -86,7 +86,10 @@ function impProdGroups(list){
     G.push({i:g.room?n++:-1,room:g.room,title:groupName(g),ico:grpIco(g),sum:groupSum(g),nv:g.items.length,items:items});
   });
   var altri=list.filter(function(p){ return !visti.has(p); });
-  altri=altri.filter(function(p){ var g=p.imp&&G.filter(function(x){ return x.room&&x.room.id===p.imp; })[0]; if(g){ g.items.push(p); return false; } return true; });
+  altri=altri.filter(function(p){ var rm=p.imp&&roomById(p.imp); if(!rm) return true; var g=G.filter(function(x){ return x.room&&x.room.id===p.imp; })[0];
+    // impianto scelto nella scheda ma ancora senza voci: ha comunque il suo gruppo (prima finiva in «Altri prodotti»)
+    if(!g){ g={i:0,room:rm,title:rm.name,ico:rm.kind,sum:0,nv:0,items:[]}; G.push(g); } g.items.push(p); return false; });
+  var ord=prodImpOrdine(); G.sort(function(a,b){ return (a.room?ord[a.room.id]:1e3)-(b.room?ord[b.room.id]:1e3); }); n=0; G.forEach(function(g){ g.i=g.room?n++:-1; });
   if(altri.length){ var gc=G.filter(function(g){ return !g.room; })[0]; if(gc) altri.forEach(function(p){ gc.items.push(p); }); else G.push({i:-1,room:null,title:'Altri prodotti',ico:'imp',sum:0,nv:0,items:altri}); }
   if(alts.length) G.push({i:-1,room:null,alt:true,title:'Modelli alternativi',ico:'vci',sum:0,nv:0,items:alts});
   return G;

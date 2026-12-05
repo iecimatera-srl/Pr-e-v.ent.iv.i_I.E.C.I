@@ -114,7 +114,7 @@ function openQuote(id,asCopy){
   if(S.qid&&S.qid!==id&&dbReady) saveQuote(true);
   var d=JSON.parse(JSON.stringify(e.data)); d.cat=S.cat; d.cgroups=S.cgroups; d.qid=asCopy?'':id;
   /* ditta, profilo, loghi dei marchi e messaggi sono dell'app, non del singolo preventivo: restano quelli attuali (un preventivo vecchio non li riporta indietro) */
-  d.trust=JSON.parse(JSON.stringify((trustLogos(S.trust)===0&&trustLogos(e.data.trust)>0)?e.data.trust:S.trust)); d.profile=JSON.parse(JSON.stringify(S.profile)); d.company=JSON.parse(JSON.stringify(S.company)); d.msgs=JSON.parse(JSON.stringify(S.msgs)); d.ccond=JSON.parse(JSON.stringify(S.ccond||{})); d.mtpl=JSON.parse(JSON.stringify(S.mtpl||[])); d.mdef=S.mdef;
+  d.trust=JSON.parse(JSON.stringify((trustLogos(S.trust)===0&&trustLogos(e.data.trust)>0)?e.data.trust:S.trust)); d.profile=JSON.parse(JSON.stringify(S.profile)); d.company=JSON.parse(JSON.stringify(S.company)); d.msgs=JSON.parse(JSON.stringify(S.msgs)); d.ccond=JSON.parse(JSON.stringify(S.ccond||{})); d.mtpl=JSON.parse(JSON.stringify(S.mtpl||[])); d.mdef=S.mdef; impImgTieni(d);
   if(asCopy){ d.meta.num=nextNum(); d.meta.title=(d.meta.title||'')+' (copia)'; d.meta.date=today(); d.sign={cli:{img:'',name:'',place:'',date:''},dit:{img:'',name:''}}; d.tiers.sel=-1; }
   S=normalize(d); AS.cliRecente=null; doSave(); renderAll(); if(!asCopy) edFissa(e); if(typeof annullaInizio==='function') annullaInizio();
   if(asCopy){ saveQuote(true); toast('Copia creata: n. '+S.meta.num); } else toast('Aperto: n. '+S.meta.num);

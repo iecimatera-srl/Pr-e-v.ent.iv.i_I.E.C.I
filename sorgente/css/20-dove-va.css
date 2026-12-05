@@ -1,0 +1,26 @@
+/* ===== «Dove va?»: scelta dell'impianto / proposta / livello per riga libera e prodotto nuovo ===== */
+.dv-ov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,20,.45);animation:dv-in .14s ease-out}
+.dv{width:100%;max-width:440px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:16px 16px 12px}
+.dv-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dv-h b{flex:1;font-family:var(--f-uid);font-size:1.15rem;font-weight:800;line-height:1.2}
+.dv-l{display:flex;flex-direction:column;gap:8px}
+.dv-o{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 12px;text-align:left;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:background .12s,border-color .12s}
+.dv-o:hover,.dv-o:focus-visible{background:var(--field);border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.dv-o[aria-pressed="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--surface))}
+.dv-o span{flex:1;min-width:0;display:flex;flex-direction:column}
+.dv-o b{font-weight:800;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-o small{font-size:.78rem;color:var(--muted);line-height:1.25}
+.dv-o em{flex:none;font-style:normal;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--brand)}
+.dv-ic{flex:none;width:38px;height:38px;padding:7px;border-radius:11px;background:color-mix(in srgb,var(--brand) 12%,var(--surface));color:var(--brand)}
+img.dv-ic{padding:4px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.dv-let{display:flex;align-items:center;justify-content:center;font-family:var(--f-uid);font-weight:800;font-size:1.1rem}
+.dv-p{margin:10px 2px 0;font-size:.8rem;color:var(--muted)}
+@keyframes dv-in{from{opacity:0}to{opacity:1}}
+/* telefono: foglio dal basso, comodo col pollice */
+@media (max-width:620px){
+  .dv-ov{align-items:flex-end;padding:0}
+  .dv{max-width:none;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));animation:dv-su .18s ease-out}
+  @keyframes dv-su{from{transform:translateY(30px)}to{transform:none}}
+}
+@media (prefers-reduced-motion:reduce){ .dv-ov,.dv{animation:none} }
+@media print{ .dv-ov{display:none!important} }

@@ -123,7 +123,7 @@ $('in-diag').addEventListener('click',function(){
 });
 // protezione dei dati dal browser: chiesta a app sbloccata e tranquilla (alcuni browser mostrano un «Consenti»)
 function persistiDopo(){ setTimeout(function(){ var P=window.PINPAD; if(document.documentElement.classList.contains('locked')||P&&P.locked){ window.addEventListener('ieci-sbloccato',function(){ setTimeout(persistiDopo,4000); },{once:true}); return; } try{ if(navigator.storage&&navigator.storage.persisted) navigator.storage.persisted().then(function(p){ if(!p&&navigator.storage.persist) navigator.storage.persist().then(function(){ try{ renderPersist(); }catch(e){} }); }); }catch(e){} },4000); }
-function afterLoad(){ setTimeout(libMigra,1200); renderArchivio(); renderRecover(); persistiDopo(); verCheck(); renderSnaps(); mirInit(); newBanner(); renderPersist(); renderInstall(); }
+function afterLoad(){ logoAggiorna(); setTimeout(libMigra,1200); renderArchivio(); renderRecover(); persistiDopo(); verCheck(); renderSnaps(); mirInit(); newBanner(); renderPersist(); renderInstall(); }
 function exportAll(){
   if(S.qid&&dbReady) saveQuote(true);
   var txt=JSON.stringify(buildPayload()), name=backupName();
@@ -153,7 +153,7 @@ function importAll(o){
   DB.clients.sort(byName); DB.prods.sort(byName);
   if(replace||!DB.su||(o.su||0)>DB.su){ if(o.company) S.company=o.company; if(o.profile) S.profile=o.profile; if(o.style) S.style=o.style; if(o.trust) S.trust=o.trust; if(o.ccond) S.ccond=o.ccond; if(o.mtpl&&o.mtpl.length){ S.mtpl=o.mtpl; S.mdef=o.mdef||o.mtpl[0].id; } if(o.cat){ S.cat=o.cat; S.cgroups=o.cgroups||{}; ORDER.forEach(function(k){ cgSync(k); }); } if(o.su) DB.su=o.su; S=normalize(S); doSave(); renderAll(); }
   if(replace){ var last=DB.quotes.slice().sort(function(a,b){ return b.upd-a.upd; })[0]; S.qid=''; if(last) openQuote(last.id); }
-  dbSave(); renderArchivio(); toast((replace?'Ripristino completato: ':'Importati: ')+nQ+' preventivi, '+nC+' clienti, '+nP+' prodotti');
+  dbSave(); renderArchivio(); logoAggiorna(); toast((replace?'Ripristino completato: ':'Importati: ')+nQ+' preventivi, '+nC+' clienti, '+nP+' prodotti');
 }
 $('db-exp').addEventListener('click',exportAll);
 $('bk-now').addEventListener('click',exportAll);

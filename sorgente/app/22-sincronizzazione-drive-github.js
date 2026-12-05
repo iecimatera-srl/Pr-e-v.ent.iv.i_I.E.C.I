@@ -114,9 +114,9 @@ function gdMerge(o){
   var reload=sezUnisci(o,mi,MI!==null);
   if(S.qid&&replaced.indexOf(S.qid)>-1){
     var e=DB.quotes.filter(function(x){ return x.id===S.qid; })[0];
-    if(e){ edModificheDentro(e); var dd=JSON.parse(JSON.stringify(e.data)); dd.cat=S.cat; dd.cgroups=S.cgroups; dd.trust=S.trust; dd.profile=S.profile; dd.company=S.company; dd.msgs=S.msgs; dd.ccond=S.ccond; dd.mtpl=S.mtpl; dd.mdef=S.mdef; dd.qid=S.qid; S=normalize(dd); reload=true; edFissa(e); }
+    if(e){ edModificheDentro(e); var dd=JSON.parse(JSON.stringify(e.data)); dd.cat=S.cat; dd.cgroups=S.cgroups; dd.trust=S.trust; dd.profile=S.profile; dd.company=S.company; dd.msgs=S.msgs; dd.ccond=S.ccond; dd.mtpl=S.mtpl; dd.mdef=S.mdef; dd.qid=S.qid; impImgTieni(dd); S=normalize(dd); reload=true; edFissa(e); }
   } else if(S.qid&&!DB.quotes.some(function(x){ return x.id===S.qid; })){ S.qid=''; }
-  if(reload){ S=normalize(S); doSave(); renderAll(); }
+  if(reload){ S=normalize(S); doSave(); renderAll(); } else logoAggiorna();
   lastSez=sezStampa();
 }
 function gdSync(interactive){

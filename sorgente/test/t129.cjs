@@ -11,7 +11,7 @@ await E(()=>{ const T=window.IECI_T,s=T.S(); s.meta.iva=22; s.meta.ivaX=false; s
   s.lines=[{d:'Telecamere',u:'cad',q:4,p:0,s:0,tm:[0]},{d:'Centrale',u:'cad',q:1,p:0,s:0,tm:[1]}]; T.touch(); T.renderAll(); T.showPanel('prev'); T.renderDoc(); }); await W(600);
 let r=await E(()=>({lab:[...document.querySelectorAll('#econ-box .ttf label')].map(l=>l.childNodes[0].textContent.trim()),vat:document.querySelector('#econ-box [data-b="econ.vat"]').value,c0:document.querySelector('[data-ttc="0"]').textContent,cs:document.querySelector('[data-ttc="s"]').textContent}));
 ok(r.lab[0]==='«Videosorveglianza» senza IVA (€)'&&r.vat==='excl','il campo dice chiaramente «senza IVA» ('+r.lab[0]+')');
-ok(r.c0==='Nel preventivo: 1.000,00 € + IVA · l\'IVA si aggiunge una volta sola sul totale','sotto il campo: '+r.c0);
+ok(r.c0==='Nel preventivo: 1.000,00 € + IVA 220,00 € = 1.220,00 €','sotto il campo: '+r.c0);
 ok(/Totale del preventivo: imponibile 1\.500,00 € \+ IVA 22% 330,00 € = 1\.830,00 €/.test(r.cs),'e il conto della somma: '+r.cs);
 ok(await E(()=>/Totale di tutti i livelli IVA inclusa\s+1\.830,00 €/.test(document.querySelector('#doc .tots').innerText)),'nel preventivo: 1.830,00 € IVA inclusa');
 await E(()=>{ const s=document.querySelector('#econ-box [data-b="econ.vat"]'); s.value='incl'; s.dispatchEvent(new Event('input',{bubbles:true})); s.dispatchEvent(new Event('change',{bubbles:true})); }); await W(400);
@@ -23,7 +23,7 @@ await E(()=>{ const T=window.IECI_T,s=T.S(); s.meta.iva=10; T.touch(); T.renderA
 ok(await E(()=>/IVA 10%/.test(document.querySelector('[data-ttc="s"]').textContent)&&/55,45 €/.test(document.querySelector('[data-ttc="1"]').textContent)),'cambiando l\'aliquota il conto la segue');
 await E(()=>{ const T=window.IECI_T,s=T.S(); s.meta.iva=22; s.econ.vat='excl'; s.tiers.tt=[1000,500]; T.touch(); T.renderAll(); T.renderDoc(); }); await W(500);
 const tx=await E(()=>window.IECI_T.plainText());
-ok(/Totale «Videosorveglianza»: 1\.000,00 € \+ IVA/.test(tx)&&/Imponibile: 1\.500,00 €/.test(tx)&&/IVA 22%: 330,00 €/.test(tx)&&/Totale IVA inclusa: 1\.830,00 €/.test(tx),'«Copia come testo»: totali dei livelli e somma come nel preventivo');
+ok(/Totale «Videosorveglianza»: 1\.000,00 € \+ IVA 220,00 €/.test(tx)&&/Imponibile: 1\.500,00 €/.test(tx)&&/IVA 22%: 330,00 €/.test(tx)&&/Totale IVA inclusa: 1\.830,00 €/.test(tx),'«Copia come testo»: totali dei livelli e somma come nel preventivo');
 ok(!/× 0,00 €/.test(tx),'nel testo le voci non hanno prezzi a zero');
 await E(()=>{ const T=window.IECI_T,s=T.S(); s.meta.ivaX=true; T.touch(); T.renderAll(); T.renderDoc(); }); await W(500);
 r=await E(()=>({t:window.IECI_T.plainText(),sel:!!document.querySelector('#econ-box [data-b="econ.vat"]'),c0:document.querySelector('[data-ttc="0"]').textContent}));

@@ -236,7 +236,8 @@ function secPreventivoBr(){
 /* importo di un livello quando i livelli si sommano: senza IVA (l'IVA si calcola una volta sola, in fondo, sul totale),
    tranne quando hai scritto tu i totali IVA inclusa: allora resta quello che hai scritto */
 function tierLordo(){ return econOn()&&S.econ.vat!=='excl'&&!ivaX(); }
-function tierImporto(t,corto){ return tierLordo()?eur(t.tot)+(corto?'':' IVA inclusa'):eur(t.imp)+(corto?'':' + IVA'); }
+/* «2.250,00 € + IVA 225,00 €»: ogni livello con la sua IVA accanto (la somma delle IVA è quella del totale) */
+function tierImporto(t,corto){ return tierLordo()?eur(t.tot)+(corto?'':' IVA inclusa'):eur(t.imp)+' + IVA '+eur(t.iva); }
 function tierElenco(){ var l=S.tiers&&S.tiers.lay; return tiersOn()&&!brOn()&&(l==='elenco'||(l!=='colonne'&&tierSomma())); }
 function prevLivelliElenco(L,TT,names){
   var m=S.meta, ecT=econOn(), E0=S.econ, nc=ecT?3:7, sh=S.show, bd=!ivaX()&&!(ecT&&E0.breakdown===false), som=tierSomma();
@@ -255,7 +256,7 @@ function prevLivelliElenco(L,TT,names){
   var out='<table class="qt lvl"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table>';
   if(tierSomma()){ var SM=tierSommaTot(), tots='';
     /* riepilogo: i livelli senza IVA, poi l'IVA una volta sola e il totale (oppure, se li hai scritti IVA inclusa, i livelli così e «di cui IVA») */
-    tots+=names.map(function(nm,j){ return '<div><span>'+esc(nm||('Livello '+(j+1)))+'</span><span>'+(ivaX()?eur(TT[j].imp):tierImporto(TT[j],true))+'</span></div>'; }).join('');
+    tots+=names.map(function(nm,j){ return '<div><span>'+esc(nm||('Livello '+(j+1)))+'</span><span>'+(ivaX()?eur(TT[j].imp):tierLordo()?tierImporto(TT[j],true):eur(TT[j].imp)+'<small class="lv-iva"> + IVA '+eur(TT[j].iva)+'</small>')+'</span></div>'; }).join('');
     if(ivaX()) tots+='<div class="grand"><span>'+esc(tierSommaLbl())+'</span><span>'+eurT(SM.tot)+'</span></div>';
     else if(tierLordo()){ tots+='<div class="grand"><span>'+esc(tierSommaLbl())+' IVA inclusa</span><span>'+eur(SM.tot)+'</span></div>'+(bd?'<p class="note-s tot-n">di cui imponibile '+eur(SM.imp)+' e IVA '+qfmt(num(m.iva))+'% '+eur(SM.iva)+'</p>':''); }
     else tots+='<div class="lv-imp"><span>Imponibile (somma dei livelli)</span><span>'+eur(SM.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(SM.iva)+'</span></div><div class="grand"><span>'+esc(tierSommaLbl())+' IVA inclusa</span><span>'+eur(SM.tot)+'</span></div>';

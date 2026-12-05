@@ -4,7 +4,7 @@ function ttConto(j){
   var t=j==='s'?tierSommaTot():totals(j), iv=qfmt(num(S.meta.iva));
   if(j!=='s'&&!num((S.tiers.tt||[])[j])) return 'Scrivi l\'importo';
   if(ivaX()) return (j==='s'?'Totale del preventivo: ':'Nel preventivo: ')+eurT(t.tot);
-  if(j!=='s'&&tierSomma()) return 'Nel preventivo: '+tierImporto(t)+(tierLordo()?' (di cui IVA '+eur(t.iva)+')':' · l\'IVA si aggiunge una volta sola sul totale');
+  if(j!=='s'&&tierSomma()) return 'Nel preventivo: '+tierImporto(t)+(tierLordo()?' (di cui IVA '+eur(t.iva)+')':' = '+eur(t.tot));
   return (j==='s'?'Totale del preventivo: ':'Nel preventivo: ')+'imponibile '+eur(t.imp)+' + IVA '+iv+'% '+eur(t.iva)+' = <b>'+eur(t.tot)+'</b>';
 }
 function ttAggiorna(){ Array.prototype.forEach.call(document.querySelectorAll('[data-ttc]'),function(el){ var k=el.getAttribute('data-ttc'); el.innerHTML=ttConto(k==='s'?'s':+k); }); }

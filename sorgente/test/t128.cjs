@@ -16,8 +16,8 @@ let r=await E(()=>({cmp:!!document.querySelector('#doc table.cmp'),heads:[...doc
 ok(!r.cmp&&r.heads.join('|')==='Videosorveglianza|Allarme|Controllo accessi','ad elenco, dal primo all\'ultimo: '+r.heads.join(' → '));
 const i0=r.rows.findIndex(x=>/Telecamera bullet/.test(x)), i1=r.rows.findIndex(x=>/Centrale allarme/.test(x)), iT=r.rows.findIndex(x=>/^lvt:Totale «Videosorveglianza»/.test(x));
 ok(i0>0&&iT>i0&&i1>iT,'ogni livello ha sotto le sue voci e poi il suo totale');
-ok(r.rows.some(x=>/^lvt:Totale «Videosorveglianza» 900,00 € \+ IVA$/.test(x)),'totale del primo livello senza IVA: 900,00 € + IVA');
-ok(/Videosorveglianza\s+900,00 €/.test(r.tots)&&/Imponibile \(somma dei livelli\)\s+1\.700,00 €/.test(r.tots)&&/IVA 22%\s+374,00 €/.test(r.tots)&&/Totale di tutti i livelli IVA inclusa\s+2\.074,00 €/.test(r.tots),'riepilogo: livelli senza IVA, IVA una volta sola, totale ('+r.tots.replace(/\s+/g,' ')+')');
+ok(r.rows.some(x=>/^lvt:Totale «Videosorveglianza» 900,00 € \+ IVA 198,00 €$/.test(x)),'totale del primo livello: 900,00 € + IVA 198,00 €');
+ok(/Videosorveglianza\s+900,00 €\s*\+ IVA 198,00 €/.test(r.tots)&&/Imponibile \(somma dei livelli\)\s+1\.700,00 €/.test(r.tots)&&/IVA 22%\s+374,00 €/.test(r.tots)&&/Totale di tutti i livelli IVA inclusa\s+2\.074,00 €/.test(r.tots),'riepilogo: livelli senza IVA, IVA una volta sola, totale ('+r.tots.replace(/\s+/g,' ')+')');
 // l\'IVA non si somma due volte: totale = somma degli imponibili × 1,22
 ok(!/1\.098,00/.test(r.tots),'nel riepilogo nessun livello con l\'IVA dentro');
 // totale libero per livello

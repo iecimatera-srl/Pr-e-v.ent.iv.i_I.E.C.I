@@ -15,6 +15,7 @@ function ckList(){
   var vu=L.filter(function(l){ return !String(l.d||'').trim(); }); if(vu.length) add('warn',vu.length===1?'1 riga senza descrizione':vu.length+' righe senza descrizione','vuote','Mostra');
   if(FREE()&&L.length){
     var zt=[]; if(brOn()) sysList().forEach(function(x,i){ if(num(x.tot)<=0) zt.push(sysName(x,i)); });
+    else if(tierFree()){ for(var tj=0;tj<tierN();tj++) if(num((S.tiers.tt||[])[tj])<=0) zt.push(S.tiers.names[tj]||('livello '+(tj+1))); }
     else if(vcBothFlag()){ if(num(S.cond.tc)<=0) zt.push(S.tiers.names[0]||'soluzione 1'); if(num(S.cond.tv)<=0) zt.push(S.tiers.names[1]||'soluzione 2'); }
     else if(num(S.econ.total)<=0) zt.push('');
     if(zt.length) add('err',zt[0]===''?'Il totale libero è a zero: scrivi il prezzo dei lavori':'Totale a zero per '+zt.map(function(n){ return '«'+n+'»'; }).join(' e ')+': scrivi il prezzo','tot','Scrivilo');

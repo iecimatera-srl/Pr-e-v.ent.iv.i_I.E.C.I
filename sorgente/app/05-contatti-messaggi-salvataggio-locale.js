@@ -112,6 +112,8 @@ function normalize(old){
   if(!old||!old.meta||!old.cat) return base;
   Object.keys(base).forEach(function(k){ if(old[k]===undefined) old[k]=base[k]; });
   if(old.style&&typeof old.style.logo==='string'&&((old.style.logo.indexOf('data:image/jpeg')===0&&old.style.logo.length===LOGO0_OLD_LEN)||(old.style.logo.indexOf('data:image/png')===0&&old.style.logo.length===816282))) old.style.logo=LOGO0;
+  /* prima i livelli non valevano col totale libero: un preventivo salvato così restava a totale unico. Lo lascio com'era */
+  if(old.tiers&&old.tiers.on&&old.econ&&old.econ.mode==='totale'&&!('tt' in old.tiers)&&!(old.model==='vcit'&&old.cond&&(old.cond.kind==='both'||old.cond.kind==='brands'))&&!(old.cmp&&old.cmp.on)) old.tiers.on=false;
   ['style','profile','show','company','tiers','fv','crono','docs','msgs','client','econ','meta','cond'].forEach(function(k){ if(!old[k]||typeof old[k]!=='object') old[k]=base[k]; Object.keys(base[k]).forEach(function(kk){ if(old[k][kk]===undefined) old[k][kk]=base[k][kk]; }); });
   ['trust','sign','plan'].forEach(function(k){ if(!old[k]||typeof old[k]!=='object') old[k]=base[k]; Object.keys(base[k]).forEach(function(kk){ if(old[k][kk]===undefined) old[k][kk]=base[k][kk]; }); });
   (function(T){ if(T.brands&&T.brands.length){ var oldB=T.brands; T.brands=[]; var has=(T.bgroups||[]).some(function(g){ return g.items&&g.items.length; }); if(!has){ T.bgroups=[{id:'bg0',t:'Marchi che installiamo',items:oldB}].concat((T.bgroups||[]).filter(function(g){ return !(g.items&&g.items.length); })); } } if(!Array.isArray(T.bgroups)) T.bgroups=[]; T.bgroups.forEach(function(g){ if(!g.id) g.id='bg'+Math.random().toString(36).slice(2,7); if(!Array.isArray(g.items)) g.items=[]; if(typeof g.t!=='string') g.t=''; }); })(old.trust);

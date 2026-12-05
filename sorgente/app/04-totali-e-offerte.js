@@ -6,8 +6,10 @@ function tierRec(){ var r=parseInt(S.tiers.rec,10); return (r>=0&&r<tierN())?r:-
 function tierSel(){ var r=parseInt(S.tiers.sel,10); return (r>=0&&r<tierN())?r:-1; }
 function inTier(l,j){ return !l.tm||l.tm.indexOf(j)>-1; }
 var ECJ=null, VM_OFF=false;
-function econVal(){ if(ECJ!=null&&brOn()) return (sysList()[ECJ]||{}).tot; if(ECJ!=null&&vcBothFlag()){ return ECJ===0?S.cond.tc:S.cond.tv; } return S.econ.total; }
-function tiersOn(){ return !!S.tiers.on&&(!econOn()||vcBothFlag()||brOn()); }
+function econVal(){ if(ECJ!=null&&brOn()) return (sysList()[ECJ]||{}).tot; if(ECJ!=null&&tierFree()) return (S.tiers.tt||[])[ECJ]; if(ECJ!=null&&vcBothFlag()){ return ECJ===0?S.cond.tc:S.cond.tv; } return S.econ.total; }
+function tiersOn(){ return !!S.tiers.on; }
+/* livelli con totale libero: scrivi tu il totale di ogni livello (S.tiers.tt), nessun prezzo sulle voci */
+function tierFree(){ return econOn()&&!!S.tiers.on&&!brOn()&&!vcBothFlag(); }
 function econOn(){ return !!(S.econ&&S.econ.mode==='totale'); }
 function FREE(){ return econOn(); }
 function agreedOn(){ return !!(S.econ&&S.econ.mode!=='totale'&&!S.tiers.on&&num(S.econ.agreed)>0); }
@@ -40,7 +42,9 @@ function totals(j){
   var L=mainLines(); if(VM_OFF) L=L.filter(function(l){return !l.vm;}); if(j!=null) L=L.filter(function(l){return inTier(l,j);});
   ECJ=(j==null)?null:j; var r=calc(L.reduce(function(a,l){return a+lineTotal(l);},0)); ECJ=null; return r;
 }
-function acceptedCalc(){ ECJ=((vcBothFlag()||brOn())&&tierSel()>=0)?tierSel():null; var r=calc(acceptedLines().reduce(function(a,l){return a+lineTotal(l);},0)); ECJ=null; return r; }
+function acceptedCalc(){
+  if(tierFree()&&tierSel()<0){ if(tierSomma()) return tierSommaTot(); var b=null; for(var k=0;k<tierN();k++){ var t=totals(k); if(!b||t.tot<b.tot) b=t; } return b; }
+  ECJ=((vcBothFlag()||brOn()||tierFree())&&tierSel()>=0)?tierSel():null; var r=calc(acceptedLines().reduce(function(a,l){return a+lineTotal(l);},0)); ECJ=null; return r; }
 /* somma dei livelli: quando i livelli non sono alternative ma si sommano (lotti, fasi, piani…), oltre al totale di ognuno
    si mostra il totale di tutti i livelli (Livelli › «Mostra anche la somma di tutti i livelli») */
 function tierSomma(){ return !!(S.tiers&&S.tiers.sum)&&tiersOn()&&!brOn(); }

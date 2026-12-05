@@ -7,7 +7,7 @@ const p=await (await b.newContext({viewport:{width:1200,height:900}})).newPage()
 await p.goto(A.SA);await p.waitForFunction(()=>window.IECI_T&&window.IECI_T.tierSommaTot,null,{timeout:30000});await p.waitForTimeout(700);
 const E=(f,a)=>p.evaluate(f,a), W=t=>p.waitForTimeout(t||200);
 await E(()=>document.querySelector('[data-m="dom"]').click()); await W(300);
-await E(()=>{ const T=window.IECI_T,s=T.S(); s.econ.mode='righe'; s.meta.disc=0; s.meta.iva=22; s.meta.ivaX=false; s.tiers.on=true; s.tiers.n=3; s.tiers.names=['Piano terra','Primo piano','Secondo piano']; s.tiers.sel=-1;
+await E(()=>{ const T=window.IECI_T,s=T.S(); s.econ.mode='righe'; s.meta.disc=0; s.meta.iva=22; s.meta.ivaX=false; s.tiers.on=true; s.tiers.n=3; s.tiers.names=['Piano terra','Primo piano','Secondo piano']; s.tiers.sel=-1; s.tiers.lay='colonne';
   s.lines=[{d:'Quadro',u:'cad',q:1,p:1000,s:0,tm:[0]},{d:'Punti luce',u:'cad',q:10,p:50,s:0,tm:[1]},{d:'Prese',u:'cad',q:20,p:25,s:0,tm:[2]},{d:'Collaudo',u:'cad',q:1,p:100,s:0}];
   T.touch(); T.renderAll(); T.showPanel('prev'); T.renderDoc(); }); await W(600);
 const exp=await E(()=>{ const T=window.IECI_T; return [0,1,2].map(j=>T.totals(j).tot); });

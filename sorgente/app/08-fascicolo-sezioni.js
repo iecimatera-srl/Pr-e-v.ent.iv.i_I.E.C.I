@@ -231,12 +231,44 @@ function secPreventivoBr(){
   });
   return pages;
 }
+/* livelli ad elenco: un livello dopo l'altro, dal primo all'ultimo, ognuno con le sue voci e il suo totale,
+   poi il totale di tutti i livelli. Più ordinato delle colonne quando i livelli sono impianti, lotti o piani che si sommano */
+function tierElenco(){ var l=S.tiers&&S.tiers.lay; return tiersOn()&&!brOn()&&(l==='elenco'||(l!=='colonne'&&tierSomma())); }
+function prevLivelliElenco(L,TT,names){
+  var m=S.meta, ecT=econOn(), E0=S.econ, nc=ecT?3:7, sh=S.show, bd=!ivaX()&&!(ecT&&E0.breakdown===false);
+  var head=ecT?'<th class="n">#</th><th>Descrizione dei lavori</th><th class="n">Quantità</th>':'<th class="n">#</th><th>Descrizione</th><th>U.m.</th><th class="n">Q.tà</th><th class="n">Prezzo</th><th class="n">Sc.</th><th class="n">Importo</th>';
+  var rows=names.map(function(nm,j){
+    var t=TT[j], LL=L.filter(function(l){ return inTier(l,j); }), tl=tierLogo(j);
+    var ico=tl?'<span class="ri"><img class="imgi" src="'+tl+'" alt=""></span>':'<span class="ri lvn">'+(j+1)+'</span>';
+    var h='<tr class="rmh lvh"><td colspan="'+nc+'">'+ico+'<b>'+esc(nm||('Livello '+(j+1)))+'</b><span class="rs">'+LL.length+(LL.length===1?' voce':' voci')+' · totale '+eurT(t.tot)+'</span></td></tr>';
+    h+=LL.map(function(l,i){ var q=num(l.q);
+      return ecT?'<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td class="n">'+(q>0?qfmt(q)+' '+esc(l.u):'')+'</td></tr>'
+        :'<tr><td class="n">'+(i+1)+'</td><td>'+esc(l.d)+lineBrand(l)+'</td><td>'+esc(l.u)+'</td><td class="n">'+qfmt(q)+'</td><td class="n">'+eur(num(l.p))+'</td><td class="n">'+(num(l.s)?qfmt(num(l.s))+'%':'')+'</td><td class="n">'+eur(lineTotal(l))+'</td></tr>'; }).join('')||'<tr><td colspan="'+nc+'" style="text-align:center;padding:10px;color:#667">Nessuna voce in questo livello</td></tr>';
+    h+='<tr class="lvt"><td colspan="'+(nc-1)+'">Totale «'+esc(nm||('Livello '+(j+1)))+'»'+(bd?'<span class="cap"> · imponibile '+eur(t.imp)+' + IVA '+eur(t.iva)+'</span>':'')+(!ecT&&t.disc?'<span class="cap"> · sconto '+eur(t.disc)+'</span>':'')+'</td><td class="n">'+eurT(t.tot)+'</td></tr>';
+    return h;
+  }).join('');
+  var out='<table class="qt lvl"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table>';
+  if(tierSomma()){ var SM=tierSommaTot(), tots='';
+    tots+=names.map(function(nm,j){ return '<div><span>'+esc(nm||('Livello '+(j+1)))+'</span><span>'+eurT(TT[j].tot)+'</span></div>'; }).join('');
+    if(bd) tots+='<div><span>Imponibile</span><span>'+eur(SM.imp)+'</span></div><div><span>IVA '+qfmt(num(m.iva))+'%</span><span>'+eur(SM.iva)+'</span></div>';
+    tots+='<div class="grand"><span>'+esc(tierSommaLbl())+'</span><span>'+eurT(SM.tot)+'</span></div>';
+    if(sh.pvAcc&&num(m.dep)>0) tots+='<div style="margin-top:6px"><span>Acconto '+qfmt(num(m.dep))+'%</span><span>'+eurT(SM.dep)+'</span></div><div class="bal"><span>Saldo</span><span>'+eurT(SM.saldo)+'</span></div>';
+    out+='<div class="tots">'+tots+'</div>';
+  } else out+='<p class="note-s">I livelli sono alternativi: vale il totale del livello scelto.</p>';
+  if(E0.note) out+='<p class="note-s" style="white-space:pre-line">'+esc(E0.note)+'</p>';
+  return out;
+}
 function secPreventivo(){
   var sh=S.show; if(!sh.prev) return '';
   if(brOn()&&S.tiers.on) return secPreventivoBr();
   var m=S.meta, v=validText(), L=mainLines(), O=optLines(), T=totals(), tiers=tiersOn(), n=tierN(), names=S.tiers.names.slice(0,n), j;
   var body='', bigCell;
-  if(tiers){
+  if(tiers&&tierElenco()){
+    var TL=[]; for(j=0;j<n;j++) TL.push(totals(j));
+    body=prevLivelliElenco(L,TL,names);
+    bigCell=tierSomma()?'<div class="big"><small>'+esc(tierSommaLbl())+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(tierSommaTot().tot)+'</b></div>'
+      :'<div class="big"><small>A partire da'+(ivaX()?' (+ IVA)':'')+'</small><b>'+eur(Math.min.apply(null,TL.map(function(t){return t.tot;})))+'</b></div>';
+  } else if(tiers){
     var TT=[]; for(j=0;j<n;j++) TT.push(totals(j));
     var rec=tierSomma()?-1:tierRec(); /* livelli che si sommano: nessuno «consigliato» */
     var head='<th class="n">#</th><th>Descrizione</th>'+names.map(function(nm,k){ var tl=tierLogo(k); return '<th class="n'+(k===rec?' rec':'')+'">'+(tl?'<span class="thlg"><img src="'+tl+'" alt=""></span>':'')+esc(nm)+(k===rec?'<br>consigliata':'')+'</th>'; }).join('');

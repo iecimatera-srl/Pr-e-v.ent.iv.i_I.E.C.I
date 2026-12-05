@@ -62,7 +62,7 @@ function fresh(){
     profile:defaultProfile(),
     products:defaultProducts(),
     layout:BASE_IDS.slice(),
-    tiers:{on:false,n:3,names:['Base','Comfort','Premium'],rec:1,sel:-1,sum:false,sumL:''},
+    tiers:{on:false,n:3,names:['Base','Comfort','Premium'],rec:1,sel:-1,sum:false,sumL:'',tt:[],lay:''},
     sign:{cli:{img:'',name:'',place:'',date:''},dit:{img:'',name:''}},
     plan:{img:'',w:0,h:0,marks:[]},
     fv:{kwp:6,yield:1400,auto:40,price:0.28,sell:0.09,cost:0,detr:0,deg:0.5,years:20},

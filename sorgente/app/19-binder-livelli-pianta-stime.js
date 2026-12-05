@@ -2,7 +2,7 @@
 /* conto sotto ogni totale di livello: «= imponibile + IVA = totale», così si vede subito come verrà nel preventivo */
 function ttConto(j){
   var t=j==='s'?tierSommaTot():totals(j), iv=qfmt(num(S.meta.iva));
-  if(j!=='s'&&!num((S.tiers.tt||[])[j])) return 'Scrivi l\'importo';
+  if(j!=='s'&&!num(tierTT(j))) return 'Scrivi l\'importo';
   if(ivaX()) return (j==='s'?'Totale del preventivo: ':'Nel preventivo: ')+eurT(t.tot);
   if(j!=='s'&&tierSomma()) return 'Nel preventivo: '+tierImporto(t)+(tierLordo()?' (di cui IVA '+eur(t.iva)+')':' = '+eur(t.tot));
   return (j==='s'?'Totale del preventivo: ':'Nel preventivo: ')+'imponibile '+eur(t.imp)+' + IVA '+iv+'% '+eur(t.iva)+' = <b>'+eur(t.tot)+'</b>';
@@ -13,7 +13,7 @@ function ttAggiorna(){ Array.prototype.forEach.call(document.querySelectorAll('[
 function tierFreeAvvia(){
   if(!Array.isArray(S.tiers.tt)) S.tiers.tt=[];
   var m=S.econ.mode; S.econ.mode='righe'; var t0=[]; for(var j=0;j<tierN();j++) t0.push(S.econ.vat==='incl'&&!ivaX()?totals(j).tot:totals(j).imp); S.econ.mode=m;
-  for(j=0;j<tierN();j++) if(!num(S.tiers.tt[j])&&t0[j]>0) S.tiers.tt[j]=t0[j];
+  for(j=0;j<tierN();j++) if(!num(tierTT(j))&&t0[j]>0) setPath(tierTTpath(j),t0[j]);
   if(!S.tiers.sumX){ S.tiers.sum=true; S.tiers.sumX=1; }
 }
 function getPath(p){ var a=p.split('.'),o=S,i; for(i=0;i<a.length;i++){ if(o==null) return ''; o=o[a[i]]; } return o; }
@@ -42,6 +42,7 @@ function afterB(el){
     if(p==='tiers.sum') S.tiers.sumX=1;
     if(p==='tiers.n'||p==='tiers.on'||p==='tiers.sum'){ renderTiers(); renderContent(); renderEcon(); }
     if(p.indexOf('tiers.tt')===0){ syncB(); ttAggiorna(); }
+    if(p==='tiers.on'&&tierImp()){ S.tiers.namesPrima=S.tiers.names.slice(); tierImpSync(); }
     else if(p.indexOf('tiers.names')===0){ updateTierOpts(); var tj=+p.split('.')[2], tb=document.querySelector('#tier-box .tico[data-tj="'+tj+'"]'); if(tb&&!tierIcoArr('ico')[tj]) tb.outerHTML=tierIcoBox(tj); }
     renderLines();
   }
@@ -62,7 +63,7 @@ function renderEcon(){
     if(tierFree()){ var vx=ivaX(), ve=S.econ.vat==='excl', cosa=vx?'senza IVA (compare «+ IVA»)':ve?'senza IVA: l\'IVA '+qfmt(num(S.meta.iva))+'% si aggiunge':'IVA inclusa';
       h+='<p class="hint"><b>Offerta a livelli:</b> scrivi il totale di ogni livello, '+cosa+'.'+(tierSomma()?' La somma dei livelli è il totale del preventivo.':'')+'</p>'+
       (vx?'':'<label class="f">Gli importi che scrivi sono<select data-b="econ.vat"><option value="excl">Senza IVA: l\'IVA si aggiunge</option><option value="incl">IVA inclusa</option></select></label>')+
-      '<div class="grid2 ttf">'+S.tiers.names.slice(0,tierN()).map(function(nm,j){ return '<label class="f">«'+esc(nm||('Livello '+(j+1)))+'» '+(vx||ve?'senza IVA':'IVA inclusa')+' (€)<input type="number" step="any" min="0" inputmode="decimal" data-b="tiers.tt.'+j+'" placeholder="es. 2500"><small class="hint ttc" data-ttc="'+j+'">'+ttConto(j)+'</small></label>'; }).join('')+'</div>'+
+      '<div class="grid2 ttf">'+S.tiers.names.slice(0,tierN()).map(function(nm,j){ return '<label class="f">«'+esc(nm||('Livello '+(j+1)))+'» '+(vx||ve?'senza IVA':'IVA inclusa')+' (€)<input type="number" step="any" min="0" inputmode="decimal" data-b="'+tierTTpath(j)+'" placeholder="es. 2500"><small class="hint ttc" data-ttc="'+j+'">'+ttConto(j)+'</small></label>'; }).join('')+'</div>'+
       '<label class="chk"><input type="checkbox" data-b="tiers.sum"><span>La somma dei livelli è il totale del preventivo</span></label>'+(tierSomma()?'<p class="hint ttc" data-ttc="s">'+ttConto('s')+'</p>':''); }
     h+=(tierFree()?'':'<div class="grid2">'+(brOn()?vcFreeFields():vcBothFlag()?'<label class="f">Totale: '+esc(S.tiers.names[0]||'soluzione 1')+' (€)<input type="number" step="any" min="0" data-b="cond.tc"></label><label class="f">Totale: '+esc(S.tiers.names[1]||'soluzione 2')+' (€)<input type="number" step="any" min="0" data-b="cond.tv"></label>':'<label class="f">Totale (€)<input type="number" step="any" min="0" data-b="econ.total" placeholder="es. 4500"></label>')+
       (ivaX()?'<label class="f">Il totale è<select disabled><option>Senza IVA: compare «+ IVA»</option></select></label>':'<label class="f">Il totale è<select data-b="econ.vat"><option value="incl">IVA inclusa</option><option value="excl">IVA esclusa (si aggiunge)</option></select></label>')+'</div>')+
@@ -84,7 +85,14 @@ function renderTiers(){
   if(vcOn()&&vcMode()==='both'&&S.tiers.on){ vcSolSync(); $('tier-box').innerHTML='<p class="hint">Titoli e loghi delle due soluzioni si cambiano nel riquadro «Impianto condominiale». Qui indichi quale consigli e, a trattativa conclusa, quale ha scelto il cliente.</p><div class="grid2"><label class="f">Soluzione consigliata<select id="t-rec" data-b="tiers.rec" data-int></select></label><label class="f">Soluzione scelta dal cliente<select id="t-sel" data-b="tiers.sel" data-int></select></label></div>'; updateTierOpts(); syncB(); return; }
   if(brOn()){ sysTiers(); $('tier-box').innerHTML='<p class="hint">'+(vcOn()?'Gli impianti a confronto si gestiscono nel riquadro «Impianto condominiale».':'Le proposte a confronto si gestiscono nel riquadro «Proposte a confronto per marca».')+' Qui indichi quale consigli e, a trattativa conclusa, quale ha scelto il cliente.</p><div class="grid2"><label class="f">'+brW()+' '+brRec()+'<select id="t-rec" data-b="tiers.rec" data-int></select></label><label class="f">'+brW()+' scelt'+(vcOn()?'o':'a')+' dal cliente<select id="t-sel" data-b="tiers.sel" data-int></select></label></div>'; updateTierOpts(); syncB(); return; }
   var n=tierN(), h='<label class="chk"><input type="checkbox" data-b="tiers.on"><b>Offerta a livelli (es. Base / Comfort / Premium)</b></label>';
-  if(S.tiers.on){
+  if(S.tiers.on&&tierImp()){ var IL=tierImpSync();
+    h+='<div class="timp"><p><b>I livelli sono i tuoi impianti</b>, nello stesso ordine e con gli stessi nomi e loghi che hai all\'inizio del preventivo:</p><ol>'+IL.map(function(g){ return '<li>'+(g.room?impIco({room:g.room},'rsvg'):roomSvg('imp','rsvg'))+'<span>'+esc(g.name)+'</span></li>'; }).join('')+'</ol>'+
+      '<p class="hint">Ogni voce sta nel livello del suo impianto, senza spunte. Nomi, loghi e ordine si cambiano in un posto solo: «Impianti», qui sopra.'+(IL.some(function(g){ return g.id==='_c'; })?' Le «Voci comuni» sono l\'ultimo livello.':'')+'</p></div>'+
+      '<div class="grid2"><label class="f">Livello scelto dal cliente<select id="t-sel" data-b="tiers.sel" data-int></select></label><select id="t-rec" data-b="tiers.rec" data-int hidden></select></div>'+
+      '<label class="chk"><input type="checkbox" data-b="tiers.sum"><span><b>Mostra anche la somma di tutti i livelli</b></span></label>'+
+      '<label class="f">Come mostrare i livelli nel preventivo<select data-b="tiers.lay"><option value="">'+(S.tiers.sum?'Ad elenco (con la somma accesa)':'A colonne (senza la somma)')+'</option><option value="elenco">Ad elenco: un livello dopo l\'altro, ognuno con il suo totale</option><option value="colonne">A colonne: i livelli uno accanto all\'altro</option></select></label>'+
+      (S.tiers.sum?'<label class="f">Scritta accanto alla somma<input type="text" data-b="tiers.sumL" placeholder="Totale di tutti i livelli" maxlength="80"></label>':'');
+  } else if(S.tiers.on){
     h+='<div class="grid2"><label class="f">Numero di livelli<select data-b="tiers.n" data-int><option value="2">2</option><option value="3">3</option></select></label>'+
       '<label class="f">Livello consigliato<select id="t-rec" data-b="tiers.rec" data-int></select></label>'+
       '<label class="f">Livello scelto dal cliente<select id="t-sel" data-b="tiers.sel" data-int></select></label></div><div class="grid2">';

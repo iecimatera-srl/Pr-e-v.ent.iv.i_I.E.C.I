@@ -5,8 +5,9 @@
    Se per quel tipo di impianto hai messo un logo o un'immagine (Impianti), il livello usa quella.
    Dati: S.tiers.ico[j] ('' = dal nome, 'n' = numero, oppure il tipo: 'vid', 'all'…), S.tiers.img[j] (immagine tua). */
 function tierIcoArr(k){ if(!Array.isArray(S.tiers[k])) S.tiers[k]=[]; return S.tiers[k]; }
-function tierIcoDaNome(j){
-  var nm=String(S.tiers.names[j]||''); if(!nm.trim()||typeof docN!=='function') return 'n';
+function tierIcoDaNome(j){ return icoDaTesto(S.tiers.names[j]); }
+function icoDaTesto(nm){
+  nm=String(nm||''); if(!nm.trim()||typeof docN!=='function') return 'n';
   var n=docN(nm), T=typeof DOC_TIPI!=='undefined'?DOC_TIPI:{};
   if(/controllo accessi|accessi|badge|lettor/.test(n)||(typeof DOC_ACC!=='undefined'&&DOC_ACC.test(n))) return 'acc';
   if(/videosorveglian|telecamer|tvcc|cctv/.test(n)||(T.vid&&T.vid.test(n))) return 'vid';
@@ -19,9 +20,9 @@ function tierIcoDaNome(j){
   if(/elettric|quadro|illuminaz|prese|punti luce/.test(n)) return 'el';
   return 'n';
 }
-function tierIco(j){ var v=tierIcoArr('ico')[j]; return v==='n'||IMPICO[v]?v:tierIcoDaNome(j); }
+function tierIco(j){ if(tierImp()){ var g=tierImpList()[j]; return g?g.kind:'n'; } var v=tierIcoArr('ico')[j]; return v==='n'||IMPICO[v]?v:tierIcoDaNome(j); }
 /* immagine del livello: la tua, altrimenti quella del tipo di impianto (se l'hai messa in Impianti) */
-function tierImg(j){ var u=tierIcoArr('img')[j]; if(u) return u; var k=tierIco(j); return k!=='n'&&typeof impImg==='function'?impImg(k):''; }
+function tierImg(j){ if(tierImp()){ var g=tierImpList()[j]; return g&&g.room?impImg(g.room.kind):''; } var u=tierIcoArr('img')[j]; if(u) return u; var k=tierIco(j); return k!=='n'&&typeof impImg==='function'?impImg(k):''; }
 /* l'icona nel preventivo (intestazione del livello) */
 function tierIcoHtml(j,cls){
   var u=tierImg(j); if(u) return '<img class="imgi" src="'+u+'" alt="">';

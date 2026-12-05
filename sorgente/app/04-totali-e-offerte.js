@@ -1,12 +1,12 @@
 /* ---------- offerte, opzioni, totali ---------- */
 function mainLines(){ return activeLines().filter(function(l){return !l.opt;}); }
 function optLines(){ return activeLines().filter(function(l){return !!l.opt;}); }
-function tierN(){ return Math.max(2,Math.min(3,parseInt(S.tiers.n,10)||3)); }
+function tierN(){ if(tierImp()) return Math.max(1,tierImpSync().length); return Math.max(2,Math.min(3,parseInt(S.tiers.n,10)||3)); }
 function tierRec(){ var r=parseInt(S.tiers.rec,10); return (r>=0&&r<tierN())?r:-1; }
 function tierSel(){ var r=parseInt(S.tiers.sel,10); return (r>=0&&r<tierN())?r:-1; }
-function inTier(l,j){ return !l.tm||l.tm.indexOf(j)>-1; }
+function inTier(l,j){ if(tierImp()) return inTierImp(l,j); return !l.tm||l.tm.indexOf(j)>-1; }
 var ECJ=null, VM_OFF=false;
-function econVal(){ if(ECJ!=null&&brOn()) return (sysList()[ECJ]||{}).tot; if(ECJ!=null&&tierFree()) return (S.tiers.tt||[])[ECJ]; if(ECJ!=null&&vcBothFlag()){ return ECJ===0?S.cond.tc:S.cond.tv; } return S.econ.total; }
+function econVal(){ if(ECJ!=null&&brOn()) return (sysList()[ECJ]||{}).tot; if(ECJ!=null&&tierFree()) return tierTT(ECJ); if(ECJ!=null&&vcBothFlag()){ return ECJ===0?S.cond.tc:S.cond.tv; } return S.econ.total; }
 function tiersOn(){ return !!S.tiers.on; }
 /* livelli con totale libero: scrivi tu il totale di ogni livello (S.tiers.tt), nessun prezzo sulle voci */
 function tierFree(){ return econOn()&&!!S.tiers.on&&!brOn()&&!vcBothFlag(); }

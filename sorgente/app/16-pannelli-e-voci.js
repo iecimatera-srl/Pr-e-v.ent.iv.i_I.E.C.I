@@ -67,7 +67,7 @@ function renderLines00(){
     ex+=lineBrandHtml(l);
     ex+='<div class="nums2"><label class="chk"><input type="checkbox" data-f="opt"'+(l.opt?' checked':'')+'>Facoltativa</label>';
     if(l.opt) ex+='<label class="chk"><input type="checkbox" data-f="acc"'+(l.acc?' checked':'')+'>Scelta dal cliente</label>';
-    else if(S.tiers.on){ ex+='<span class="hint">'+(brOn()?(vcOn()?'Impianti':'Proposte'):'Livelli')+':</span>'; for(var j2=0;j2<n;j2++) ex+='<label class="chk"><input type="checkbox" data-tm="'+j2+'"'+(inTier(l,j2)?' checked':'')+'>'+esc(S.tiers.names[j2])+'</label>'; }
+    else if(S.tiers.on&&!tierImp()){ ex+='<span class="hint">'+(brOn()?(vcOn()?'Impianti':'Proposte'):'Livelli')+':</span>'; for(var j2=0;j2<n;j2++) ex+='<label class="chk"><input type="checkbox" data-tm="'+j2+'"'+(inTier(l,j2)?' checked':'')+'>'+esc(S.tiers.names[j2])+'</label>'; }
     if(l.pc) ex+='<span class="hint">Per ogni condomino: la quantità segue il numero dei condomini ('+vcN()+')</span>';
     if(!p) ex+=prodChip(l,i);
     ex+='</div>';

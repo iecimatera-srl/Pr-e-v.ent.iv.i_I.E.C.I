@@ -160,7 +160,7 @@ html.iw-su,html.iw-su body{overflow:hidden!important}
   }
   D.addEventListener('visibilitychange',function(){ if(!L3) return; if(D.hidden||iw.hidden) L3.pausa(); else L3.riprendi(); });
   function mostra(){ iw.hidden=false; tab.hidden=true; H.classList.add('iw-su'); ss('iw-dove',null); D.title='IECI world'; iw.scrollTop=0; logo3d(); }
-  function nascondi(){ iw.hidden=true; tab.hidden=false; H.classList.remove('iw-su'); ss('iw-dove','prev'); D.title='IECI preventivi'; if(L3) L3.pausa(); }
+  function nascondi(){ iw.hidden=true; tab.hidden=false; H.classList.remove('iw-su'); ss('iw-dove','prev'); D.title='IECI world'; if(L3) L3.pausa(); }
   window.ieciWorld={mostra:mostra,nascondi:nascondi};
   if(salta){ iw.hidden=true; tab.hidden=false; } else mostra();
   D.getElementById('iw-prev').addEventListener('click',nascondi);

@@ -19,6 +19,11 @@ await p.goto(require('./_amb.cjs').SA);await p.waitForTimeout(1500);
 p.on('dialog',d=>d.accept());
 await p.click('#mn-btn');await p.click('.mit[data-p=salva]');await p.evaluate(()=>document.getElementById('acc-pub').open=true);
 await p.fill('#pb-repo','https://github.com/me/prev.git');await p.fill('#pb-tok','github_pat_TEST');
+// i dati di collegamento restano dopo una riapertura (la prova si fa qui, prima di caricare il pacchetto: dopo un
+// caricamento grosso il Chromium dei test a volte perde la memoria locale delle pagine file://, anche con l'app di prima)
+await p.waitForTimeout(600);await p.reload();await p.waitForTimeout(1200);await p.waitForFunction(()=>document.getElementById('pb-repo')&&document.getElementById('pb-repo').value,null,{timeout:15000}).catch(()=>{});
+ck('config ricordata',await p.evaluate(()=>document.getElementById('pb-repo').value==='https://github.com/me/prev.git'&&document.getElementById('pb-tok').value==='github_pat_TEST'));
+await p.click('#mn-btn');await p.click('.mit[data-p=salva]');await p.evaluate(()=>document.getElementById('acc-pub').open=true);
 // zip sbagliato (Windows)
 await p.setInputFiles('#pb-file',require('./_amb.cjs').ZIPW);await p.waitForTimeout(1500);
 ck('zip Windows rifiutato',await p.evaluate(()=>/zip sbagliato/.test(document.getElementById('pb-out').textContent)));
@@ -34,10 +39,9 @@ ck('albero: index.html, sw.js, version.json senza cartella '+paths.join(','),pat
 ck('base_tree e parent',treeBody&&treeBody.base_tree==='t0'&&commitBody&&commitBody.parents[0]==='c0ffee1'&&/Aggiornamento IECI preventivi 2026/.test(commitBody.message));
 ck('ref aggiornato',refBody&&refBody.sha==='abcdef123456');
 ck('un blob per file',calls.filter(c=>c.includes('/git/blobs')).length===paths.length);
-// contenuto blob = index.html corretto? (controlla dimensione base64 via ultima chiamata non possibile) -> verifica persistenza campi
-await p.reload();await p.waitForTimeout(1200);await p.waitForFunction(()=>document.getElementById('pb-repo')&&document.getElementById('pb-repo').value==='me/prev',null,{timeout:15000}).catch(()=>{});
-ck('config ricordata',await p.evaluate(()=>document.getElementById('pb-repo').value==='me/prev'&&document.getElementById('pb-tok').value==='github_pat_TEST'));
-await p.click('#mn-btn');await p.click('.mit[data-p=salva]');await p.evaluate(()=>document.getElementById('acc-pub').open=true);await p.click('#pb-clr');
+// dopo la pubblicazione il repository resta salvato nella forma pulita
+ck('config salvata dopo la pubblicazione',await p.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ieci-pub')||'{}'); return c.repo==='me/prev'&&c.tok==='github_pat_TEST'&&document.getElementById('pb-repo').value==='me/prev'; }));
+await p.click('#pb-clr');
 ck('dimentica token',await p.evaluate(()=>document.getElementById('pb-tok').value===''&&!JSON.parse(localStorage.getItem('ieci-pub')).tok));
 const fs=require('fs');const sz=fs.statSync(require('./_amb.cjs').PWA_INDEX).size;ck('contenuto index.html identico (byte)',(global.BL||[]).some(b=>b.length===sz&&b.equals(fs.readFileSync(require('./_amb.cjs').PWA_INDEX))));
 console.log(R.join('\n'));console.log('errs',errs);await b.close();})();

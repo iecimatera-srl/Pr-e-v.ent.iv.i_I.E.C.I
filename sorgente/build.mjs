@@ -113,6 +113,13 @@ pause
   const INIZIO = '</style>\n\n<div class="lock" id="lock"';
   if (pwaLeggera.split(INIZIO).length !== 2) throw new Error('inizio della pagina non trovato una sola volta');
   pwaLeggera = pwaLeggera.replace(INIZIO, () => '</style>\n' + mondo() + '\n<div class="lock" id="lock"');
+  // nell'app pubblicata il nome è IECI world: titolo della finestra, nome sotto l'icona su iPhone, pulsante «Installa»
+  for (const [x, y] of [['<title>IECI preventivi</title>', '<title>IECI world</title><meta name="application-name" content="IECI world"><meta name="apple-mobile-web-app-title" content="IECI world">'],
+                        ['>Installa IECI preventivi</button>', '>Installa IECI world</button>'],
+                        ['Pronta: premi «Installa IECI preventivi».', 'Pronta: premi «Installa IECI world».']]) {
+    if (pwaLeggera.split(x).length !== 2) throw new Error('nome dell\'app: «' + x + '» non trovato una sola volta');
+    pwaLeggera = pwaLeggera.replace(x, () => y);
+  }
   wr(path.join(A, 'index.html'), pwaLeggera);
   costruisciSezioni(A);
   wr(path.join(A, 'sw.js'), rd('statici/pwa/sw.js').replace('__VER__', APPV).replace('__SEZIONI__', [...PAGINE, ...FILE, ...GENERATI].map(f => "'./" + f + "'").join(',')));

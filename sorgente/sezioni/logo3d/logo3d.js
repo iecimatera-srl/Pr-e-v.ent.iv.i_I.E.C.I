@@ -22,7 +22,7 @@ function avvia(box, opz){
   renderer.setPixelRatio(DPR);
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.78;
   renderer.setClearColor(0x000000, 0);
 
   var scene = new T.Scene();
@@ -43,10 +43,10 @@ function avvia(box, opz){
   scene.environment = pm.fromScene(studio, 0.035).texture;
 
   // ---- luci
-  scene.add(new T.HemisphereLight(0xcfe0ff, 0x0b1626, 0.55));
-  var chiave = new T.DirectionalLight(0xffffff, 1.5); chiave.position.set(-3, 4, 6); scene.add(chiave);
-  var taglio = new T.PointLight(0x4f8dff, 2.2, 12); taglio.position.set(2.5, -1, 2.2); scene.add(taglio);
-  var contro = new T.DirectionalLight(0xdbe8ff, 0.9); contro.position.set(2, 3.5, -2.5); scene.add(contro); // fa brillare gli smussi
+  scene.add(new T.HemisphereLight(0xcfe0ff, 0x0b1626, 0.3));
+  var chiave = new T.DirectionalLight(0xffffff, 1.25); chiave.position.set(-3, 4, 6); scene.add(chiave);
+  var taglio = new T.PointLight(0x4f8dff, 1.4, 12); taglio.position.set(2.5, -1, 2.2); scene.add(taglio);
+  var contro = new T.DirectionalLight(0xdbe8ff, 0.6); contro.position.set(2, 3.5, -2.5); scene.add(contro); // fa brillare gli smussi
   var lampo = new T.PointLight(0xa8d0ff, 0, 6); lampo.position.set(0, 0, 1.5); scene.add(lampo);
 
   // ---- geometrie dai contorni (larghezza del logo = 4 unità)
@@ -65,10 +65,10 @@ function avvia(box, opz){
     g.translate(0, 0, z0); g.computeVertexNormals(); return g;
   }
   function lin(h){ return new T.Color(h).convertSRGBToLinear(); } // i colori del logo sono in sRGB
-  var bianco = new T.MeshPhysicalMaterial({color:0xf1f4f8, roughness:0.32, metalness:0.0, clearcoat:0.7, clearcoatRoughness:0.25, transparent:true});
-  var avorio = new T.MeshPhysicalMaterial({color:0xffffff, roughness:0.22, metalness:0.0, clearcoat:1, clearcoatRoughness:0.12, transparent:true});
+  var bianco = new T.MeshPhysicalMaterial({color:lin(0xdfe4ea), roughness:0.42, metalness:0.0, clearcoat:0.45, clearcoatRoughness:0.3, envMapIntensity:0.6, transparent:true});
+  var avorio = new T.MeshPhysicalMaterial({color:lin(0xeef1f5), roughness:0.3, metalness:0.0, clearcoat:0.7, clearcoatRoughness:0.18, envMapIntensity:0.65, transparent:true});
   var solco = new T.MeshStandardMaterial({color:lin(0x18202c), roughness:0.7, metalness:0.2, transparent:true});
-  var blu = new T.MeshPhysicalMaterial({color:lin(0x2a5fb0), roughness:0.28, metalness:0.25, clearcoat:0.5, clearcoatRoughness:0.1, envMapIntensity:0.55,
+  var blu = new T.MeshPhysicalMaterial({color:lin(0x24559f), roughness:0.3, metalness:0.2, clearcoat:0.5, clearcoatRoughness:0.1, envMapIntensity:0.55,
     emissive:lin(0x1b4fe0), emissiveIntensity:0, transparent:true});
   var bluTesto = blu.clone();
 
@@ -124,7 +124,7 @@ function avvia(box, opz){
       '  vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5 || vB < 0.02) discard;',
       '  float a = smoothstep(0.5, 0.0, r) * 0.7 + smoothstep(0.18, 0.0, r) * 0.6;',
       '  vec3 c = mix(vec3(0.25, 0.55, 1.0), vec3(0.9, 0.97, 1.0), clamp(vB * 0.6, 0.0, 1.0));',
-      '  gl_FragColor = vec4(c * a * min(vB, 2.5), a * min(vB, 1.0));',
+      '  gl_FragColor = vec4(c * a * min(vB, 1.6) * 0.75, a * min(vB, 1.0));',
       '}'].join('\n'),
     transparent:true, depthWrite:false, blending:T.AdditiveBlending
   });
@@ -182,12 +182,12 @@ function avvia(box, opz){
     scintille.uniforms.acceso.value = liscia(2.0, 2.8, I);
     scintille.uniforms.scarica.value = sc;
     var resp = 0.5 + 0.5 * Math.sin(t * 1.7);
-    blu.emissiveIntensity = n * (0.1 + 0.08 * resp) + sc * 1.8;
+    blu.emissiveIntensity = n * (0.05 + 0.05 * resp) + sc * 1.4;
     bluTesto.emissiveIntensity = blu.emissiveIntensity * 0.8;
     blu.opacity = bluTesto.opacity = Math.max(0.15 + 0.85 * trac, n);
     bianco.opacity = avorio.opacity = solco.opacity = retro.material.opacity = corpoA;
-    lampo.intensity = sc * 6 + (n > 0 && n < 1 ? n * 2 : 0);
-    alone.material.opacity = (opz.alone == null ? 1 : opz.alone) * (n * (0.3 + 0.08 * resp) + sc * 0.5);
+    lampo.intensity = sc * 3.5 + (n > 0 && n < 1 ? n * 2 : 0);
+    alone.material.opacity = (opz.alone == null ? 1 : opz.alone) * (n * (0.16 + 0.05 * resp) + sc * 0.4);
 
     // movimento: entrata, galleggiamento, dito, inclinazione
     var ent = liscia(0, 2.6, I);

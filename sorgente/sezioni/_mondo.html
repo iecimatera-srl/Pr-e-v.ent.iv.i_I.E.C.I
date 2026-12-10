@@ -150,7 +150,8 @@ html.iw-su,html.iw-su body{overflow:hidden!important}
   function logo3d(){
     if(L3){ L3.ricomincia(); L3.riprendi(); return; }
     if(L3stato) return; L3stato=1;
-    (window.THREE?Promise.resolve():carica('lib-three.min.js')).then(function(){ return window.IECI3D?0:carica('logo3d.js'); }).then(function(){
+    // il 3D parte quando il telefono ha finito di preparare l'app (prima si vede il logo normale): i tocchi rispondono subito
+    new Promise(function(ok){ setTimeout(function(){ if(window.requestIdleCallback) requestIdleCallback(ok,{timeout:1500}); else ok(); },400); }).then(function(){ return window.THREE?Promise.resolve():carica('lib-three.min.js'); }).then(function(){ return window.IECI3D?0:carica('logo3d.js'); }).then(function(){
       var box=D.getElementById('iw-3d'), rid=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
       L3=window.IECI3D&&window.IECI3D.avvia(box,{ridotto:rid});
       if(!L3) return;

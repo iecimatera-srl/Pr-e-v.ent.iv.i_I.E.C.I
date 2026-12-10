@@ -120,9 +120,15 @@ pause
     if (pwaLeggera.split(x).length !== 2) throw new Error('nome dell\'app: «' + x + '» non trovato una sola volta');
     pwaLeggera = pwaLeggera.replace(x, () => y);
   }
+  // il programma dell'app in un file a parte, con la versione nel nome: il telefono lo tiene già tradotto in memoria
+  // (cache del codice) e alle aperture successive l'app parte prima; la versione nel nome evita di mischiare versioni
+  const APPJS = 'app-' + APPV + '.js', reApp = /<script>(\nvar CAN_PRINT = true;[\s\S]*?)<\/script>/;
+  const mApp = pwaLeggera.match(reApp); if (!mApp) throw new Error('programma dell\'app non trovato');
+  wr(path.join(A, APPJS), mApp[1]);
+  pwaLeggera = pwaLeggera.replace(reApp, () => '<script src="' + APPJS + '"></script>');
   wr(path.join(A, 'index.html'), pwaLeggera);
   costruisciSezioni(A);
-  wr(path.join(A, 'sw.js'), rd('statici/pwa/sw.js').replace('__VER__', APPV).replace('__SEZIONI__', [...PAGINE, ...FILE, ...GENERATI].map(f => "'./" + f + "'").join(',')));
+  wr(path.join(A, 'sw.js'), rd('statici/pwa/sw.js').replace('__VER__', APPV).replace('__SEZIONI__', [APPJS, ...PAGINE, ...FILE, ...GENERATI].map(f => "'./" + f + "'").join(',')));
   wr(path.join(A, 'version.json'), pyJson({ v: APPV }));
   for (const [s, d] of [['any-192.png', 'icon-192.png'], ['any-512.png', 'icon-512.png'], ['mask-192.png', 'maskable-192.png'], ['mask-512.png', 'maskable-512.png'], ['apple-180.png', 'icon-180.png']]) fs.copyFileSync(path.join(ROOT, 'statici/icone', s), path.join(A, d));
   wr(path.join(A, 'manifest.webmanifest'), pyJson({ name: 'IECI world', short_name: 'IECI world', lang: 'it', start_url: './index.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#2F65AE', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: 'maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }, { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }], shortcuts: [{ name: 'Nuovo preventivo', short_name: 'Nuovo', url: './index.html?azione=nuovo', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }, { name: 'Descrivi il lavoro', short_name: 'Descrivi', url: './index.html?azione=detta', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }, { name: 'Preventivi salvati', short_name: 'Salvati', url: './index.html?azione=archivio', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }, { name: 'Di.Co', short_name: 'Di.Co', url: './dico.html', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }], share_target: { action: './condividi', method: 'POST', enctype: 'multipart/form-data', params: { title: 'title', text: 'text', url: 'url', files: [{ name: 'file', accept: ['application/pdf', '.pdf', 'image/*', 'text/plain', 'text/csv', '.csv', 'text/vcard', 'text/x-vcard', '.vcf', '.xlsx', '.docx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'] }] } } }));
@@ -136,6 +142,8 @@ pause
   if (pubblica) {
     const REPO = path.resolve(ROOT, '..');
     for (const f of fs.readdirSync(A)) fs.copyFileSync(path.join(A, f), path.join(REPO, f));
+    // toglie dalla radice i programmi delle versioni precedenti (app-<versione>.js)
+    for (const f of fs.readdirSync(REPO)) if (/^app-[\d.]+\.js$/.test(f) && f !== APPJS) fs.unlinkSync(path.join(REPO, f));
   }
   return { versione: APPV, byte: singolo.length };
 }

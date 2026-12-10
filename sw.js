@@ -1,7 +1,8 @@
-const C='preventivi-ieci-2026.12.10.7';
+const C='preventivi-ieci-2026.12.10.8';
 const SHELL=['./','./index.html','./lib-pdf.js','./lib-pdfjs.txt','./lib-pdfjs-worker.txt','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-192.png','./maskable-512.png','./icon-180.png',
-  /* IECI world: le altre app */ './dico.html','./dico-guidata.html','./strumenti.html','./c124.html','./gsc60.html','./disegni.html','./logo-ieci-520.webp','./logo-ieci-1200.webp','./favicon-64.png','./lib-three.min.js','./lib-three-orbit.js','./logo3d.js'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
+  /* IECI world: le altre app */ './app-2026.12.10.8.js','./dico.html','./dico-guidata.html','./strumenti.html','./c124.html','./gsc60.html','./disegni.html','./logo-ieci-520.webp','./logo-ieci-1200.webp','./favicon-64.png','./lib-three.min.js','./lib-three-orbit.js','./logo3d.js'];
+// all'installazione scarica la versione nuova di ogni file, non quella che il browser aveva da parte
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 /* documenti condivisi da altre app (WhatsApp, email, file): li tengo da parte e apro l'assistente */
 self.addEventListener('fetch',e=>{
@@ -18,14 +19,23 @@ self.addEventListener('fetch',e=>{
     return Response.redirect('./index.html?condiviso=1',303);
   })());
 });
-/* prima la rete (così trovi sempre la versione nuova), se manca internet o e' lenta usa la copia salvata */
+/* librerie, programma dell'app, immagini e logo 3D cambiano solo con una versione nuova, che porta con sé una cache nuova:
+   si prendono subito dalla copia salvata (niente attesa della rete, niente MB riscaricati a ogni apertura) */
+const FISSI=/\/(lib-[^/]+|app-[^/]+\.js|logo3d\.js|[^/]+\.(png|webp|ico))$/;
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET') return;
-  const u=new URL(e.request.url); if(u.origin!==location.origin) return; if(u.pathname.endsWith('version.json')) return;
+  const u=new URL(e.request.url); if(u.origin!==location.origin||!FISSI.test(u.pathname)) return;
+  e.respondWith(caches.match(e.request).then(h=>h||fetch(e.request).then(r=>{ if(r&&r.ok){ const cp=r.clone(); caches.open(C).then(c=>c.put(e.request,cp)); } return r; })));
+});
+/* le pagine: prima la rete (così trovi sempre la versione nuova), se manca internet o è lenta usa la copia salvata.
+   «no-cache» chiede al sito se il file è cambiato: se no, risponde «uguale» in pochi byte invece di rimandarlo tutto */
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET') return;
+  const u=new URL(e.request.url); if(u.origin!==location.origin) return; if(u.pathname.endsWith('version.json')) return; if(FISSI.test(u.pathname)) return;
   e.respondWith(new Promise(res=>{
     let done=false; const fallback=()=>caches.match(e.request).then(h=>h||caches.match('./index.html'));
     const t=setTimeout(()=>{ if(!done) fallback().then(h=>{ if(h&&!done){ done=true; res(h); } }); },3500);
-    fetch(e.request,{cache:'no-store'}).then(r=>{
+    fetch(e.request,{cache:'no-cache'}).then(r=>{
       if(r&&r.ok){ const cp=r.clone(); caches.open(C).then(c=>c.put(e.request,cp)); }
       if(!done){ done=true; clearTimeout(t); res(r); }
     }).catch(()=>{ if(!done){ clearTimeout(t); fallback().then(h=>{ done=true; res(h||Response.error()); }); } });

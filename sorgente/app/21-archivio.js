@@ -2,14 +2,19 @@
 var pendDel=null, pendT=0;
 function dbSave(ns){
   if(!dbReady) return; mirSoon(); if(typeof cestOsserva==='function'){ updOsserva(!ns); cestOsserva(ns); } if(!ns){ DB.lastChange=Date.now(); gdPushSoon(); if(typeof ghPushSoon==='function') ghPushSoon(); } clearTimeout(dbT);
-  dbT=setTimeout(function(){
-    if(IDB){ try{ var tx=IDB.transaction('kv','readwrite'); tx.objectStore('kv').put(DB,DBKEY); tx.onerror=tx.onabort=function(){ warnStore(); }; }catch(e){ warnStore(); } }
-    else { try{ localStorage.setItem(DBKEY,JSON.stringify(DB)); }catch(e){ warnStore(); } }
-  },300);
+  dbT=setTimeout(dbScrivi,300);
 }
+function dbScrivi(){
+  dbT=0;
+  if(IDB){ try{ var tx=imlScrivi(DBKEY,DB,imlPulisci); tx.onerror=tx.onabort=function(){ warnStore(); }; }catch(e){ warnStore(); } }
+  else { try{ localStorage.setItem(DBKEY,JSON.stringify(DB)); }catch(e){ warnStore(); } }
+}
+// se l'app si chiude o va in secondo piano subito dopo una modifica all'archivio, la scrive subito (prima si perdeva)
+document.addEventListener('visibilitychange',function(){ if(document.hidden&&dbT){ clearTimeout(dbT); dbScrivi(); } });
+window.addEventListener('pagehide',function(){ if(dbT){ clearTimeout(dbT); dbScrivi(); } });
 function dbLoad(cb){
   function fin(d){ if(d&&typeof d==='object'){ DB.clients=d.clients||[]; DB.prods=d.prods||[]; DB.quotes=d.quotes||[]; DB.arts=d.arts||[]; DB.logos=d.logos||[]; DB.parole=d.parole||[]; DB.del=d.del||{}; DB.cest=d.cest||[]; DB.delI=d.delI||{}; DB.qb=d.qb||{}; DB.sus=d.sus||{}; DB.sbase=d.sbase||{}; DB.libNo=d.libNo||[]; DB.libMig=d.libMig||0; DB.su=d.su||0; DB.lastBackup=d.lastBackup||0; DB.lastChange=d.lastChange||0; } dbReady=true; if(cb) cb(); }
-  if(IDB){ try{ var q=IDB.transaction('kv').objectStore('kv').get(DBKEY); q.onsuccess=function(){ fin(q.result); }; q.onerror=function(){ fin(null); }; }catch(e){ fin(null); } }
+  if(IDB){ try{ imlLeggi(DBKEY,fin); }catch(e){ fin(null); } }
   else { var r=null; try{ r=JSON.parse(localStorage.getItem(DBKEY)); }catch(e){} fin(r); }
 }
 function byName(a,b){ return String(a.name||'').toLowerCase()<String(b.name||'').toLowerCase()?-1:1; }

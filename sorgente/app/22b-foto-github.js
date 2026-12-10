@@ -91,8 +91,14 @@ function ghfMancanti(){ try{ return ghfRif({db:{quotes:DB.quotes,prods:DB.prods,
 // (che rispetta questo controllo) non unisce e non scrive nulla, e chiede di aggiornare
 var GH_MIN='2026.11.24.1';
 function verCmp(a,b){ a=String(a||'0').split('.'); b=String(b||'0').split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=+a[i]||0, y=+b[i]||0; if(x!==y) return x<y?-1:1; } return 0; }
+// copia dell'archivio con le foto già tolte mentre si scrive il testo: le foto (centinaia di KB l'una, ripetute in ogni
+// preventivo) non vengono copiate e riscritte a ogni sincronizzazione. Risultato identico a ghfEstrai(copia completa).
+function ghfCopiaLeggera(x){
+  var tr={}, txt=JSON.stringify(x,function(k,v){ if(typeof v==='string'&&v.length>GHFOTO.soglia&&v.indexOf('data:image/')===0&&ghfMime(v)){ var c=ghfCodice(v); tr[c]=v; return 'ghf:'+c; } return v; });
+  return {o:JSON.parse(txt), tr:tr};
+}
 function ghfPayload(remoto){
-  var o=JSON.parse(JSON.stringify(buildPayload())), tr=ghfEstrai(o);
+  var cl=ghfCopiaLeggera(buildPayload()), o=cl.o, tr=cl.tr;
   var giaSu=(remoto&&remoto.foto)||{};
   // la versione minima non scende mai: se un altro dispositivo l'ha alzata, resta alzata
   var min=remoto&&remoto.min&&verCmp(remoto.min,GH_MIN)>0?remoto.min:GH_MIN;
@@ -102,5 +108,5 @@ function ghfPayload(remoto){
     o.foto=ok; o.v=3; o.app=APP_VER; o.min=min; return o; });
 }
 // copia di sicurezza leggera: con GitHub collegato le foto restano come riferimenti (i file su GitHub non si cancellano mai)
-function snapLeggera(){ var o=JSON.parse(JSON.stringify(buildPayload())); if(GH.on&&GH.token){ ghfEstrai(o); o.leggera=1; } return JSON.stringify(o); }
-(function(T){ if(!T) return; T.ghfCodice=ghfCodice; T.ghfEstrai=ghfEstrai; T.GHFOTO=GHFOTO; })(window.IECI_T);
+function snapLeggera(){ if(!(GH.on&&GH.token)) return JSON.stringify(buildPayload()); var o=ghfCopiaLeggera(buildPayload()).o; o.leggera=1; return JSON.stringify(o); }
+(function(T){ if(!T) return; T.ghfCodice=ghfCodice; T.ghfEstrai=ghfEstrai; T.ghfCopiaLeggera=ghfCopiaLeggera; T.GHFOTO=GHFOTO; })(window.IECI_T);

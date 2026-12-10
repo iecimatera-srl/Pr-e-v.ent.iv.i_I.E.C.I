@@ -12,6 +12,20 @@ L'app pubblicata si chiama **IECI world**: all'apertura mostra una schermata con
 - `sezioni/_mondo.html` è la schermata iniziale; `sezioni/_ritorno.html` la linguetta per tornarci da ogni app.
 - `sezioni.mjs` raccoglie le poche modifiche che servono perché le app convivano nello stesso sito (per esempio «Cancella tutto» di Di.Co tocca solo i dati di Di.Co, gli aggiornamenti sono comuni). Se un punto da modificare non si trova più, la costruzione si ferma.
 - La schermata iniziale entra solo nell'app pubblicata: file singolo, pacchetto Windows e test restano su Preventivi.
+- I file in `sezioni/` sono il codice vero delle app: le modifiche si fanno lì (non nelle vecchie app su Claude).
+
+### Velocità (dicembre 2026)
+
+- **Immagini una volta sola** (`app/21b-immagini-locali.js`): nella memoria del dispositivo (IndexedDB) ogni immagine grande
+  (il logo dell'intestazione è ~700 KB ed era ripetuto in ogni preventivo) è salvata una volta sola come `img:codice`;
+  l'archivio salvato tiene `idbf:codice`. In memoria, copie, sincronizzazione ed esportazioni le immagini restano quelle vere.
+  Con 150 preventivi: archivio salvato da ~108 MB a ~1,5 MB, memoria da ~155 a ~40 MB, «Salva» senza blocchi. Prova: `t132`.
+- L'archivio si scrive subito quando l'app va in secondo piano (prima una modifica degli ultimi 0,3 s poteva perdersi).
+- Sincronizzazione GitHub: la copia leggera si fa senza riscrivere le foto (`ghfCopiaLeggera`, identica alla precedente).
+- App pubblicata: il programma è in `app-<versione>.js` (il telefono lo tiene già tradotto); il service worker chiede alla rete
+  solo se le pagine sono cambiate («304», pochi byte invece di 2 MB a ogni apertura) e prende librerie e immagini dalla copia
+  della versione installata.
+- Schermata iniziale: il logo 3D parte dopo che l'app è pronta, si ferma quando non si vede, 30 immagini al secondo da fermo.
 
 
 | Cartella | Contenuto |

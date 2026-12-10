@@ -179,10 +179,10 @@ function idbOpen(cb){
     r.onerror=function(){ cb(false); };
   }catch(e){ cb(false); }
 }
-function idbGet(cb){ try{ var q=IDB.transaction('kv').objectStore('kv').get(KEY); q.onsuccess=function(){ cb(q.result); }; q.onerror=function(){ cb(null); }; }catch(e){ cb(null); } }
+function idbGet(cb){ try{ imlLeggi(KEY,cb); }catch(e){ cb(null); } }
 function doSave(){
   syncQuoteSoon(); mirSoon();
-  if(IDB){ try{ var tx=IDB.transaction('kv','readwrite'); tx.objectStore('kv').put(S,KEY); tx.onerror=tx.onabort=function(){ warnStore(); }; }catch(e){ warnStore(); } return; }
+  if(IDB){ try{ var tx=imlScrivi(KEY,S); tx.onerror=tx.onabort=function(){ warnStore(); }; }catch(e){ warnStore(); } return; }
   try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ warnStore(); }
 }
 

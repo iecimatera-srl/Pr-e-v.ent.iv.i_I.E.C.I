@@ -256,9 +256,13 @@ function avvia(box, opz){
     renderer.render(scene, cam);
   }
 
-  function ciclo(){
-    raf = 0; if (fermo) return;
-    disegna(orologio());
+  // dopo l'accensione, quando nessuno lo tocca, il logo si ridisegna 30 volte al secondo invece di 60: metà lavoro e batteria
+  var visibile = true, ultimo = 0;
+  if (window.IntersectionObserver){ var io = new IntersectionObserver(function(v){ visibile = v[0].isIntersecting; if (visibile && !fermo && !raf) raf = requestAnimationFrame(ciclo); }); io.observe(canvas); }
+  function ciclo(ora){
+    raf = 0; if (fermo || !visibile) return;
+    var t = orologio(), vivo = t < 3.2 || trasc || t - ultimoTocco < 1.3;
+    if (vivo || !ultimo || ora - ultimo > 30){ ultimo = ora; disegna(t); }
     raf = requestAnimationFrame(ciclo);
   }
   var api = {
@@ -269,7 +273,7 @@ function avvia(box, opz){
     scarica: function(){ ultimoTocco = orologio(); },
     gira: function(a, b){ giro = a || 0; giroX = b || 0; },
     fotogramma: function(t){ tManuale = t; misura(); disegna(t); },
-    chiudi: function(){ api.pausa(); if (ro) ro.disconnect(); window.removeEventListener('deviceorientation', inclina); renderer.dispose(); canvas.remove(); }
+    chiudi: function(){ api.pausa(); if (ro) ro.disconnect(); if (io) io.disconnect(); window.removeEventListener('deviceorientation', inclina); renderer.dispose(); canvas.remove(); }
   };
   if (!manuale) api.riprendi();
   return api;

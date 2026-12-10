@@ -73,6 +73,7 @@ app/18-collegamento-voci-prodotti.js
 app/19-binder-livelli-pianta-stime.js
 app/20-fiducia-firme-invio.js
 app/21-archivio.js
+app/21b-immagini-locali.js
 app/22-sincronizzazione-drive-github.js
 app/22b-foto-github.js
 app/22c-controllo-foto.js

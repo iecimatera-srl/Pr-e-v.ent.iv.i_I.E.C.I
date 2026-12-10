@@ -19,7 +19,7 @@ def icona(S, frac, raggio=None, dy=0.0):
     bg=sfondo(S,raggio)
     w=int(S*frac); h=int(src.height*w/src.width); lg=src.resize((w,h),Image.LANCZOS)
     x=(S-w)//2; y=(S-h)//2+int(dy*S)
-    # alone blu e ombra morbida
+    # alone blu e ombra morbida (pianeta e logo arrivano già resi in 3D)
     a=lg.split()[-1]
     alone=Image.new('RGBA',(S,S),(0,0,0,0)); tinta=Image.new('RGBA',lg.size,(70,130,255,255)); tinta.putalpha(a)
     alone.paste(tinta,(x,y),tinta); alone=alone.filter(ImageFilter.GaussianBlur(S*0.06))
@@ -34,9 +34,8 @@ def icona(S, frac, raggio=None, dy=0.0):
     if raggio: out.putalpha(ImageChops.multiply(out.split()[-1],bg.split()[-1]))
     return out
 dest=sys.argv[2]
-icona(512,0.84,0.22).save(dest+'/any-512.png',optimize=False)
-icona(192,0.84,0.22).save(dest+'/any-192.png')
-icona(512,0.66).convert('RGB').save(dest+'/mask-512.png')
-icona(192,0.66).convert('RGB').save(dest+'/mask-192.png')
-icona(180,0.8).convert('RGB').save(dest+'/apple-180.png')
-icona(64,0.9,0.2).save(dest+'/fav-64.png')
+icona(512,0.92,0.22).save(dest+'/any-512.png',optimize=False)
+icona(192,0.92,0.22).save(dest+'/any-192.png')
+icona(512,0.7).convert('RGB').save(dest+'/mask-512.png')
+icona(192,0.7).convert('RGB').save(dest+'/mask-192.png')
+icona(180,0.88).convert('RGB').save(dest+'/apple-180.png')

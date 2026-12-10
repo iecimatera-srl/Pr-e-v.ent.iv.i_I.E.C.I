@@ -91,6 +91,45 @@ function avvia(box, opz){
   var alone = new T.Mesh(new T.PlaneGeometry(6.4, 4.4), new T.MeshBasicMaterial({map:new T.CanvasTexture(cv), transparent:true, depthWrite:false, blending:T.AdditiveBlending, opacity:0, toneMapped:false}));
   alone.position.z = -0.6; logo.add(alone);
 
+  // ---- il «world»: un pianeta stilizzato dietro il logo, con un'orbita che lo avvolge
+  // il pianeta e l'orbita seguono il galleggiare del logo ma non i giri: il logo ruota davanti al suo mondo
+  var PIANETA = opz.pianeta !== false, globo = null, orbita = null, satellite = null, mondo = new T.Group();
+  scene.add(mondo);
+  if (PIANETA){
+    var gMat = new T.ShaderMaterial({
+      uniforms:{t:{value:0}, acc:{value:0}},
+      extensions:{derivatives:true},
+      vertexShader:[
+        'varying vec3 vN; varying vec3 vP; varying vec3 vV;',
+        'void main(){ vP = position; vN = normalize(normalMatrix * normal);',
+        '  vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }'].join('\n'),
+      fragmentShader:[
+        'uniform float t; uniform float acc; varying vec3 vN; varying vec3 vP; varying vec3 vV;',
+        'float griglia(float v, float passo){ float g = v / passo; float d = abs(fract(g + 0.5) - 0.5) / max(fwidth(g), 1e-4); return 1.0 - min(d / 1.1, 1.0); }',
+        'void main(){',
+        '  vec3 p = normalize(vP); float lat = asin(clamp(p.y, -1.0, 1.0)); float lon = atan(p.z, p.x) + t * 0.12;',
+        '  float l = max(griglia(lat, 0.3927), griglia(lon, 0.3927));',
+        '  float eq = 1.0 - min(abs(lat) / max(fwidth(lat), 1e-4) / 1.6, 1.0);',
+        '  vec3 n = normalize(vN); float luce = clamp(dot(n, normalize(vec3(-0.45, 0.6, 0.65))), 0.0, 1.0);',
+        '  vec3 base = mix(vec3(0.015, 0.04, 0.11), vec3(0.06, 0.17, 0.4), luce);',
+        '  float bordo = pow(1.0 - clamp(dot(n, normalize(vV)), 0.0, 1.0), 2.2);',
+        '  vec3 c = base + (l * 0.5 + eq * 0.35) * vec3(0.25, 0.5, 1.0) * (0.45 + 0.55 * luce) + bordo * vec3(0.18, 0.42, 1.0) * 0.85;',
+        '  gl_FragColor = vec4(c, acc);',
+        '}'].join('\n'),
+      transparent:true
+    });
+    globo = new T.Mesh(new T.SphereGeometry(2.6, 72, 54), gMat);
+    globo.position.set(0, 0.35, -4.65); mondo.add(globo);
+    orbita = new T.Mesh(new T.TorusGeometry(2.75, 0.024, 10, 220), new T.MeshBasicMaterial({color:0x5b93ff, transparent:true, opacity:0, toneMapped:false}));
+    orbita.position.set(0, -0.18, -0.35); orbita.rotation.set(-1.1, 0.0, -0.2); mondo.add(orbita);
+    var sv = document.createElement('canvas'); sv.width = sv.height = 64;
+    var sx = sv.getContext('2d'), sg = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(0.25, 'rgba(150,200,255,0.8)'); sg.addColorStop(1, 'rgba(60,120,255,0)');
+    sx.fillStyle = sg; sx.fillRect(0, 0, 64, 64);
+    satellite = new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(sv), transparent:true, depthWrite:false, blending:T.AdditiveBlending, toneMapped:false, opacity:0}));
+    satellite.scale.set(0.42, 0.42, 1); orbita.add(satellite);
+  }
+
   // ---- la corrente: scintille che corrono lungo i bordi blu delle lettere
   var pos = [], lung = [], fase = [];
   var ZS = 0.1 + 0.125 + 0.012;
@@ -138,7 +177,8 @@ function avvia(box, opz){
     var pr = Math.min(DPR, Math.sqrt(3.5e6 / (W * H))); if (Math.abs(pr - renderer.getPixelRatio()) > 0.01) renderer.setPixelRatio(pr);
     renderer.setSize(W, H, false); cam.aspect = W / H;
     // il logo (4 × 2,6) deve stare tutto nell'inquadratura, con margine per quando gira
-    var vFov = cam.fov * Math.PI / 180, distH = (2.6 * 1.4) / (2 * Math.tan(vFov / 2)), distW = (4 * 1.32) / (2 * Math.tan(vFov / 2) * cam.aspect);
+    var LH = PIANETA ? 4.35 : 2.6 * 1.4, LW = PIANETA ? 5.95 : 4 * 1.32;
+    var vFov = cam.fov * Math.PI / 180, distH = LH / (2 * Math.tan(vFov / 2)), distW = LW / (2 * Math.tan(vFov / 2) * cam.aspect);
     cam.userData.d = Math.max(distH, distW);
     cam.updateProjectionMatrix();
   }
@@ -198,6 +238,15 @@ function avvia(box, opz){
     logo.rotation.x = (1 - ent) * 0.35 + gal * 0.06 * Math.sin(t * 0.33) + vy + giroX;
     logo.rotation.z = gal * 0.012 * Math.sin(t * 0.27);
     logo.position.y = gal * 0.05 * Math.sin(t * 0.8);
+    if (PIANETA){
+      mondo.position.y = logo.position.y; mondo.rotation.z = logo.rotation.z;
+      mondo.rotation.x = logo.rotation.x - giroX - vy * 0.7;
+      mondo.rotation.y = logo.rotation.y - giro - vx * 0.7;
+      globo.material.uniforms.t.value = t; globo.material.uniforms.acc.value = liscia(0.6, 2.0, I);
+      orbita.material.opacity = 0.85 * trac;
+      var an = t * 0.55; satellite.position.set(2.75 * Math.cos(an), 2.75 * Math.sin(an), 0);
+      satellite.material.opacity = opz.satellite === false ? 0 : liscia(1.8, 2.6, I);
+    }
     var d = cam.userData.d;
     cam.position.set(0, 0, d * (1 + (1 - ent) * 0.55));
     cam.lookAt(0, 0, 0);

@@ -244,7 +244,7 @@ function avvia(box, opz){
       mondo.rotation.x = logo.rotation.x - giroX - vy * 0.7;
       mondo.rotation.y = logo.rotation.y - giro - vx * 0.7;
       globo.material.uniforms.t.value = t; globo.material.uniforms.acc.value = liscia(0.6, 2.0, I);
-      orbita.material.opacity = 0.85 * trac;
+      orbita.material.opacity = opz.orbita === false ? 0 : 0.85 * trac;
       var an = t * 0.55; satellite.position.set(2.75 * Math.cos(an), 2.75 * Math.sin(an), 0);
       satellite.material.opacity = opz.satellite === false ? 0 : liscia(1.8, 2.6, I);
     }

@@ -1,6 +1,12 @@
+# Icone di IECI world dal logo 3D: Android, PC, iPhone, Windows (.ico) e scheda del browser.
+# 1. Rendi il logo con logo3d.js (fermo, sfondo trasparente): una volta con l'orbita e una senza (opzione orbita:false).
+# 2. python3 icone.py logo3d.png logo3d-senza-orbita.png cartella  -> any-*.png, mask-*.png, apple-180.png, icona.ico, fav.b64
+# Poi copia i file in statici/icone/.
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 import numpy as np, sys
-src=Image.open(sys.argv[1]).convert('RGBA'); src=src.crop(src.split()[-1].getbbox())
+def carica(p):
+    im=Image.open(p).convert('RGBA'); return im.crop(im.split()[-1].getbbox())
+src=None
 def sfondo(S, raggio=None):
     y,x=np.mgrid[0:S,0:S]/S
     # base notte con luce blu in alto a destra (come la testata di IECI world)
@@ -15,9 +21,10 @@ def sfondo(S, raggio=None):
         m=Image.new('L',(S*4,S*4),0); ImageDraw.Draw(m).rounded_rectangle([0,0,S*4-1,S*4-1],radius=int(raggio*S*4),fill=255)
         im.putalpha(m.resize((S,S),Image.LANCZOS))
     return im
-def icona(S, frac, raggio=None, dy=0.0):
+def icona(S, frac, raggio=None, dy=0.0, sorgente=None):
+    src_=sorgente or src
     bg=sfondo(S,raggio)
-    w=int(S*frac); h=int(src.height*w/src.width); lg=src.resize((w,h),Image.LANCZOS)
+    w=int(S*frac); h=int(src_.height*w/src_.width); lg=src_.resize((w,h),Image.LANCZOS)
     x=(S-w)//2; y=(S-h)//2+int(dy*S)
     # alone blu e ombra morbida (pianeta e logo arrivano già resi in 3D)
     a=lg.split()[-1]
@@ -33,9 +40,19 @@ def icona(S, frac, raggio=None, dy=0.0):
     out.alpha_composite(lg,(x,y))
     if raggio: out.putalpha(ImageChops.multiply(out.split()[-1],bg.split()[-1]))
     return out
-dest=sys.argv[2]
-icona(512,0.92,0.22).save(dest+'/any-512.png',optimize=False)
-icona(192,0.92,0.22).save(dest+'/any-192.png')
-icona(512,0.7).convert('RGB').save(dest+'/mask-512.png')
-icona(192,0.7).convert('RGB').save(dest+'/mask-192.png')
-icona(180,0.88).convert('RGB').save(dest+'/apple-180.png')
+
+if __name__=='__main__':
+    # uso: python3 icone.py logo3d.png logo3d-senza-orbita.png cartella
+    import base64, io, os
+    src=carica(sys.argv[1]); piccolo=carica(sys.argv[2]); dest=sys.argv[3]
+    icona(512,0.92,0.22).save(dest+'/any-512.png')
+    icona(192,0.92,0.22).save(dest+'/any-192.png')
+    icona(512,0.7).convert('RGB').save(dest+'/mask-512.png')
+    icona(192,0.7).convert('RGB').save(dest+'/mask-192.png')
+    icona(180,0.88).convert('RGB').save(dest+'/apple-180.png')
+    # icona di Windows (.ico): fino a 48 px senza orbita e con il logo più grande, così si legge anche piccola
+    misure=[256,128,64,48,32,24,16]
+    imm=[icona(s,0.92,0.22) if s>48 else icona(s*4,1.0,0.2,sorgente=piccolo).resize((s,s),Image.LANCZOS) for s in misure]
+    imm[0].save(dest+'/icona.ico',format='ICO',sizes=[(s,s) for s in misure],append_images=imm[1:])
+    # icona della scheda del browser (128 px)
+    b=io.BytesIO(); icona(128,0.92,0.22).save(b,'PNG'); open(dest+'/fav.b64','w').write(base64.b64encode(b.getvalue()).decode())

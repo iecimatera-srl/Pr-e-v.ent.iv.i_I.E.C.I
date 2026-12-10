@@ -1,0 +1,673 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Di.Co Guidata</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: tre colonne (passi, modulo, anteprima del documento). Sotto 860px una sola colonna con scheda Compila / Anteprima. */
+:root{
+  --bg:#EEF1F3; --surface:#FFFFFF; --field:#F7F9FA; --ink:#14202B; --muted:#5B6B79; --line:#D5DCE2;
+  --accent:#1B5FA8; --accent-ink:#FFFFFF; --accent-soft:#E2EDF9;
+  --warn-bg:#FFE9A3; --warn-ink:#4F3B00; --ok:#1F7A4D; --bad:#B3321F;
+  --paper:#FFFFFF; --paper-ink:#111111; --paper-line:#8C959C;
+  --f-display:'Barlow Semi Condensed','Arial Narrow',Arial,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E151C; --surface:#16202A; --field:#101921; --ink:#E6ECF1; --muted:#97A6B3; --line:#2A3846;
+  --accent:#6AA8F0; --accent-ink:#0B1722; --accent-soft:#1B2E44;
+  --warn-bg:#5A4600; --warn-ink:#FFE08A; --ok:#58C08A; --bad:#FF8A78; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E151C; --surface:#16202A; --field:#101921; --ink:#E6ECF1; --muted:#97A6B3; --line:#2A3846;
+  --accent:#6AA8F0; --accent-ink:#0B1722; --accent-soft:#1B2E44;
+  --warn-bg:#5A4600; --warn-ink:#FFE08A; --ok:#58C08A; --bad:#FF8A78; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:0 40px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:1480px;margin:0 auto}
+
+/* intestazione */
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font:700 30px/1 var(--f-display);letter-spacing:.01em;margin:0}
+.brand span{font:400 12px var(--f-mono);color:var(--muted)}
+.top-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meter{display:flex;align-items:center;gap:10px;font:500 12px var(--f-mono);color:var(--muted)}
+.meter i{display:block;width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.meter i b{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:8px 14px;font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad)}
+.btn.small{padding:5px 10px;font-size:13px}
+
+.banner{margin-top:16px;background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:14px}
+.banner .btn{background:transparent;border-color:currentColor;color:inherit}
+
+.drawer{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}
+.drawer h2{font:600 18px var(--f-display);margin:0 0 10px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plist li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.plist li.cur{border-color:var(--accent);background:var(--accent-soft)}
+.plist small{display:block;color:var(--muted)}
+.plist .row-actions{display:flex;gap:8px}
+
+.seg{display:none;margin-top:16px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);padding:10px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.work{display:grid;grid-template-columns:210px minmax(0,1fr) minmax(0,1.05fr);gap:24px;margin-top:20px;align-items:start}
+
+/* passi */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.steps button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:transparent;border-radius:6px;padding:9px 10px}
+.steps button:hover{background:var(--surface)}
+.steps button[aria-current="step"]{background:var(--surface);border-color:var(--line)}
+.steps .n{flex:none;width:24px;height:24px;border-radius:4px;border:1.5px solid var(--line);display:grid;place-items:center;font:500 12px var(--f-mono);color:var(--muted)}
+.steps .done .n{background:var(--ok);border-color:var(--ok);color:var(--accent-ink)}
+.steps [aria-current="step"] .n{border-color:var(--accent);color:var(--accent)}
+.steps .done[aria-current="step"] .n{color:var(--accent-ink)}
+.steps .t{display:block;font-weight:600;line-height:1.2}
+.steps .s{display:block;font-size:12px;color:var(--muted)}
+
+/* modulo */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+.stephead{margin-bottom:16px}
+.stephead .k{font:500 12px var(--f-mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.stephead h2{font:700 28px/1.1 var(--f-display);margin:4px 0 6px;text-wrap:balance}
+.stephead p{margin:0;color:var(--muted);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 14px}
+.wide{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0;border:0;padding:0;margin:0}
+.fld label,.fld legend{font-size:13px;font-weight:600;padding:0}
+.rq{color:var(--accent);font-style:normal;margin-left:3px}
+.fld input[type=text],.fld input[type=tel],.fld input[type=email],.fld input[type=date],.fld textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 11px;font-size:16px;min-width:0}
+.fld textarea{resize:vertical;min-height:84px}
+.fld input:focus,.fld textarea:focus{border-color:var(--accent)}
+.fld small,.note{color:var(--muted);font-size:12.5px}
+.sub{font:500 12px var(--f-mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:block;border:1px solid var(--line);background:var(--field);border-radius:6px;padding:7px 12px;font-size:14px}
+.chip input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.chip.sq span::before{content:"";display:inline-block;width:9px;height:9px;border:1.5px solid currentColor;margin-right:8px;border-radius:2px;vertical-align:0}
+.chip.sq input:checked+span::before{background:currentColor}
+.tick{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:12px 14px;cursor:pointer}
+.tick input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.tick b{display:block;font-weight:600}
+.tick small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.stack{display:grid;gap:10px}
+.indent{margin-left:30px;display:grid;gap:10px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.quick span{font-size:12.5px;color:var(--muted);margin-right:4px}
+.quick button{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:3px 10px;font:500 12px var(--f-mono)}
+.quick button:hover{border-color:var(--accent);color:var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--field)}
+.todo li span small{color:var(--muted);font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-right:8px}
+.allok{border:1px solid var(--ok);color:var(--ok);border-radius:8px;padding:12px 14px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+
+/* anteprima */
+.preview{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow:auto;min-width:0}
+.pv-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pv-bar h2{font:600 18px var(--f-display);margin:0}
+.paper{background:var(--paper);color:var(--paper-ink);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.08);padding:30px 32px;font-size:12.5px;line-height:1.5}
+.legend{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.miss{background:var(--warn-bg);color:var(--warn-ink);border-radius:2px;padding:0 3px}
+.doc .ref{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;color:#444}
+.doc h1{font:700 17px/1.25 var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0 0 14px}
+.doc h3{font:700 12px var(--f-body);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px}
+.doc p{margin:4px 0}
+.doc ul{list-style:none;margin:4px 0;padding:0}
+.doc li{margin:3px 0}
+.dt{width:100%;border-collapse:collapse;margin:4px 0 8px}
+.dt th,.dt td{border:1px solid var(--paper-line);padding:4px 8px;text-align:left;vertical-align:top;font-size:12.5px}
+.dt th{font-weight:600;width:34%}
+.sign th{width:auto;text-align:center;font-size:11.5px}
+.sign td{height:64px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:calc(100vw - 32px);z-index:5}
+
+@media (max-width:1100px){
+  .work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .steps{grid-column:1/-1;position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .steps li{flex:none}
+  .steps button{width:auto}
+  .steps .s{display:none}
+}
+@media (max-width:860px){
+  .seg{display:flex}
+  .work{grid-template-columns:minmax(0,1fr)}
+  .work[data-view="form"] .preview{display:none}
+  .work[data-view="doc"] .formcol{display:none}
+  .preview{position:static;max-height:none;overflow:visible}
+  .paper{padding:20px 16px}
+  .card{padding:16px}
+  .steps{grid-column:auto}
+  .work[data-view="doc"] .steps{display:none}
+}
+@media (prefers-reduced-motion:reduce){.meter i b{transition:none}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>Di.Co Guidata</h1><span>DM 37/08 · impianti elettrici</span></div>
+    <div class="top-actions">
+      <div class="meter" aria-live="polite"><i><b id="bar"></b></i><span id="count"></span></div>
+      <button class="btn" id="btnList" type="button" aria-expanded="false" aria-controls="drawer">Pratiche</button>
+      <button class="btn primary" id="btnNew" type="button">Nuova pratica</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden>
+    <span>Stai vedendo una pratica di esempio. Sostituisci i dati con i tuoi oppure riparti da zero.</span>
+    <button class="btn small" id="btnClear" type="button">Parti da zero</button>
+  </div>
+
+  <section class="drawer" id="drawer" hidden>
+    <h2>Pratiche salvate su questo dispositivo</h2>
+    <ul class="plist" id="plist"></ul>
+  </section>
+
+  <div class="seg" role="group" aria-label="Vista">
+    <button type="button" id="segForm" aria-pressed="true">Compila</button>
+    <button type="button" id="segDoc" aria-pressed="false">Anteprima</button>
+  </div>
+
+  <main class="work" id="work" data-view="form">
+    <ol class="steps" id="steps" aria-label="Passi della dichiarazione"></ol>
+    <section class="formcol"><div class="card" id="form"></div></section>
+    <aside class="preview">
+      <div class="pv-bar">
+        <h2>Documento</h2>
+        <div class="actions">
+          <button class="btn primary small" id="btnCopy" type="button">Copia per Word</button>
+          <button class="btn small" id="btnText" type="button">Copia testo</button>
+        </div>
+      </div>
+      <div class="paper"><div class="doc" id="doc"></div></div>
+      <p class="legend">Le voci evidenziate sono ancora da compilare. Nella copia diventano righe puntinate da completare a penna.</p>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+var LS={list:'dico.list.v2',imp:'dico.impresa.v2'};
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtDate(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''}
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function t(x){return (x==null?'':String(x)).trim()}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function merge(base,src){
+  if(!src||typeof src!=='object')return base;
+  Object.keys(base).forEach(function(k){
+    if(base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k])){base[k]=merge(base[k],src[k])}
+    else if(src[k]!==undefined){base[k]=src[k]}
+  });
+  return base;
+}
+
+var LET={
+  a:['Elettrico',"impianti di produzione, trasformazione, trasporto, distribuzione e utilizzazione dell'energia elettrica, impianti di protezione contro le scariche atmosferiche, nonché impianti per l'automazione di porte, cancelli e barriere"],
+  b:['Antenne ed elettronici','impianti radiotelevisivi, antenne e impianti elettronici in genere'],
+  c:['Riscaldamento e clima','impianti di riscaldamento, climatizzazione, condizionamento e refrigerazione, comprese le opere di evacuazione dei prodotti della combustione e delle condense e di ventilazione ed aerazione dei locali'],
+  d:['Idrico e sanitario','impianti idrici e sanitari di qualsiasi natura o specie'],
+  e:['Gas','impianti per la distribuzione e l\'utilizzazione di gas di qualsiasi tipo, comprese le opere di evacuazione dei prodotti della combustione e ventilazione ed aerazione dei locali'],
+  f:['Sollevamento','impianti di sollevamento di persone o di cose per mezzo di ascensori, montacarichi, scale mobili e impianti simili'],
+  g:['Antincendio','impianti di protezione antincendio']
+};
+var INTERV=[['nuovo','Nuovo impianto'],['trasf','Trasformazione'],['ampl','Ampliamento'],['manst','Manutenzione straordinaria'],['altro','Altro']];
+var USO=[['industriale','Industriale'],['civile','Civile'],['commercio','Commercio'],['altri','Altri usi']];
+var NORME=['CEI 64-8','CEI 0-21','CEI 81-10','CEI 64-12','CEI 64-14','CEI 64-50','CEI 11-20'];
+var STEPS=[
+  ['impresa','Impresa','Chi esegue'],
+  ['committente','Committente','Per chi'],
+  ['impianto','Impianto','Dove e cosa'],
+  ['dich','Dichiarazione','Regola dell\'arte'],
+  ['allegati','Allegati','Documenti a corredo'],
+  ['firma','Firma e controllo','Verifica e copia']
+];
+
+function emptyImpresa(){return {nome:'',titolare:'',settore:'impianti elettrici',sede:'',tel:'',email:'',piva:'',cciaa_prov:'',cciaa_n:'',albo_prov:'',albo_n:'',rt:''}}
+function blank(imp){return {
+  id:uid(),isSample:false,updated:0,
+  impresa:imp||emptyImpresa(),
+  committente:{nome:'',cf:'',indirizzo:''},
+  impianto:{descrizione:'',lettere:['a'],interventi:[],altro:'',indirizzo:'',scala:'',piano:'',interno:'',catasto:'',proprietario:'',uso:'',uso_altro:'',potenza:'',sistema:''},
+  dich:{progetto:false,progettista:'',norma:false,norme:'',materiali:false,verifiche:false},
+  allegati:{progetto:false,progetto_note:'',relazione:false,schema:false,precedenti:false,precedenti_note:'',riconoscimento:false,opt_terra:false,opt_prove:false,opt_cert:false,opt_altro:false,opt_altro_note:''},
+  firma:{luogo:'',data:today()}
+}}
+function sample(){
+  var s=blank();
+  s.isSample=true;
+  s.impresa={nome:'Rossi Impianti Elettrici S.r.l.',titolare:'Marco Rossi',settore:'impianti elettrici',sede:'Via Garibaldi 15, 40100 Bologna (BO)',tel:'051 000 0000',email:'info@esempio.it',piva:'01234567890',cciaa_prov:'Bologna',cciaa_n:'BO-123456',albo_prov:'Bologna',albo_n:'4321',rt:'Marco Rossi'};
+  s.committente={nome:'Anna Bianchi',cf:'BNCNNA80A41A944X',indirizzo:'Via dei Mille 8, 40100 Bologna (BO)'};
+  s.impianto={descrizione:'Impianto elettrico di distribuzione e utilizzazione: quadro generale, linee FM e illuminazione, impianto di terra',lettere:['a'],interventi:['trasf'],altro:'',indirizzo:'Via dei Mille 8, Bologna (BO)',scala:'A',piano:'2',interno:'5',catasto:'',proprietario:'Anna Bianchi',uso:'civile',uso_altro:'',potenza:'3',sistema:'TT, monofase 230 V'};
+  s.dich={progetto:true,progettista:'Marco Rossi, responsabile tecnico dell\'impresa',norma:true,norme:'CEI 64-8, CEI 64-14',materiali:true,verifiche:true};
+  s.allegati.progetto=true;s.allegati.progetto_note='Progetto del 02/10/2026';
+  s.allegati.relazione=true;s.allegati.schema=true;s.allegati.precedenti=true;s.allegati.precedenti_note='nessuna';s.allegati.riconoscimento=true;
+  s.firma={luogo:'Bologna',data:today()};
+  return s;
+}
+
+var S=null, step=0;
+
+/* caricamento */
+(function init(){
+  var L=lsGet(LS.list);
+  if(L&&L.items&&L.items.length){
+    var it=L.items.filter(function(x){return x.id===L.current})[0]||L.items[0];
+    S=merge(blank(),it.state);S.id=it.id;S.isSample=!!it.state.isSample;
+  } else { S=sample(); }
+})();
+
+function get(p){return p.split('.').reduce(function(o,k){return o&&o[k]},S)}
+function set(p,v){var ks=p.split('.'),o=S;while(ks.length>1)o=o[ks.shift()];o[ks[0]]=v}
+
+/* controlli di completezza */
+function checks(){
+  var s=S,c=[];
+  function add(st,label,ok){c.push({step:st,label:label,ok:!!ok})}
+  add('impresa','Titolare o legale rappresentante',t(s.impresa.titolare));
+  add('impresa','Ragione sociale',t(s.impresa.nome));
+  add('impresa','Sede',t(s.impresa.sede));
+  add('impresa','Partita IVA',t(s.impresa.piva));
+  add('impresa','Iscrizione CCIAA o Albo artigiani',t(s.impresa.cciaa_n)||t(s.impresa.albo_n));
+  add('impresa','Responsabile tecnico',t(s.impresa.rt));
+  add('committente','Nome del committente',t(s.committente.nome));
+  add('impianto','Descrizione dell\'impianto',t(s.impianto.descrizione));
+  add('impianto','Tipologia di impianto',s.impianto.lettere.length);
+  add('impianto','Tipo di intervento',s.impianto.interventi.length&&(s.impianto.interventi.indexOf('altro')<0||t(s.impianto.altro)));
+  add('impianto','Indirizzo dell\'impianto',t(s.impianto.indirizzo));
+  add('impianto','Proprietario dei locali',t(s.impianto.proprietario));
+  add('impianto','Uso dell\'edificio',s.impianto.uso&&(s.impianto.uso!=='altri'||t(s.impianto.uso_altro)));
+  add('dich','Progetto rispettato, con nome del progettista',s.dich.progetto&&t(s.dich.progettista));
+  add('dich','Norme tecniche seguite, elencate',s.dich.norma&&t(s.dich.norme));
+  add('dich','Componenti e materiali adatti',s.dich.materiali);
+  add('dich','Verifiche eseguite con esito positivo',s.dich.verifiche);
+  add('allegati','Allegato: progetto',s.allegati.progetto);
+  add('allegati','Allegato: relazione sui materiali',s.allegati.relazione);
+  add('allegati','Allegato: schema dell\'impianto',s.allegati.schema);
+  add('allegati','Allegato: dichiarazioni precedenti',s.allegati.precedenti);
+  add('allegati','Allegato: certificato requisiti tecnico-professionali',s.allegati.riconoscimento);
+  add('firma','Luogo e data',t(s.firma.luogo)&&t(s.firma.data));
+  return c;
+}
+
+/* componenti del modulo */
+function idOf(p){return 'f_'+p.replace(/\./g,'_')}
+function inp(p,label,o){o=o||{};var id=idOf(p);
+  var ctl=o.area?'<textarea id="'+id+'" data-path="'+p+'" rows="3" placeholder="'+esc(o.ph||'')+'">'+esc(get(p))+'</textarea>'
+    :'<input id="'+id+'" data-path="'+p+'" type="'+(o.type||'text')+'" value="'+esc(get(p))+'" placeholder="'+esc(o.ph||'')+'" autocomplete="off"'+(o.inputmode?' inputmode="'+o.inputmode+'"':'')+'>';
+  return '<div class="fld'+(o.wide?' wide':'')+'"><label for="'+id+'">'+label+(o.req?'<i class="rq" title="Obbligatorio">*</i>':'')+'</label>'+ctl+(o.hint?'<small>'+o.hint+'</small>':'')+'</div>';
+}
+function radios(p,label,opts,o){o=o||{};
+  return '<fieldset class="fld wide"><legend>'+label+(o.req?'<i class="rq">*</i>':'')+'</legend><div class="chips">'+opts.map(function(x){
+    return '<label class="chip"><input type="radio" id="r_'+p.replace(/\./g,'_')+'_'+x[0]+'" name="'+p+'" data-path="'+p+'" value="'+x[0]+'"'+(get(p)===x[0]?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>'+(o.hint?'<small>'+o.hint+'</small>':'')+'</fieldset>';
+}
+function multis(p,label,opts,o){o=o||{};var cur=get(p);
+  return '<fieldset class="fld wide"><legend>'+label+(o.req?'<i class="rq">*</i>':'')+'</legend><div class="chips">'+opts.map(function(x){
+    return '<label class="chip sq"><input type="checkbox" id="m_'+p.replace(/\./g,'_')+'_'+x[0]+'" data-arr="'+p+'" value="'+x[0]+'"'+(cur.indexOf(x[0])>=0?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>'+(o.hint?'<small>'+o.hint+'</small>':'')+'</fieldset>';
+}
+function tick(p,title,sub){var id='t_'+p.replace(/\./g,'_');
+  return '<label class="tick" for="'+id+'"><input type="checkbox" id="'+id+'" data-bool="'+p+'"'+(get(p)?' checked':'')+'><span><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></label>';
+}
+
+/* passi */
+function viewStep(){
+  var s=S,h='';
+  if(step===0){
+    h='<div class="grid">'+
+      inp('impresa.titolare','Titolare o legale rappresentante',{req:1,ph:'Nome e cognome'})+
+      inp('impresa.nome','Ragione sociale',{req:1})+
+      inp('impresa.sede','Sede',{req:1,wide:1,ph:'Via, n., CAP, Comune (Prov.)'})+
+      inp('impresa.tel','Telefono',{type:'tel'})+
+      inp('impresa.email','E-mail o PEC',{type:'email'})+
+      inp('impresa.piva','Partita IVA',{req:1,inputmode:'numeric'})+
+      inp('impresa.rt','Responsabile tecnico',{req:1})+
+      inp('impresa.settore','Operante nel settore',{wide:1})+
+      '<div class="sub wide">Iscrizioni (basta una delle due)</div>'+
+      inp('impresa.cciaa_prov','Registro Imprese, CCIAA di')+
+      inp('impresa.cciaa_n','Numero REA')+
+      inp('impresa.albo_prov','Albo Imprese Artigiane di')+
+      inp('impresa.albo_n','Numero Albo')+
+      '</div><p class="note" style="margin-top:14px">I dati dell\'impresa restano salvati su questo dispositivo e compaiono già compilati nelle pratiche successive.</p>';
+  } else if(step===1){
+    h='<div class="grid">'+
+      inp('committente.nome','Impianto commissionato da',{req:1,wide:1,ph:'Nome e cognome o ragione sociale'})+
+      inp('committente.cf','Codice fiscale o P.IVA')+
+      inp('committente.indirizzo','Residenza o sede',{ph:'Via, n., CAP, Comune (Prov.)'})+
+      '</div>';
+  } else if(step===2){
+    var il=s.impianto.interventi;
+    h='<div class="grid">'+
+      multis('impianto.lettere','Tipologia (art. 1, comma 2)',Object.keys(LET).map(function(k){return [k,k.toUpperCase()+' · '+LET[k][0]]}),{req:1,hint:'Per un impianto elettrico scegli solo A.'})+
+      inp('impianto.descrizione','Impianto eseguito, in breve',{area:1,wide:1,req:1,ph:'Es. quadro generale, linee FM e luce, impianto di terra'})+
+      multis('impianto.interventi','Tipo di intervento',INTERV,{req:1})+
+      (il.indexOf('altro')>=0?inp('impianto.altro','Altro intervento, specifica',{wide:1,req:1}):'')+
+      '<div class="sub wide">Dove si trova</div>'+
+      inp('impianto.indirizzo','Locali siti in',{wide:1,req:1,ph:'Via, n., Comune (Prov.)'})+
+      inp('impianto.scala','Scala')+inp('impianto.piano','Piano')+inp('impianto.interno','Interno')+
+      inp('impianto.catasto','Dati catastali',{ph:'Foglio, particella, sub'})+
+      inp('impianto.proprietario','Di proprietà di',{wide:1,req:1})+
+      radios('impianto.uso','Edificio adibito a uso',USO,{req:1})+
+      (s.impianto.uso==='altri'?inp('impianto.uso_altro','Altro uso, specifica',{wide:1,req:1}):'')+
+      '<div class="sub wide">Dati tecnici (facoltativi)</div>'+
+      inp('impianto.potenza','Potenza impegnata (kW)',{inputmode:'decimal'})+
+      inp('impianto.sistema','Sistema di distribuzione',{ph:'Es. TT, monofase 230 V'})+
+      '</div>';
+  } else if(step===3){
+    h='<p class="note" style="margin:0 0 12px">Spunta quello che hai fatto. Sono i quattro punti della dichiarazione sulla regola dell\'arte (art. 6).</p><div class="stack">'+
+      tick('dich.progetto','Ho rispettato il progetto','Redatto ai sensi dell\'art. 5.')+
+      (s.dich.progetto?'<div class="indent">'+inp('dich.progettista','Progetto redatto da',{req:1,ph:'Nome, cognome, albo o qualifica'})+'</div>':'')+
+      tick('dich.norma','Ho seguito la norma tecnica applicabile','Elenca le norme e indica edizione e varianti.')+
+      (s.dich.norma?'<div class="indent">'+inp('dich.norme','Norme seguite',{area:1,req:1,ph:'Es. CEI 64-8, edizione e varianti'})+
+        '<div class="quick"><span>Aggiungi:</span>'+NORME.map(function(n){return '<button type="button" data-norm="'+n+'">'+n+'</button>'}).join('')+'</div></div>':'')+
+      tick('dich.materiali','Ho installato componenti e materiali adatti al luogo','Artt. 5 e 6.')+
+      tick('dich.verifiche','Ho controllato l\'impianto con esito positivo','Verifiche di sicurezza e funzionalità richieste da norme e leggi.')+
+      '</div>';
+  } else if(step===4){
+    var a=s.allegati;
+    h='<div class="stack"><div class="sub" style="border:0;padding:0;margin:0">Obbligatori</div>'+
+      tick('allegati.progetto','Progetto','Se non serve un professionista, può redigerlo il responsabile tecnico dell\'impresa (art. 5).')+
+      (a.progetto?'<div class="indent">'+inp('allegati.progetto_note','Estremi del progetto',{ph:'Data, numero o redattore'})+'</div>':'')+
+      tick('allegati.relazione','Relazione con la tipologia dei materiali','Marca, modello e caratteristiche dei componenti principali.')+
+      tick('allegati.schema','Schema dell\'impianto realizzato')+
+      tick('allegati.precedenti','Riferimento a dichiarazioni precedenti o parziali','Se non ce ne sono, scrivi «nessuna».')+
+      (a.precedenti?'<div class="indent">'+inp('allegati.precedenti_note','Estremi',{ph:'nessuna'})+'</div>':'')+
+      tick('allegati.riconoscimento','Copia del certificato di riconoscimento dei requisiti tecnico-professionali','Visura camerale o iscrizione all\'Albo.')+
+      '<div class="sub" style="margin-top:6px">Facoltativi</div>'+
+      tick('allegati.opt_terra','Verifica dell\'impianto di terra e dell\'isolamento')+
+      tick('allegati.opt_prove','Prove di continuità e differenziali')+
+      tick('allegati.opt_cert','Certificazioni dei componenti','Quadri, interruttori, cavi.')+
+      tick('allegati.opt_altro','Altro')+
+      (a.opt_altro?'<div class="indent">'+inp('allegati.opt_altro_note','Specifica')+'</div>':'')+
+      '</div>';
+  } else {
+    var miss=checks().filter(function(c){return !c.ok});
+    h='<div class="grid">'+inp('firma.luogo','Luogo',{req:1})+inp('firma.data','Data',{type:'date',req:1})+'</div>'+
+      '<div class="sub" style="margin-top:18px;margin-bottom:10px">Controllo finale</div>'+
+      (miss.length?'<ul class="todo">'+miss.map(function(m){var i=STEPS.map(function(x){return x[0]}).indexOf(m.step);
+        return '<li><span><small>'+STEPS[i][1]+'</small>'+m.label+'</span><button class="btn small" type="button" data-go="'+i+'">Vai</button></li>'}).join('')+'</ul>'
+        :'<div class="allok">Tutte le voci sono compilate.</div>')+
+      '<div class="sub" style="margin-top:18px;margin-bottom:10px">Consegna</div>'+
+      '<div class="actions"><button class="btn primary" type="button" data-act="copy">Copia per Word</button><button class="btn" type="button" data-act="text">Copia testo</button></div>'+
+      '<p class="note" style="margin-top:12px">Incolla in Word o Google Docs, controlla e salva in PDF. La dichiarazione si consegna al committente a fine lavori, con gli allegati obbligatori (art. 7). Verifica con il tuo Comune se serve depositarne copia.</p>';
+  }
+  var info=[
+    'Dati di chi firma la dichiarazione.',
+    'Chi ha commissionato i lavori.',
+    'Cosa hai realizzato e dove.',
+    'Le quattro dichiarazioni sulla regola dell\'arte.',
+    'I documenti da consegnare insieme alla dichiarazione.',
+    'Completa luogo e data, poi copia il documento.'][step];
+  var nav='<div class="nav">'+(step>0?'<button class="btn" type="button" data-go="'+(step-1)+'">Indietro</button>':'<span></span>')+(step<STEPS.length-1?'<button class="btn primary" type="button" data-go="'+(step+1)+'">Avanti</button>':'<span></span>')+'</div>';
+  return '<div class="stephead"><div class="k">Passo '+(step+1)+' di '+STEPS.length+'</div><h2>'+STEPS[step][1]+'</h2><p>'+info+'</p></div>'+h+nav;
+}
+
+/* documento */
+function M(v){v=t(v);return v?esc(v):'<span class="miss">…………</span>'}
+function box(on){return on?'☒':'☐'}
+function row(l,v){return '<tr><th>'+l+'</th><td>'+v+'</td></tr>'}
+function docHTML(){
+  var s=S,i=s.impresa,c=s.committente,p=s.impianto,d=s.dich,a=s.allegati,f=s.firma;
+  var iscr=M(i.cciaa_prov)+' n. '+M(i.cciaa_n);
+  var h='<p class="ref">Allegato I · art. 7 del Decreto 22 gennaio 2008, n. 37</p>'+
+  '<h1>Dichiarazione di conformità dell\'impianto realizzato nel rispetto della regola dell\'arte</h1>'+
+  '<h3>Impresa installatrice</h3><table class="dt">'+
+    row('Il sottoscritto',M(i.titolare)+', titolare o legale rappresentante')+
+    row('Impresa',M(i.nome))+
+    row('Settore',M(i.settore))+
+    row('Sede',M(i.sede))+
+    row('Telefono ed e-mail',(t(i.tel)||t(i.email)?esc(t(i.tel))+(t(i.tel)&&t(i.email)?' · ':'')+esc(t(i.email)):'<span class="miss">…………</span>'))+
+    row('Partita IVA',M(i.piva))+
+    row('Registro Imprese, CCIAA di',iscr)+
+    (t(i.albo_n)||t(i.albo_prov)?row('Albo Imprese Artigiane di',M(i.albo_prov)+' n. '+M(i.albo_n)):'')+
+    row('Responsabile tecnico',M(i.rt))+
+  '</table>'+
+  '<h3>Impianto realizzato</h3><table class="dt">'+
+    row('Commissionato da',M(c.nome)+(t(c.cf)?' · '+esc(t(c.cf)):'')+(t(c.indirizzo)?'<br>'+esc(t(c.indirizzo)):''))+
+    row('Impianto eseguito',M(p.descrizione))+
+    row('Inteso come',INTERV.map(function(x){return box(p.interventi.indexOf(x[0])>=0)+' '+x[1].toLowerCase()+(x[0]==='altro'&&p.interventi.indexOf('altro')>=0?': '+M(p.altro):'')}).join('<br>'))+
+    row('Installato nei locali siti in',M(p.indirizzo))+
+    row('Scala · piano · interno',[p.scala,p.piano,p.interno].map(function(x){return t(x)?esc(t(x)):'—'}).join(' · '))+
+    (t(p.catasto)?row('Dati catastali',esc(t(p.catasto))):'')+
+    row('Di proprietà di',M(p.proprietario))+
+    row('Edificio adibito a uso',USO.map(function(x){return box(p.uso===x[0])+' '+x[1].toLowerCase()+(x[0]==='altri'&&p.uso==='altri'?': '+M(p.uso_altro):'')}).join('<br>'))+
+    (t(p.potenza)?row('Potenza impegnata',esc(t(p.potenza))+' kW'):'')+
+    (t(p.sistema)?row('Sistema di distribuzione',esc(t(p.sistema))):'')+
+  '</table>'+
+  '<h3>Tipologia (art. 1, comma 2, DM 37/08)</h3><ul>'+
+    Object.keys(LET).filter(function(k){return p.lettere.indexOf(k)>=0}).map(function(k){return '<li>'+box(true)+' '+k+') '+esc(LET[k][1])+'</li>'}).join('')+
+    (p.lettere.length?'':'<li><span class="miss">…………</span></li>')+
+  '</ul>'+
+  '<h3>Dichiara</h3>'+
+  '<p>Sotto la propria personale responsabilità, che l\'impianto è stato realizzato in modo conforme alla regola dell\'arte, secondo quanto previsto dall\'art. 6, tenuto conto delle condizioni di esercizio e degli usi prevedibili, in particolare:</p><ul>'+
+    '<li>'+box(d.progetto)+' rispettato il progetto redatto ai sensi dell\'art. 5 da '+(d.progetto?M(d.progettista):'…………')+'</li>'+
+    '<li>'+box(d.norma)+' seguito la norma tecnica applicabile all\'impiego: '+(d.norma?M(d.norme):'…………')+'</li>'+
+    '<li>'+box(d.materiali)+' installato componenti e materiali adatti al luogo di installazione (artt. 5 e 6)</li>'+
+    '<li>'+box(d.verifiche)+' controllato l\'impianto ai fini della sicurezza e della funzionalità con esito positivo, avendo eseguito le verifiche richieste dalle norme e dalle disposizioni di legge</li>'+
+  '</ul>'+
+  '<h3>Allegati obbligatori</h3><ul>'+
+    '<li>'+box(a.progetto)+' progetto (artt. 5 e 7)'+(a.progetto&&t(a.progetto_note)?': '+esc(t(a.progetto_note)):'')+'</li>'+
+    '<li>'+box(a.relazione)+' relazione con tipologie dei materiali utilizzati</li>'+
+    '<li>'+box(a.schema)+' schema di impianto realizzato</li>'+
+    '<li>'+box(a.precedenti)+' riferimento a dichiarazioni di conformità precedenti o parziali già esistenti'+(a.precedenti&&t(a.precedenti_note)?': '+esc(t(a.precedenti_note)):'')+'</li>'+
+    '<li>'+box(a.riconoscimento)+' copia del certificato di riconoscimento dei requisiti tecnico-professionali</li>'+
+  '</ul>'+
+  (a.opt_terra||a.opt_prove||a.opt_cert||a.opt_altro?'<h3>Allegati facoltativi</h3><ul>'+
+    (a.opt_terra?'<li>☒ verifica dell\'impianto di terra e dell\'isolamento</li>':'')+
+    (a.opt_prove?'<li>☒ prove di continuità e differenziali</li>':'')+
+    (a.opt_cert?'<li>☒ certificazioni dei componenti</li>':'')+
+    (a.opt_altro?'<li>☒ '+(t(a.opt_altro_note)?esc(t(a.opt_altro_note)):'altro')+'</li>':'')+'</ul>':'')+
+  '<p style="margin-top:12px">Il sottoscritto declina ogni responsabilità per sinistri a persone o a cose derivanti da manomissioni dell\'impianto da parte di terzi ovvero da carenze di manutenzione o riparazioni eseguite da terzi.</p>'+
+  '<table class="dt sign" style="margin-top:12px"><tr><th>Data e luogo</th><th>Il responsabile tecnico<br>(timbro e firma)</th><th>Il dichiarante<br>(timbro e firma)</th></tr>'+
+  '<tr><td>'+M(fmtDate(f.data))+'<br>'+M(f.luogo)+'</td><td>'+esc(t(i.rt))+'</td><td>'+esc(t(i.titolare))+'</td></tr></table>';
+  return h;
+}
+
+/* disegno */
+var $=function(id){return document.getElementById(id)};
+function renderForm(){
+  var ae=document.activeElement,fid=ae&&ae.id;
+  $('form').innerHTML=viewStep();
+  if(fid){var n=$(fid);if(n&&n!==ae){try{n.focus({preventScroll:true})}catch(e){}}}
+}
+function renderSteps(){
+  var c=checks();
+  $('steps').innerHTML=STEPS.map(function(st,i){
+    var mine=c.filter(function(x){return x.step===st[0]});
+    var done=mine.length&&mine.every(function(x){return x.ok});
+    if(st[0]==='firma'){done=c.every(function(x){return x.ok})}
+    return '<li><button type="button" data-go="'+i+'" class="'+(done?'done':'')+'"'+(i===step?' aria-current="step"':'')+'><span class="n">'+(done?'✓':(i+1))+'</span><span><span class="t">'+st[1]+'</span><span class="s">'+st[2]+'</span></span></button></li>';
+  }).join('');
+}
+function renderMeter(){
+  var c=checks(),ok=c.filter(function(x){return x.ok}).length;
+  $('bar').style.width=Math.round(ok/c.length*100)+'%';
+  $('count').textContent=ok+' di '+c.length+' voci';
+}
+function renderDoc(){$('doc').innerHTML=docHTML()}
+function renderBanner(){$('banner').hidden=!S.isSample}
+function refresh(){renderDoc();renderSteps();renderMeter();renderBanner();save()}
+function renderAll(){renderForm();refresh()}
+function goto(i){step=i;renderForm();renderSteps();var w=$('work');if(w.dataset.view==='doc'){setView('form')}window.scrollTo({top:0})}
+
+/* salvataggio */
+var tm;
+function save(){clearTimeout(tm);tm=setTimeout(persist,300)}
+function persist(){
+  S.updated=Date.now();
+  var L=lsGet(LS.list)||{items:[]};
+  var e={id:S.id,updated:S.updated,state:S},k=-1;
+  L.items.forEach(function(x,i){if(x.id===S.id)k=i});
+  if(k>=0)L.items[k]=e;else L.items.unshift(e);
+  L.current=S.id;lsSet(LS.list,L);
+  if(!S.isSample)lsSet(LS.imp,S.impresa);
+}
+
+/* pratiche */
+function renderList(){
+  var L=lsGet(LS.list)||{items:[]};
+  var items=L.items.slice().sort(function(a,b){return b.updated-a.updated});
+  $('plist').innerHTML=items.length?items.map(function(it){
+    var st=it.state,nm=t(st.committente&&st.committente.nome)||'Senza nome',ad=t(st.impianto&&st.impianto.indirizzo);
+    var d=new Date(it.updated||Date.now());
+    return '<li class="'+(it.id===S.id?'cur':'')+'"><span><b>'+esc(nm)+'</b>'+(st.isSample?' <small>esempio</small>':'')+'<small>'+esc(ad||'Indirizzo non indicato')+' · '+d.toLocaleDateString('it-IT')+'</small></span><span class="row-actions"><button class="btn small" type="button" data-open="'+it.id+'">Apri</button><button class="btn small danger" type="button" data-del="'+it.id+'">Elimina</button></span></li>';
+  }).join(''):'<li><span>Nessuna pratica salvata.</span></li>';
+}
+var pendingDel=null;
+function newPratica(){
+  persist();
+  var imp=S.isSample?emptyImpresa():clone(S.impresa);
+  S=blank(imp);
+  var c=checks().filter(function(x){return x.step==='impresa'&&!x.ok});
+  step=c.length?0:1;
+  renderAll();$('drawer').hidden=true;$('btnList').setAttribute('aria-expanded','false');
+  toast('Nuova pratica. I dati dell\'impresa sono già inseriti.');
+  window.scrollTo({top:0});
+}
+
+/* viste e messaggi */
+function setView(v){$('work').dataset.view=v;$('segForm').setAttribute('aria-pressed',v==='form');$('segDoc').setAttribute('aria-pressed',v==='doc')}
+var tt;
+function toast(m){var n=$('toast');n.textContent=m;n.hidden=false;clearTimeout(tt);tt=setTimeout(function(){n.hidden=true},3200)}
+
+/* copia */
+function buildCopy(){
+  var src=$('doc'),cl=src.cloneNode(true);
+  var o=src.querySelectorAll('*'),c=cl.querySelectorAll('*');
+  var sides=['Top','Right','Bottom','Left'];
+  for(var i=0;i<o.length;i++){
+    var el=c[i],cs=getComputedStyle(o[i]);
+    if(o[i].classList.contains('miss')){el.className='';el.textContent='…………';continue}
+    var st='font-size:'+cs.fontSize+';font-weight:'+cs.fontWeight+';text-align:'+cs.textAlign+';margin:'+cs.marginTop+' 0 '+cs.marginBottom+';';
+    if(cs.textTransform!=='none')st+='text-transform:'+cs.textTransform+';';
+    var tg=o[i].tagName;
+    if(tg==='TD'||tg==='TH'){
+      sides.forEach(function(sd){st+='border-'+sd.toLowerCase()+':'+cs['border'+sd+'Width']+' solid #555;'});
+      st+='padding:'+cs.paddingTop+' '+cs.paddingRight+';vertical-align:top;';
+      var tw=o[i].closest('table').getBoundingClientRect().width||1;
+      st+='width:'+(o[i].getBoundingClientRect().width/tw*100).toFixed(1)+'%;';
+      if(tg==='TD'&&o[i].parentNode.parentNode.rows&&o[i].closest('.sign'))st+='height:64px;';
+    }
+    if(tg==='TABLE')st+='width:100%;border-collapse:collapse;';
+    if(tg==='UL')st+='list-style:none;padding:0;';
+    el.setAttribute('style',st);
+  }
+  var html='<div style="font-family:Arial,Helvetica,sans-serif;color:#000">'+cl.innerHTML+'</div>';
+  var out=[];
+  cl.childNodes.forEach(function(n){
+    if(n.nodeType!==1)return;
+    if(n.tagName==='TABLE'){n.querySelectorAll('tr').forEach(function(tr){var cells=[].slice.call(tr.children).map(function(td){return td.textContent.trim().replace(/\s+/g,' ')});out.push(cells.join(cells.length>2?' | ':': '))});out.push('')}
+    else if(n.tagName==='UL'){n.querySelectorAll('li').forEach(function(li){out.push('  '+li.textContent.trim())});out.push('')}
+    else if(n.tagName==='H3'){out.push(n.textContent.trim().toUpperCase())}
+    else{out.push(n.textContent.trim());if(n.tagName==='H1')out.push('')}
+  });
+  return {html:html,text:out.join('\n').replace(/\n{3,}/g,'\n\n')};
+}
+function selectDoc(){
+  var r=document.createRange();r.selectNodeContents($('doc'));
+  var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  return ok;
+}
+function copyRich(){
+  var b=buildCopy();
+  if(navigator.clipboard&&window.ClipboardItem){
+    navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([b.html],{type:'text/html'}),'text/plain':new Blob([b.text],{type:'text/plain'})})])
+      .then(function(){toast('Copiato. Incolla in Word o Google Docs.')})
+      .catch(function(){fallbackRich()});
+  } else fallbackRich();
+}
+function fallbackRich(){
+  if($('work').dataset.view!=='doc'&&window.innerWidth<=860)setView('doc');
+  var ok=selectDoc();
+  toast(ok?'Copiato. Le voci evidenziate restano da compilare.':'Documento selezionato. Premi Ctrl+C (o Cmd+C) per copiarlo.');
+}
+function copyText(){
+  var b=buildCopy();
+  function fb(){var ta=document.createElement('textarea');ta.value=b.text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);toast(ok?'Testo copiato.':'Copia non riuscita. Usa «Copia per Word».')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(b.text).then(function(){toast('Testo copiato.')}).catch(fb)}else fb();
+}
+
+/* eventi */
+var form=$('form');
+form.addEventListener('input',function(e){
+  var x=e.target,p=x.dataset&&x.dataset.path;
+  if(!p||x.type==='radio')return;
+  set(p,x.value);
+  refresh();
+});
+form.addEventListener('change',function(e){
+  var x=e.target;
+  if(x.dataset.path&&x.type==='radio'){set(x.dataset.path,x.value);renderForm();refresh();return}
+  if(x.dataset.arr){
+    var arr=get(x.dataset.arr),i=arr.indexOf(x.value);
+    if(x.checked&&i<0)arr.push(x.value);if(!x.checked&&i>=0)arr.splice(i,1);
+    renderForm();refresh();return}
+  if(x.dataset.bool){set(x.dataset.bool,x.checked);renderForm();refresh()}
+});
+form.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go!==undefined){goto(+b.dataset.go)}
+  else if(b.dataset.norm){
+    var cur=t(S.dich.norme);
+    if(cur.toLowerCase().indexOf(b.dataset.norm.toLowerCase())<0){S.dich.norme=cur?cur+', '+b.dataset.norm:b.dataset.norm}
+    $('f_dich_norme').value=S.dich.norme;refresh();
+  }
+  else if(b.dataset.act==='copy')copyRich();
+  else if(b.dataset.act==='text')copyText();
+});
+$('steps').addEventListener('click',function(e){var b=e.target.closest('button');if(b)goto(+b.dataset.go)});
+$('btnCopy').addEventListener('click',copyRich);
+$('btnText').addEventListener('click',copyText);
+$('btnNew').addEventListener('click',newPratica);
+$('btnList').addEventListener('click',function(){
+  var d=$('drawer'),open=d.hidden;
+  if(open){persist();renderList()}
+  d.hidden=!open;this.setAttribute('aria-expanded',open);
+});
+$('plist').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var L=lsGet(LS.list)||{items:[]};
+  if(b.dataset.open){
+    var it=L.items.filter(function(x){return x.id===b.dataset.open})[0];if(!it)return;
+    persist();S=merge(blank(),it.state);S.id=it.id;S.isSample=!!it.state.isSample;step=0;
+    renderAll();renderList();toast('Pratica aperta.');
+  } else if(b.dataset.del){
+    if(pendingDel!==b.dataset.del){pendingDel=b.dataset.del;b.textContent='Conferma';return}
+    pendingDel=null;
+    L.items=L.items.filter(function(x){return x.id!==b.dataset.del});
+    lsSet(LS.list,L);
+    if(b.dataset.del===S.id){var imp=S.isSample?emptyImpresa():clone(S.impresa);S=blank(imp);step=0;renderAll()}
+    renderList();toast('Pratica eliminata.');
+  }
+});
+$('btnClear').addEventListener('click',function(){
+  var L=lsGet(LS.list)||{items:[]};
+  L.items=L.items.filter(function(x){return x.id!==S.id});lsSet(LS.list,L);
+  S=blank();step=0;renderAll();toast('Modulo vuoto. Inizia dall\'impresa.');
+});
+$('segForm').addEventListener('click',function(){setView('form')});
+$('segDoc').addEventListener('click',function(){setView('doc')});
+
+renderAll();
+})();
+</script>
+
+</body></html>

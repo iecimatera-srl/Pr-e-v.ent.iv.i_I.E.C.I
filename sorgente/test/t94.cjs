@@ -66,7 +66,7 @@ ok(await pan()==='dati'&&!/azione/.test(p.url()),'scorciatoia «Nuovo preventivo
 await p.goto(A.SA+'?azione=detta'); await p.waitForTimeout(1600); await p.waitForFunction(()=>window.IECI_T&&window.IECI_T.ogStato);
 ok(await pan()==='prev'&&await S(()=>document.getElementById('acc-as').open),'scorciatoia «Descrivi il lavoro»: assistente aperto');
 const mf=require('fs').readFileSync(require('path').join(require('path').dirname(A.PWA_INDEX),'manifest.webmanifest'),'utf8');
-ok(JSON.parse(mf).shortcuts.length===3&&JSON.parse(mf).share_target,'il manifesto dell\'app dichiara le 3 scorciatoie (e resta la condivisione verso l\'app)');
+ok(JSON.parse(mf).shortcuts.length===4&&JSON.parse(mf).shortcuts[3].url==='./dico.html'&&JSON.parse(mf).share_target,'il manifesto dell\'app dichiara le 4 scorciatoie, Di.Co compresa (e resta la condivisione verso l\'app)');
 // 9. computer e 360 px
 await p.goto(A.SA); await p.waitForTimeout(1500); await p.waitForFunction(()=>window.IECI_T&&window.IECI_T.ogStato);
 await p.setViewportSize({width:360,height:780}); await p.waitForTimeout(300);

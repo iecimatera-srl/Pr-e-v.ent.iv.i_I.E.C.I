@@ -1,0 +1,215 @@
+/* IECI world · logo IECI in 3D (three.js r128, caricato solo quando serve)
+   Il logo è ricostruito dai contorni del disegno originale (logo-ieci-1200.webp):
+   telaio bianco con i cavi, solchi scuri, lettere in rilievo con il bordo blu e le scritte IMPIANTI / ELETTRICI.
+   All'avvio la corrente corre lungo i bordi blu e il logo si accende; poi galleggia, segue il dito e
+   l'inclinazione del telefono. Un tocco sul logo manda una scarica. */
+(function(){
+'use strict';
+var L = window.IECI_LOGO; if (!L || !window.THREE) return;
+var T = window.THREE;
+
+function avvia(box, opz){
+  opz = opz || {};
+  var ridotto = !!opz.ridotto, manuale = !!opz.manuale;
+  var canvas = document.createElement('canvas');
+  canvas.className = 'iw-3d-tela';
+  var renderer;
+  try { renderer = new T.WebGLRenderer({canvas:canvas, antialias:true, alpha:true, preserveDrawingBuffer:!!opz.registra}); }
+  catch(e){ return null; }
+  if (!renderer.getContext()) return null;
+  box.appendChild(canvas);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opz.dpr || 2));
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.setClearColor(0x000000, 0);
+
+  var scene = new T.Scene();
+  var cam = new T.PerspectiveCamera(28, 1.5, 0.1, 100);
+
+  // ---- luce d'ambiente riflessa: uno studio fatto di pannelli luminosi (niente file da scaricare)
+  var pm = new T.PMREMGenerator(renderer);
+  var studio = new T.Scene();
+  studio.background = new T.Color(0x0b1626);
+  function pannello(w, h, col, x, y, z, ry){
+    var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color:col, side:T.DoubleSide}));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); if (ry) m.rotation.z = ry; studio.add(m);
+  }
+  pannello(6, 2, 0xffffff, -3, 4, 4);
+  pannello(4, 4, 0xbcd6ff, 4, 1, 3);
+  pannello(8, 1, 0x3d7bff, 0, -3, 2);
+  pannello(3, 6, 0xffffff, 0, 2, -5);
+  scene.environment = pm.fromScene(studio, 0.035).texture;
+
+  // ---- luci
+  scene.add(new T.HemisphereLight(0xcfe0ff, 0x0b1626, 0.55));
+  var chiave = new T.DirectionalLight(0xffffff, 1.5); chiave.position.set(-3, 4, 6); scene.add(chiave);
+  var taglio = new T.PointLight(0x4f8dff, 2.2, 12); taglio.position.set(2.5, -1, 2.2); scene.add(taglio);
+  var lampo = new T.PointLight(0xa8d0ff, 0, 6); lampo.position.set(0, 0, 1.5); scene.add(lampo);
+
+  // ---- geometrie dai contorni (larghezza del logo = 4 unità)
+  var K = 4 / L.w, X0 = L.w / 2, Y0 = L.h / 2;
+  function vec(p){ return new T.Vector2((p[0] - X0) * K, -(p[1] - Y0) * K); }
+  function forme(lista){
+    return lista.map(function(f){
+      var s = new T.Shape(f[0].map(vec));
+      f[1].forEach(function(h){ s.holes.push(new T.Path(h.map(vec))); });
+      return s;
+    });
+  }
+  function estrudi(lista, z0, prof, smusso){
+    var g = new T.ExtrudeGeometry(forme(lista), {depth:prof, curveSegments:1, bevelEnabled:smusso > 0,
+      bevelThickness:smusso, bevelSize:smusso * 0.8, bevelSegments:2});
+    g.translate(0, 0, z0); g.computeVertexNormals(); return g;
+  }
+  function lin(h){ return new T.Color(h).convertSRGBToLinear(); } // i colori del logo sono in sRGB
+  var bianco = new T.MeshPhysicalMaterial({color:0xf1f4f8, roughness:0.32, metalness:0.0, clearcoat:0.7, clearcoatRoughness:0.25, transparent:true});
+  var avorio = new T.MeshPhysicalMaterial({color:0xffffff, roughness:0.22, metalness:0.0, clearcoat:1, clearcoatRoughness:0.12, transparent:true});
+  var solco = new T.MeshStandardMaterial({color:lin(0x18202c), roughness:0.7, metalness:0.2, transparent:true});
+  var blu = new T.MeshPhysicalMaterial({color:lin(0x2a5fb0), roughness:0.28, metalness:0.25, clearcoat:0.5, clearcoatRoughness:0.1, envMapIntensity:0.55,
+    emissive:lin(0x1b4fe0), emissiveIntensity:0, transparent:true});
+  var bluTesto = blu.clone();
+
+  var logo = new T.Group(); scene.add(logo);
+  var corpo = new T.Mesh(estrudi(L.white, 0, 0.09, 0.012), bianco);
+  var solchi = new T.Mesh(estrudi(L.dark, 0, 0.035, 0), solco);
+  var lettere = new T.Mesh(estrudi(L.plate, 0.1, 0.1, 0.014), avorio);
+  var bordo = new T.Mesh(estrudi(L.ring, 0.1, 0.125, 0.008), blu);
+  var scritte = new T.Mesh(estrudi(L.text, 0.1, 0.012, 0.004), bluTesto);
+  [corpo, solchi, lettere, bordo, scritte].forEach(function(m){ logo.add(m); });
+  // retro: una lastra scura che chiude il logo quando lo giri
+  var retro = new T.Mesh(estrudi(L.white.concat(L.dark), -0.04, 0.04, 0), new T.MeshStandardMaterial({color:lin(0x1d3557), roughness:0.5, metalness:0.6, transparent:true}));
+  logo.add(retro);
+
+  // ---- la corrente: scintille che corrono lungo i bordi blu delle lettere
+  var pos = [], lung = [], fase = [];
+  var ZS = 0.1 + 0.125 + 0.012;
+  L.paths.forEach(function(p, k){
+    var tot = 0, acc = [0];
+    for (var i = 1; i < p.length; i++){ tot += Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1]); acc.push(tot); }
+    var off = (k * 0.137) % 1;
+    p.forEach(function(q, i){ var v = vec(q); pos.push(v.x, v.y, ZS); lung.push(acc[i] / (tot || 1)); fase.push(off); });
+  });
+  var gp = new T.BufferGeometry();
+  gp.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  gp.setAttribute('aL', new T.Float32BufferAttribute(lung, 1));
+  gp.setAttribute('aF', new T.Float32BufferAttribute(fase, 1));
+  var scintille = new T.ShaderMaterial({
+    uniforms:{t:{value:0}, traccia:{value:0}, scarica:{value:0}, px:{value:renderer.getPixelRatio()}, acceso:{value:0}},
+    vertexShader:[
+      'attribute float aL; attribute float aF; uniform float t; uniform float traccia; uniform float scarica; uniform float px; uniform float acceso;',
+      'varying float vB;',
+      'void main(){',
+      '  float h = fract(aL - t * 0.22 + aF);',
+      '  float cometa = pow(smoothstep(0.93, 1.0, h), 2.0) * 1.3 + smoothstep(0.996, 1.0, h) * 1.2;',
+      '  float scia = step(aL, traccia) * (0.25 + 1.6 * smoothstep(traccia - 0.08, traccia, aL));',
+      '  vB = max(cometa * acceso, scia) + scarica * (0.6 + 0.4 * sin(aL * 60.0 + t * 30.0));',
+      '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+      '  gl_PointSize = px * (2.0 + 5.0 * vB) * (6.0 / -mv.z);',
+      '  gl_Position = projectionMatrix * mv;',
+      '}'].join('\n'),
+    fragmentShader:[
+      'varying float vB;',
+      'void main(){',
+      '  vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5 || vB < 0.02) discard;',
+      '  float a = smoothstep(0.5, 0.0, r);',
+      '  vec3 c = mix(vec3(0.25, 0.55, 1.0), vec3(0.9, 0.97, 1.0), clamp(vB * 0.6, 0.0, 1.0));',
+      '  gl_FragColor = vec4(c * a * min(vB, 2.5), a * min(vB, 1.0));',
+      '}'].join('\n'),
+    transparent:true, depthWrite:false, blending:T.AdditiveBlending
+  });
+  logo.add(new T.Points(gp, scintille));
+
+  // ---- inquadratura
+  var W = 1, H = 1;
+  function misura(){
+    var r = box.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+    renderer.setSize(W, H, false); cam.aspect = W / H;
+    // il logo (4 × 2,6) deve stare tutto nell'inquadratura, con margine per quando gira
+    var vFov = cam.fov * Math.PI / 180, distH = (2.6 * 1.4) / (2 * Math.tan(vFov / 2)), distW = (4 * 1.32) / (2 * Math.tan(vFov / 2) * cam.aspect);
+    cam.userData.d = Math.max(distH, distW);
+    cam.updateProjectionMatrix();
+  }
+  misura();
+  var ro = window.ResizeObserver ? new ResizeObserver(misura) : null; if (ro) ro.observe(box);
+
+  // ---- dito e inclinazione
+  var tx = 0, ty = 0, vx = 0, vy = 0, trasc = null, gx = 0, gy = 0, giro = 0, ultimoTocco = -9;
+  canvas.addEventListener('pointerdown', function(e){ trasc = {x:e.clientX, y:e.clientY, x0:tx, y0:ty, t:performance.now()}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
+  canvas.addEventListener('pointermove', function(e){
+    if (!trasc) return;
+    tx = trasc.x0 + (e.clientX - trasc.x) / W * 3.2; ty = trasc.y0 + (e.clientY - trasc.y) / H * 1.6;
+    ty = Math.max(-0.9, Math.min(0.9, ty));
+  });
+  function lascia(e){
+    if (!trasc) return;
+    var mosso = Math.hypot(e.clientX - trasc.x, e.clientY - trasc.y);
+    if (mosso < 6 && performance.now() - trasc.t < 350) ultimoTocco = orologio(); // tocco: scarica!
+    trasc = null;
+  }
+  canvas.addEventListener('pointerup', lascia); canvas.addEventListener('pointercancel', lascia);
+  function inclina(e){ if (e.gamma == null) return; gx = Math.max(-1, Math.min(1, e.gamma / 35)); gy = Math.max(-1, Math.min(1, (e.beta - 45) / 45)); }
+  window.addEventListener('deviceorientation', inclina);
+
+  // ---- tempo
+  var inizio = performance.now(), fermo = false, raf = 0, tManuale = 0;
+  function orologio(){ return manuale ? tManuale : (performance.now() - inizio) / 1000; }
+  function liscia(a, b, x){ x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function neon(t){ // tremolio di accensione del neon
+    if (t < 1.35) return 0; if (t > 2.05) return 1;
+    var k = (t - 1.35) / 0.7; return (Math.sin(t * 61) > 0.15 - k ? 1 : 0.15) * (0.4 + 0.6 * k);
+  }
+
+  function disegna(t){
+    var I = ridotto ? 99 : t;              // con «riduci animazioni» il logo è già acceso
+    var trac = liscia(0.25, 1.55, I);       // la corrente traccia i bordi
+    var corpoA = liscia(0.9, 2.1, I);       // il bianco si accende
+    var n = neon(I), dt = t - ultimoTocco, sc = dt >= 0 && dt < 1.2 ? Math.pow(1 - dt / 1.2, 2) : 0;
+    scintille.uniforms.t.value = t;
+    scintille.uniforms.traccia.value = I > 2.4 ? 0 : trac * 1.02;
+    scintille.uniforms.acceso.value = liscia(2.0, 2.8, I);
+    scintille.uniforms.scarica.value = sc;
+    var resp = 0.5 + 0.5 * Math.sin(t * 1.7);
+    blu.emissiveIntensity = n * (0.1 + 0.08 * resp) + sc * 1.8;
+    bluTesto.emissiveIntensity = blu.emissiveIntensity * 0.8;
+    blu.opacity = bluTesto.opacity = Math.max(0.15 + 0.85 * trac, n);
+    bianco.opacity = avorio.opacity = solco.opacity = retro.material.opacity = corpoA;
+    lampo.intensity = sc * 6 + (n > 0 && n < 1 ? n * 2 : 0);
+
+    // movimento: entrata, galleggiamento, dito, inclinazione
+    var ent = liscia(0, 2.6, I);
+    if (!trasc){ tx *= 0.92; ty *= 0.92; }
+    vx += ((tx + gx * 0.35) - vx) * 0.12; vy += ((ty + gy * 0.18) - vy) * 0.12;
+    var gal = ridotto ? 0 : 1;
+    logo.rotation.y = (1 - ent) * -0.9 + gal * 0.16 * Math.sin(t * 0.45) + vx + giro;
+    logo.rotation.x = (1 - ent) * 0.35 + gal * 0.06 * Math.sin(t * 0.33) + vy;
+    logo.rotation.z = gal * 0.012 * Math.sin(t * 0.27);
+    logo.position.y = gal * 0.05 * Math.sin(t * 0.8);
+    var d = cam.userData.d;
+    cam.position.set(0, 0, d * (1 + (1 - ent) * 0.55));
+    cam.lookAt(0, 0, 0);
+    // luce che scorre sul bianco come un riflesso
+    taglio.position.x = 3.2 * Math.sin(t * 0.35); taglio.position.y = -1 + 0.8 * Math.cos(t * 0.5);
+    renderer.render(scene, cam);
+  }
+
+  function ciclo(){
+    raf = 0; if (fermo) return;
+    disegna(orologio());
+    raf = requestAnimationFrame(ciclo);
+  }
+  var api = {
+    canvas: canvas,
+    pausa: function(){ fermo = true; if (raf) cancelAnimationFrame(raf); raf = 0; },
+    riprendi: function(){ if (manuale) return; fermo = false; if (!raf) raf = requestAnimationFrame(ciclo); },
+    ricomincia: function(){ inizio = performance.now(); },
+    scarica: function(){ ultimoTocco = orologio(); },
+    gira: function(a){ giro = a || 0; },
+    fotogramma: function(t){ tManuale = t; misura(); disegna(t); },
+    chiudi: function(){ api.pausa(); if (ro) ro.disconnect(); window.removeEventListener('deviceorientation', inclina); renderer.dispose(); canvas.remove(); }
+  };
+  if (!manuale) api.riprendi();
+  return api;
+}
+window.IECI3D = {avvia: avvia};
+})();

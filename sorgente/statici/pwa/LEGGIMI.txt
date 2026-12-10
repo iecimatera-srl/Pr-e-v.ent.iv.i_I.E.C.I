@@ -1,4 +1,8 @@
-IECI PREVENTIVI - APP PER ANDROID, PC E TABLET (PWA)
+IECI WORLD - APP PER ANDROID, PC E TABLET (PWA)
+Tutte le app di IECI in un posto solo: Preventivi, Di.Co (con la procedura guidata), Strumenti e Disegni.
+All'apertura compare la schermata IECI world; in ogni app la linguetta blu sul bordo sinistro riporta qui.
+Indirizzo, dati, PIN, token GitHub e Client ID Google restano quelli di IECI preventivi.
+
 
 1) METTERE L'APP ONLINE (una volta sola)
    ATTENZIONE: va caricata la CARTELLA che contiene index.html, manifest.webmanifest, sw.js, version.json e le icone (.png).

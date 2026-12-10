@@ -1,9 +1,18 @@
-# IECI preventivi: il codice sorgente
+# IECI world (IECI preventivi e le altre app): il codice sorgente
 
 Questa cartella contiene il **sorgente** dell'app, diviso in moduli ordinati.
 L'app che usi (la pagina pubblicata in questo repository, il file singolo e il pacchetto Windows) viene **costruita** da qui con un comando.
 
-## Come è organizzato
+## IECI world
+
+L'app pubblicata si chiama **IECI world**: all'apertura mostra una schermata con tutte le app dell'azienda.
+
+- **Preventivi** è l'app di sempre (`app/`, `html/`, `css/`) e resta in `index.html`.
+- **Di.Co** (`dico.html` e `dico-guidata.html`), **Strumenti** (`strumenti.html`, `c124.html`, `gsc60.html`) e **Disegni** (`disegni.html`) stanno in `sezioni/`, così come sono state fatte.
+- `sezioni/_mondo.html` è la schermata iniziale; `sezioni/_ritorno.html` la linguetta per tornarci da ogni app.
+- `sezioni.mjs` raccoglie le poche modifiche che servono perché le app convivano nello stesso sito (per esempio «Cancella tutto» di Di.Co tocca solo i dati di Di.Co, gli aggiornamenti sono comuni). Se un punto da modificare non si trova più, la costruzione si ferma.
+- La schermata iniziale entra solo nell'app pubblicata: file singolo, pacchetto Windows e test restano su Preventivi.
+
 
 | Cartella | Contenuto |
 |---|---|
@@ -15,6 +24,7 @@ L'app che usi (la pagina pubblicata in questo repository, il file singolo e il p
 | `statici/` | Icone, service worker, file del pacchetto Windows e guide |
 | `test/` | I test automatici nel browser |
 | `strumenti/` | Controlli automatici ed esecuzione dei test |
+| `sezioni/` | Le altre app di IECI world e la schermata iniziale |
 | `composizione.txt` | L'ordine in cui i pezzi formano l'app |
 | `build.mjs` | Costruisce l'app |
 

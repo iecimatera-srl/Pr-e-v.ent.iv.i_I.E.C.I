@@ -1,4 +1,4 @@
-// Costruisce IECI preventivi dal sorgente diviso in moduli.
+// Costruisce IECI world (IECI preventivi + le sezioni Di.Co, Strumenti, Disegni) dal sorgente diviso in moduli.
 // Uso:  node build.mjs              -> crea tutto in dist/
 //       node build.mjs --pubblica   -> in piu' copia l'app (PWA) nella radice del repository (GitHub Pages)
 // Nessuna dipendenza esterna: solo Node.js (>= 18).
@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { mondo, costruisciSezioni, PAGINE, FILE, GENERATI } from './sezioni.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, 'dist');
@@ -108,11 +109,16 @@ pause
     wr(path.join(A, nome), mm[2]);
     pwaLeggera = pwaLeggera.replace(re, () => '<script type="text/plain" id="' + id + '" data-src="' + nome + '"></script>');
   }
+  // IECI world: la schermata iniziale entra solo nell'app pubblicata, in testa alla pagina (prima del blocco PIN)
+  const INIZIO = '</style>\n\n<div class="lock" id="lock"';
+  if (pwaLeggera.split(INIZIO).length !== 2) throw new Error('inizio della pagina non trovato una sola volta');
+  pwaLeggera = pwaLeggera.replace(INIZIO, () => '</style>\n' + mondo() + '\n<div class="lock" id="lock"');
   wr(path.join(A, 'index.html'), pwaLeggera);
-  wr(path.join(A, 'sw.js'), rd('statici/pwa/sw.js').replace('__VER__', APPV));
+  costruisciSezioni(A);
+  wr(path.join(A, 'sw.js'), rd('statici/pwa/sw.js').replace('__VER__', APPV).replace('__SEZIONI__', [...PAGINE, ...FILE, ...GENERATI].map(f => "'./" + f + "'").join(',')));
   wr(path.join(A, 'version.json'), pyJson({ v: APPV }));
   for (const [s, d] of [['any-192.png', 'icon-192.png'], ['any-512.png', 'icon-512.png'], ['mask-192.png', 'maskable-192.png'], ['mask-512.png', 'maskable-512.png'], ['apple-180.png', 'icon-180.png']]) fs.copyFileSync(path.join(ROOT, 'statici/icone', s), path.join(A, d));
-  wr(path.join(A, 'manifest.webmanifest'), pyJson({ name: 'IECI preventivi', short_name: 'IECI preventivi', lang: 'it', start_url: './index.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#2F65AE', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: 'maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }, { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }], shortcuts: [{ name: 'Nuovo preventivo', short_name: 'Nuovo', url: './index.html?azione=nuovo', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }, { name: 'Descrivi il lavoro', short_name: 'Descrivi', url: './index.html?azione=detta', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }, { name: 'Preventivi salvati', short_name: 'Salvati', url: './index.html?azione=archivio', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }], share_target: { action: './condividi', method: 'POST', enctype: 'multipart/form-data', params: { title: 'title', text: 'text', url: 'url', files: [{ name: 'file', accept: ['application/pdf', '.pdf', 'image/*', 'text/plain', 'text/csv', '.csv', 'text/vcard', 'text/x-vcard', '.vcf', '.xlsx', '.docx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'] }] } } }));
+  wr(path.join(A, 'manifest.webmanifest'), pyJson({ name: 'IECI world', short_name: 'IECI world', lang: 'it', start_url: './index.html', scope: './', display: 'standalone', background_color: '#FFFFFF', theme_color: '#2F65AE', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: 'maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }, { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }], shortcuts: [{ name: 'Nuovo preventivo', short_name: 'Nuovo', url: './index.html?azione=nuovo', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }, { name: 'Descrivi il lavoro', short_name: 'Descrivi', url: './index.html?azione=detta', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }, { name: 'Preventivi salvati', short_name: 'Salvati', url: './index.html?azione=archivio', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }, { name: 'Di.Co', short_name: 'Di.Co', url: './dico.html', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }], share_target: { action: './condividi', method: 'POST', enctype: 'multipart/form-data', params: { title: 'title', text: 'text', url: 'url', files: [{ name: 'file', accept: ['application/pdf', '.pdf', 'image/*', 'text/plain', 'text/csv', '.csv', 'text/vcard', 'text/x-vcard', '.vcf', '.xlsx', '.docx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'] }] } } }));
   fs.copyFileSync(path.join(ROOT, 'statici/pwa/LEGGIMI.txt'), path.join(A, 'LEGGIMI.txt'));
   wr(path.join(A, '_headers'), '/manifest.webmanifest\n  Content-Type: application/manifest+json\n/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n');
 
@@ -129,5 +135,5 @@ pause
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const r = costruisci({ pubblica: process.argv.includes('--pubblica') });
-  console.log('IECI preventivi ' + r.versione + ' costruito in dist/' + (process.argv.includes('--pubblica') ? ' e pubblicato nella radice del repository' : ''));
+  console.log('IECI world ' + r.versione + ' costruito in dist/' + (process.argv.includes('--pubblica') ? ' e pubblicato nella radice del repository' : ''));
 }

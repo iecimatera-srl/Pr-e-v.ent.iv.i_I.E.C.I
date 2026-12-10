@@ -1,5 +1,6 @@
-const C='preventivi-ieci-2026.12.05.9';
-const SHELL=['./','./index.html','./lib-pdf.js','./lib-pdfjs.txt','./lib-pdfjs-worker.txt','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-192.png','./maskable-512.png','./icon-180.png'];
+const C='preventivi-ieci-2026.12.10.1';
+const SHELL=['./','./index.html','./lib-pdf.js','./lib-pdfjs.txt','./lib-pdfjs-worker.txt','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-192.png','./maskable-512.png','./icon-180.png',
+  /* IECI world: le altre app */ './dico.html','./dico-guidata.html','./strumenti.html','./c124.html','./gsc60.html','./disegni.html','./logo-ieci-520.webp','./logo-ieci-1200.webp','./favicon-64.png','./lib-three.min.js','./lib-three-orbit.js','./logo3d.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 /* documenti condivisi da altre app (WhatsApp, email, file): li tengo da parte e apro l'assistente */

@@ -1,4 +1,4 @@
-const C='preventivi-ieci-2026.12.10.5';
+const C='preventivi-ieci-2026.12.10.6';
 const SHELL=['./','./index.html','./lib-pdf.js','./lib-pdfjs.txt','./lib-pdfjs-worker.txt','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-192.png','./maskable-512.png','./icon-180.png',
   /* IECI world: le altre app */ './dico.html','./dico-guidata.html','./strumenti.html','./c124.html','./gsc60.html','./disegni.html','./logo-ieci-520.webp','./logo-ieci-1200.webp','./favicon-64.png','./lib-three.min.js','./lib-three-orbit.js','./logo3d.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});

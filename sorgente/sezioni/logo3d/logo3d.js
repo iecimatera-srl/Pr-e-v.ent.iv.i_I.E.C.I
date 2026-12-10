@@ -18,7 +18,8 @@ function avvia(box, opz){
   catch(e){ return null; }
   if (!renderer.getContext()) return null;
   box.appendChild(canvas);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opz.dpr || 2));
+  var DPR = Math.min(window.devicePixelRatio || 1, opz.dpr || 3);
+  renderer.setPixelRatio(DPR);
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -45,6 +46,7 @@ function avvia(box, opz){
   scene.add(new T.HemisphereLight(0xcfe0ff, 0x0b1626, 0.55));
   var chiave = new T.DirectionalLight(0xffffff, 1.5); chiave.position.set(-3, 4, 6); scene.add(chiave);
   var taglio = new T.PointLight(0x4f8dff, 2.2, 12); taglio.position.set(2.5, -1, 2.2); scene.add(taglio);
+  var contro = new T.DirectionalLight(0xdbe8ff, 0.9); contro.position.set(2, 3.5, -2.5); scene.add(contro); // fa brillare gli smussi
   var lampo = new T.PointLight(0xa8d0ff, 0, 6); lampo.position.set(0, 0, 1.5); scene.add(lampo);
 
   // ---- geometrie dai contorni (larghezza del logo = 4 unità)
@@ -59,7 +61,7 @@ function avvia(box, opz){
   }
   function estrudi(lista, z0, prof, smusso){
     var g = new T.ExtrudeGeometry(forme(lista), {depth:prof, curveSegments:1, bevelEnabled:smusso > 0,
-      bevelThickness:smusso, bevelSize:smusso * 0.8, bevelSegments:2});
+      bevelThickness:smusso, bevelSize:smusso * 0.8, bevelSegments:4});
     g.translate(0, 0, z0); g.computeVertexNormals(); return g;
   }
   function lin(h){ return new T.Color(h).convertSRGBToLinear(); } // i colori del logo sono in sRGB
@@ -71,15 +73,23 @@ function avvia(box, opz){
   var bluTesto = blu.clone();
 
   var logo = new T.Group(); scene.add(logo);
-  var corpo = new T.Mesh(estrudi(L.white, 0, 0.09, 0.012), bianco);
-  var solchi = new T.Mesh(estrudi(L.dark, 0, 0.035, 0), solco);
-  var lettere = new T.Mesh(estrudi(L.plate, 0.1, 0.1, 0.014), avorio);
-  var bordo = new T.Mesh(estrudi(L.ring, 0.1, 0.125, 0.008), blu);
-  var scritte = new T.Mesh(estrudi(L.text, 0.1, 0.012, 0.004), bluTesto);
+  var corpo = new T.Mesh(estrudi(L.white, 0, 0.085, 0.016), bianco);
+  var solchi = new T.Mesh(estrudi(L.dark, 0, 0.03, 0.004), solco);
+  var lettere = new T.Mesh(estrudi(L.plate, 0.1, 0.095, 0.02), avorio);
+  var bordo = new T.Mesh(estrudi(L.ring, 0.1, 0.13, 0.01), blu);
+  var scritte = new T.Mesh(estrudi(L.text, 0.1, 0.014, 0.005), bluTesto);
   [corpo, solchi, lettere, bordo, scritte].forEach(function(m){ logo.add(m); });
   // retro: una lastra scura che chiude il logo quando lo giri
   var retro = new T.Mesh(estrudi(L.white.concat(L.dark), -0.04, 0.04, 0), new T.MeshStandardMaterial({color:lin(0x1d3557), roughness:0.5, metalness:0.6, transparent:true}));
   logo.add(retro);
+
+  // ---- alone: luce blu dietro il logo, respira con il neon
+  var cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  var cx = cv.getContext('2d'), gr = cx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(90,150,255,0.9)'); gr.addColorStop(0.35, 'rgba(50,110,255,0.35)'); gr.addColorStop(1, 'rgba(30,80,220,0)');
+  cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256);
+  var alone = new T.Mesh(new T.PlaneGeometry(6.4, 4.4), new T.MeshBasicMaterial({map:new T.CanvasTexture(cv), transparent:true, depthWrite:false, blending:T.AdditiveBlending, opacity:0, toneMapped:false}));
+  alone.position.z = -0.6; logo.add(alone);
 
   // ---- la corrente: scintille che corrono lungo i bordi blu delle lettere
   var pos = [], lung = [], fase = [];
@@ -112,7 +122,7 @@ function avvia(box, opz){
       'varying float vB;',
       'void main(){',
       '  vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5 || vB < 0.02) discard;',
-      '  float a = smoothstep(0.5, 0.0, r);',
+      '  float a = smoothstep(0.5, 0.0, r) * 0.7 + smoothstep(0.18, 0.0, r) * 0.6;',
       '  vec3 c = mix(vec3(0.25, 0.55, 1.0), vec3(0.9, 0.97, 1.0), clamp(vB * 0.6, 0.0, 1.0));',
       '  gl_FragColor = vec4(c * a * min(vB, 2.5), a * min(vB, 1.0));',
       '}'].join('\n'),
@@ -124,6 +134,8 @@ function avvia(box, opz){
   var W = 1, H = 1;
   function misura(){
     var r = box.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+    // nitido anche sugli schermi più fitti, senza superare ~3,5 milioni di pixel
+    var pr = Math.min(DPR, Math.sqrt(3.5e6 / (W * H))); if (Math.abs(pr - renderer.getPixelRatio()) > 0.01) renderer.setPixelRatio(pr);
     renderer.setSize(W, H, false); cam.aspect = W / H;
     // il logo (4 × 2,6) deve stare tutto nell'inquadratura, con margine per quando gira
     var vFov = cam.fov * Math.PI / 180, distH = (2.6 * 1.4) / (2 * Math.tan(vFov / 2)), distW = (4 * 1.32) / (2 * Math.tan(vFov / 2) * cam.aspect);
@@ -134,7 +146,7 @@ function avvia(box, opz){
   var ro = window.ResizeObserver ? new ResizeObserver(misura) : null; if (ro) ro.observe(box);
 
   // ---- dito e inclinazione
-  var tx = 0, ty = 0, vx = 0, vy = 0, trasc = null, gx = 0, gy = 0, giro = 0, ultimoTocco = -9;
+  var tx = 0, ty = 0, vx = 0, vy = 0, trasc = null, gx = 0, gy = 0, giro = 0, giroX = 0, ultimoTocco = -9;
   canvas.addEventListener('pointerdown', function(e){ trasc = {x:e.clientX, y:e.clientY, x0:tx, y0:ty, t:performance.now()}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
   canvas.addEventListener('pointermove', function(e){
     if (!trasc) return;
@@ -175,6 +187,7 @@ function avvia(box, opz){
     blu.opacity = bluTesto.opacity = Math.max(0.15 + 0.85 * trac, n);
     bianco.opacity = avorio.opacity = solco.opacity = retro.material.opacity = corpoA;
     lampo.intensity = sc * 6 + (n > 0 && n < 1 ? n * 2 : 0);
+    alone.material.opacity = (opz.alone == null ? 1 : opz.alone) * (n * (0.3 + 0.08 * resp) + sc * 0.5);
 
     // movimento: entrata, galleggiamento, dito, inclinazione
     var ent = liscia(0, 2.6, I);
@@ -182,7 +195,7 @@ function avvia(box, opz){
     vx += ((tx + gx * 0.35) - vx) * 0.12; vy += ((ty + gy * 0.18) - vy) * 0.12;
     var gal = ridotto ? 0 : 1;
     logo.rotation.y = (1 - ent) * -0.9 + gal * 0.16 * Math.sin(t * 0.45) + vx + giro;
-    logo.rotation.x = (1 - ent) * 0.35 + gal * 0.06 * Math.sin(t * 0.33) + vy;
+    logo.rotation.x = (1 - ent) * 0.35 + gal * 0.06 * Math.sin(t * 0.33) + vy + giroX;
     logo.rotation.z = gal * 0.012 * Math.sin(t * 0.27);
     logo.position.y = gal * 0.05 * Math.sin(t * 0.8);
     var d = cam.userData.d;
@@ -204,7 +217,7 @@ function avvia(box, opz){
     riprendi: function(){ if (manuale) return; fermo = false; if (!raf) raf = requestAnimationFrame(ciclo); },
     ricomincia: function(){ inizio = performance.now(); },
     scarica: function(){ ultimoTocco = orologio(); },
-    gira: function(a){ giro = a || 0; },
+    gira: function(a, b){ giro = a || 0; giroX = b || 0; },
     fotogramma: function(t){ tManuale = t; misura(); disegna(t); },
     chiudi: function(){ api.pausa(); if (ro) ro.disconnect(); window.removeEventListener('deviceorientation', inclina); renderer.dispose(); canvas.remove(); }
   };

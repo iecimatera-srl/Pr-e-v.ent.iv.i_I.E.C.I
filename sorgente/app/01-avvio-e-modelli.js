@@ -1,5 +1,5 @@
 var CAN_PRINT = false;
-var APP_VER = '2026.12.10.8';
+var APP_VER = '2026.12.12.1';
 // tutta l'app è una funzione: con il PIN sullo schermo parte dopo lo sblocco (vedi la fine di 29), così il tastierino resta leggero
 var __ieciApp=function(){
 'use strict';

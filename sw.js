@@ -1,6 +1,6 @@
-const C='preventivi-ieci-2026.12.10.8';
-const SHELL=['./','./index.html','./lib-pdf.js','./lib-pdfjs.txt','./lib-pdfjs-worker.txt','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-192.png','./maskable-512.png','./icon-180.png',
-  /* IECI world: le altre app */ './app-2026.12.10.8.js','./dico.html','./dico-guidata.html','./strumenti.html','./c124.html','./gsc60.html','./disegni.html','./logo-ieci-520.webp','./logo-ieci-1200.webp','./favicon-64.png','./lib-three.min.js','./lib-three-orbit.js','./logo3d.js'];
+const C='preventivi-ieci-2026.12.12.1';
+const SHELL=['./','./index.html','./lib-pdf.js','./lib-pdfjs.txt','./lib-pdfjs-worker.txt','./manifest.webmanifest','./world-icon-192.png','./world-icon-512.png','./world-maskable-192.png','./world-maskable-512.png','./world-icon-180.png',
+  /* IECI world: le altre app */ './app-2026.12.12.1.js','./dico.html','./dico-guidata.html','./strumenti.html','./c124.html','./gsc60.html','./disegni.html','./logo-ieci-520.webp','./logo-ieci-1200.webp','./favicon-64.png','./lib-three.min.js','./lib-three-orbit.js','./logo3d.js'];
 // all'installazione scarica la versione nuova di ogni file, non quella che il browser aveva da parte
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});

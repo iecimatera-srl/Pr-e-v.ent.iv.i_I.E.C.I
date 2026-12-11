@@ -135,6 +135,16 @@ pause
   fs.copyFileSync(path.join(ROOT, 'statici/pwa/LEGGIMI.txt'), path.join(A, 'LEGGIMI.txt'));
   wr(path.join(A, '_headers'), '/manifest.webmanifest\n  Content-Type: application/manifest+json\n/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n');
 
+  // icone con un nome nuovo: Android e PC si accorgono con certezza che l'icona è cambiata e aggiornano quella installata
+  // (le icone col nome vecchio restano, per chi ha ancora in memoria la versione precedente)
+  const ICONE = [['icon-192.png', 'world-icon-192.png'], ['icon-512.png', 'world-icon-512.png'], ['maskable-192.png', 'world-maskable-192.png'], ['maskable-512.png', 'world-maskable-512.png'], ['icon-180.png', 'world-icon-180.png']];
+  for (const [v, n] of ICONE) fs.copyFileSync(path.join(A, v), path.join(A, n));
+  for (const f of fs.readdirSync(A).filter(f => /\.(html|webmanifest)$|^sw\.js$/.test(f))) {
+    let t = fs.readFileSync(path.join(A, f), 'utf8'), t0 = t;
+    for (const [v, n] of ICONE) t = t.split('"' + v + '"').join('"' + n + '"').split("'./" + v + "'").join("'./" + n + "'");
+    if (t !== t0) wr(path.join(A, f), t);
+  }
+
   // pacchetti zip
   wr(path.join(DIST, 'IECI-preventivi-Windows.zip'), zipCartella(W, 'IECI preventivi'));
   wr(path.join(DIST, 'IECI-preventivi-Android-PWA.zip'), zipCartella(A, 'IECI preventivi app'));
